@@ -16,7 +16,7 @@ Automatic table creation and the `system-tables` access policy come with IOMETE 
 On 4.1.0 and later:
 
 - **Created for you.** The platform creates `platform_event_logs` and `query_archive` always, and `data_access_audit` while the `dataAccessAudit` flag is on. They appear within minutes of startup, and the platform retries every 5 minutes until the catalog is reachable. If a table already exists, for example one you created by hand, the platform only adds the columns it's missing. Nothing is altered or dropped.
-- **Created by you.** The platform doesn't create `iceberg_commit_report` or `iceberg_scan_report`. Run their `CREATE TABLE` statements (below) once. Until a table exists, its events are dropped and the services that send them log errors. Your queries, commits, and data access still succeed.
+- **Created by you.** The platform doesn't create `iceberg_commit_report` or `iceberg_scan_report`. Run their `CREATE TABLE` statements (below) once, as the data plane admin or a user in the `system-tables` policy's exception. Until a table exists, its events are dropped and the services that send them log errors. Your queries, commits, and data access still succeed.
 - **Restricted to the admin.** Only the data plane admin can query system tables until you grant others access. See [Accessing System Tables](#accessing-system-tables).
 :::
 
@@ -184,7 +184,7 @@ PARTITIONED BY (days(__ts__), __write_id__);
 The `iceberg_commit_report` table captures detailed metrics for every Iceberg table commit operation. This includes information about data and delete file changes, record counts, and file sizes. It is useful for monitoring write activity, tracking table growth, and diagnosing commit performance.
 
 :::note Enablement
-The platform doesn't create this table, so run the statement below once. Until the table exists, commit reports are dropped. The `icebergMetrics` feature flag controls this table, and it's enabled by default, so commit metrics start flowing as soon as you create it. The same flag also powers `iceberg_scan_report`; turn it off if you don't want either report.
+The platform doesn't create this table, so run the statement below once, as the data plane admin or a user in the `system-tables` policy's exception. Until the table exists, commit reports are dropped. The `icebergMetrics` feature flag controls this table, and it's enabled by default, so commit metrics start flowing as soon as you create it. The same flag also powers `iceberg_scan_report`; turn it off if you don't want either report.
 :::
 
 ```sql
@@ -231,7 +231,7 @@ PARTITIONED BY (days(__ts__), __write_id__);
 The `iceberg_scan_report` table captures detailed metrics for every Iceberg table scan operation. This includes information about planning duration, manifest and file scanning statistics, and filter expressions. It is useful for monitoring read performance, identifying inefficient queries, and optimizing table layouts.
 
 :::note Enablement
-The platform doesn't create this table either, so run the statement below once. Until the table exists, scan reports are dropped. The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default), so scan metrics populate as soon as you create it.
+The platform doesn't create this table either, so run the statement below once, as the data plane admin or a user in the `system-tables` policy's exception. Until the table exists, scan reports are dropped. The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default), so scan metrics populate as soon as you create it.
 :::
 
 ```sql
