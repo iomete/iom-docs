@@ -18,6 +18,16 @@ A table starts receiving data once its producer feature flag is on (see the summ
 On an older version that doesn't create the tables yet, run the `CREATE TABLE` statement for each table you want (provided below). Until a table exists, the events written to it are lost and the services that send them log errors. Your queries, commits, and data access still succeed.
 :::
 
+## Who Can Read the Audit Tables
+
+`platform_event_logs` and `data_access_audit` record every platform action and every data access decision, so they're closed to most users:
+
+- Users with the **Data Security and Audit Manager** or **Read-Only Admin** [admin role](./iam/admin-roles.md#available-admin-roles) can read them.
+- The data plane's admin user has full access, to repair them.
+- Everyone else, including other admin roles and accounts behind dashboards or reports, can't read, change or drop them. No data security policy can grant that access.
+
+To let a dashboard or report read these tables, give its user one of the two roles above. The other system tables follow your data security policies as before. Table maintenance doesn't run on the two audit tables.
+
 ## Enabling System Tables
 
 Knowing which flag controls which table saves you from guessing during setup. This table maps each system table to the feature flag that switches it on:
