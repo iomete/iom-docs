@@ -14,7 +14,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 <Mailer/>
 
-<Release version="4.1.0" date="TBD">
+<Release version="4.1.0" date="November 30, 2026">
   <BreakingChanges>
     - **Private Image and Chart Registry**: From this release, IOMETE images and Helm charts are published only to a private registry. Installing or upgrading needs the pull token that comes with your license or trial, and the new chart address. Earlier versions keep using the registry they already use.
     - **Domain Membership Is Required**: A user who is not a member of a domain no longer inherits its default role, in every domain including **Default**, and is refused with `403` there. Domain roles also count only for members now, so a role given to a user or group that is not a member grants nothing. Add the people and groups who need access as members, directly or through a group, before upgrading; role assignments are kept and apply again once the person is a member.
