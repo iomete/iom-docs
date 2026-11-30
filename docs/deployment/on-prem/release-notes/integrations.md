@@ -27,7 +27,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
 <Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.11" date="November 30, 2026">
   <BugFixes>
-    - **Timestamps with a time zone**: Fixed timestamp values with a time zone being shifted when the client is not in UTC. Values written with `setTimestamp` were stored off by the client's UTC offset, so `WHERE col = ?` could miss the row. Values read with `getTimestamp` or `getObject` were off too. The driver now keeps the exact time in any time zone. Timestamps without a time zone are unchanged. No server upgrade is needed.
+    - **Timestamps with a time zone**: Fixed timestamp values with a time zone being shifted when the client is not in UTC. Values written with `setTimestamp` were stored off by the client's UTC offset, so `WHERE col = ?` could miss the row. Values read with `getTimestamp` or `getObject` were off too. For example, in a client running in UTC+8, `setTimestamp` with `2024-03-01 09:00:00` (01:00 UTC) stored 09:00 UTC, 8 hours late, and `getTimestamp` on a stored 01:00 UTC returned `2024-02-29 17:00:00` instead of `2024-03-01 09:00:00`. The driver now keeps the exact time in any time zone. Timestamps without a time zone are unchanged. No server upgrade is needed.
   </BugFixes>
 
   <BreakingChanges>
