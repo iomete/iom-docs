@@ -10,7 +10,7 @@ last_update:
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Enables structured `secretObject` references for compute, Spark jobs, Jupyter containers, and storage configs, backed by IOMETE-managed Kubernetes secrets or read-only HashiCorp Vault integrations. See [Secrets Management](../secrets.md) for the full feature.
+Enables structured `secretObject` references for compute, Spark jobs, Jupyter containers, storage configs, and Spark catalogs, backed by IOMETE-managed Kubernetes secrets or read-only HashiCorp Vault or OpenBao integrations. See [Secrets Management](../secrets.md) for the full feature.
 
 This is purely additive: the existing `${secrets.key}` inline-placeholder syntax is a separate code path that this flag does not touch, in any of the areas below. Toggling this flag only changes whether the _new_ `secretObject` syntax works — nothing that currently uses `${secrets.key}` changes behavior, whether the flag is on or off.
 
@@ -249,13 +249,19 @@ Unlike the other surfaces, storage configs keep a legacy plaintext field as a re
 
 When both fields are set, the structured reference takes precedence; when the flag is off, resolution falls back to the plaintext field if one was ever saved, or comes back blank if it wasn't.
 
+### Spark Catalogs
+
+**Endpoint:** `POST/PUT /api/v1/domains/{domain}/spark/settings/catalogs`
+
+A domain's catalog can reference a secret for its secret key (`credentials.secretKeyRef`) or a sensitive property (`secretRef`). See [Catalog Secrets](../secrets.md#catalog-secrets) for an example. When the flag is off, the console hides the secret picker on catalogs.
+
 ### Vault Config Usage Authorization
 
 Creating or updating a compute cluster, Spark job, streaming job, or Jupyter container checks that the requesting user has **Use** permission on any Vault configuration referenced in its `secretObject` entries, at request time, before the resource is created. While the flag is off, this check is skipped (consistent with the fact that those references won't resolve to anything anyway) — so a request containing a Vault-backed `secretObject` the user doesn't have **Use** permission for is accepted rather than rejected. This has no effect on Kubernetes-backed secrets or on `${secrets.key}` placeholders, which were never gated by this permission.
 
 ## Rollout Considerations
 
-Enabling `secretsV2` requires no migration of existing workloads (see above) and can be turned on ahead of anyone actually using `secretObject`. The only extra setup: to reference a Vault-backed secret through `secretObject`, a Vault integration must already be configured for the domain — see [Vault Integrations](../secrets.md#vault-integrations-hashicorp-vault).
+Enabling `secretsV2` requires no migration of existing workloads (see above) and can be turned on ahead of anyone actually using `secretObject`. The only extra setup: to reference a Vault-backed secret through `secretObject`, a Vault integration must already be configured for the domain — see [Vault Integrations](../secrets.md#vault-integrations-hashicorp-vault-and-openbao).
 
 ## Rollback Considerations
 

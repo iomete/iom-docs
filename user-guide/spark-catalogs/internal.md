@@ -37,6 +37,10 @@ To use different credentials or a different storage provider for this catalog, e
 
 <Img src="/img/user-guide/spark-catalogs/spark-custom-credentials.png" alt="Spark Catalog custom credentials" maxWidth="600px"/>
 
+:::tip Keep the secret key in Vault or OpenBao
+In a domain's catalog, you can pick the secret key from a domain secret, including a key in your HashiCorp Vault or OpenBao, so IOMETE stores only a reference. See [Catalog Secrets](../secrets.md#catalog-secrets).
+:::
+
 ### Additional Properties and Resource Tags
 
 You can configure additional catalog properties and resource tags:

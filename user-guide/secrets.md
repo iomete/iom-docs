@@ -3,8 +3,8 @@ title: Secrets Management
 description: Securely store and use credentials in IOMETE
 sidebar_label: Secrets
 last_update:
-  date: 04/27/2026
-  author: Sourabh Jajoria
+  date: 11/30/2026
+  author: Maksym Kryvchun
 ---
 
 import Img from '@site/src/components/Img';
@@ -40,9 +40,13 @@ After clicking **`Create`**, the secret will appear in the list with the followi
 Before deleting a secret, ensure it is no longer in use. Deleting an active secret may cause jobs or actions to fail.
 :::
 
-### Vault Integrations (HashiCorp Vault)
+### Vault Integrations (HashiCorp Vault and OpenBao)
 
-Vault integrations let you reuse secrets you already manage in HashiCorp Vault, so workloads can reference them without copying values into IOMETE. This integration is **read-only**. Manage Vault data with your existing HashiCorp tools.
+Vault integrations let you reuse secrets you already manage in HashiCorp Vault or [OpenBao](https://openbao.org), so workloads can reference them without copying values into IOMETE. This integration is **read-only**. Manage the secrets with your existing Vault or OpenBao tools.
+
+:::info OpenBao
+OpenBao uses the same API as HashiCorp Vault, so you connect it the same way: create a Vault configuration with your OpenBao address as the **Host**. Everything on this page about Vault applies to OpenBao too, and its secrets show up with the `VAULT` source.
+:::
 
 Navigate to **Settings** → **Secret Settings** → **Vault Integrations**.
 
@@ -68,9 +72,9 @@ Click **`+ New Vault`** to create a Vault configuration.
 
 - **Name:** A unique identifier (for example, `vault-prod-finance`). Use letters or numbers, and optionally `_`, `-`, or `.`.
 - **Resource bundle:** Select a [resource bundle](./iam/ras/ras.md) to define access control for this integration.
-- **Host:** The Vault base URL (e.g., `https://vault.example.com:8200`).
+- **Host:** The Vault or OpenBao base URL (e.g., `https://vault.example.com:8200`).
 - **Path:** The KV v2 mount point (e.g., `/v1/secret/data/production`). _Note: KV v2 paths typically require the `/data/` segment._
-- **HashiCorp namespace** _(Optional)_: Required for Vault Enterprise users specifying non-root namespaces.
+- **HashiCorp namespace** _(Optional)_: Required for Vault Enterprise or OpenBao namespaces other than the root.
 - **Authentication method:** Choose **App role** (recommended) or **Token**.
 - **Token:** Provide a Vault token with read access to the configured path.
 - **App role:** Provide both the **Role ID** and **Secret ID**.
@@ -109,7 +113,7 @@ Deleting a Vault configuration removes the integration from IOMETE, but it does 
 
 :::warning Requirements
 
-- **Vault Version:** Requires **HashiCorp Vault KV Secrets Engine v2**. Version 1 is not supported.
+- **Vault Version:** Requires the **KV Secrets Engine v2** (HashiCorp Vault or OpenBao). Version 1 is not supported.
 - **Vault secrets are read-only** in IOMETE—edit them via your Vault tools.
   :::
 
@@ -148,6 +152,7 @@ Secrets can be used in:
 - **Spark & Compute:** Environment variables and Spark configuration
 - **Jupyter Notebooks:** Environment variables
 - **Storage Configs:** S3, MinIO, and other cloud credentials
+- **Spark Catalogs:** The secret key and sensitive properties of a domain's catalog. See [Catalog Secrets](#catalog-secrets).
 
 ### How to Reference a Secret
 
@@ -174,6 +179,14 @@ Once selected, the UI displays the secret key and its source (**KUBERNETES** or 
 While the selector is the recommended approach, legacy `${secrets.key}` placeholders remain supported for backward compatibility.
 :::
 
+### Catalog Secrets
+
+A domain's Spark catalog can keep its **Secret key** and sensitive properties (passwords, tokens, client secrets) in a domain secret instead of storing the value. Click **Select secret** next to the field and pick one of the domain's secrets. The catalog then stores only the reference, and IOMETE reads the value from your secret store or Vault each time the catalog is used.
+
+- Only catalogs that belong to a domain can use secret references, and the secret must come from that domain.
+- If the secret can't be read, only that catalog fails, with an error naming the catalog. Other catalogs keep working.
+- After you rotate a key in Vault or OpenBao, the catalog picks it up within a minute. Running computes and jobs keep the old key until they restart, so keep the old key valid until then.
+
 ---
 
 ## Secret Backends
@@ -181,7 +194,7 @@ While the selector is the recommended approach, legacy `${secrets.key}` placehol
 IOMETE supports two backends that can be used simultaneously:
 
 - **Kubernetes** (default): Secrets stored in opaque Secret objects (`iomete-secret-store-{domain}` for domain, `iomete-secret-store` for global) within the same namespace as the data-plane installation
-- **HashiCorp Vault**: Customer-managed, read-only integration
+- **HashiCorp Vault or OpenBao**: Customer-managed, read-only integration
 
 ## Feature Flag
 
@@ -216,7 +229,7 @@ All secret references in API payloads use a `secretObject` to identify the secre
 | Field         | Description                                                |
 | ------------- | ---------------------------------------------------------- |
 | `key`         | Secret key name in the store                               |
-| `source.type` | `KUBERNETES` (IOMETE-managed) or `VAULT` (HashiCorp Vault) |
+| `source.type` | `KUBERNETES` (IOMETE-managed) or `VAULT` (HashiCorp Vault or OpenBao) |
 | `source.id`   | Domain name for Kubernetes, or Vault config ID for Vault   |
 
 ### Compute
@@ -425,6 +438,56 @@ All secret references in API payloads use a `secretObject` to identify the secre
 When both `secretKey` and `storageSecret` are provided, `storageSecret` takes precedence. You can keep `secretKey` as a fallback during migration.
 :::
 
+### Spark Catalogs
+
+**Endpoint:** `POST/PUT /api/v1/domains/{domain}/spark/settings/catalogs`
+
+Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive property. Leave the value empty when you set a reference.
+
+<Tabs>
+  <TabItem value="V1" label="V1 — Plain Values" default>
+
+```json
+{
+  "credentials": {
+    "accessKey": "my-access-key",
+    "secretKey": "my-plaintext-secret-key"
+  },
+  "properties": [
+    { "key": "jdbc.password", "value": "my-plaintext-password" }
+  ]
+}
+```
+
+  </TabItem>
+  <TabItem value="V2" label="V2 — Secret Reference">
+
+```json
+{
+  "credentials": {
+    "accessKey": "my-access-key",
+    "secretKey": "",
+    "secretKeyRef": {
+      "key": "s3_secret_key",
+      "source": { "type": "VAULT", "id": "vault-config-id" }
+    }
+  },
+  "properties": [
+    {
+      "key": "jdbc.password",
+      "value": "",
+      "secretRef": {
+        "key": "jdbc_password",
+        "source": { "type": "KUBERNETES", "id": "secret-domain" }
+      }
+    }
+  ]
+}
+```
+
+  </TabItem>
+</Tabs>
+
 ### Migration Checklist
 
 **Before you start:**
@@ -441,10 +504,11 @@ When both `secretKey` and `storageSecret` are provided, `storageSecret` takes pr
 
 ## Security
 
-- **No plaintext storage**: Databases store only references—values are fetched at runtime.
+- **No plaintext storage**: Databases store only references, and values are fetched at runtime.
+- **Encrypted catalog secrets**: Catalog secrets typed in directly are also stored encrypted with the install's `SECRET_ENCRYPTION_KEY`. Back up that key: without it, IOMETE can't read those secrets.
 - **Protected credentials**: Vault credentials stored in dedicated Kubernetes secrets, never exposed via APIs.
 - **Scoped access**: Domain secrets guarded by domain permissions; Vault access enforced through [RAS](./iam/ras/ras.md).
-- **Rotation**: Update secrets in Kubernetes or Vault, then redeploy workloads.
+- **Rotation**: Update secrets in Kubernetes, Vault or OpenBao, then redeploy workloads.
 
 :::warning Best practices
 Rotate secrets regularly. Never commit secret values to version control.
