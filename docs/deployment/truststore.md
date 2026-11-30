@@ -85,7 +85,7 @@ caCertificates:
   pemKey: ca.crt
 ```
 
-With TLS on the database connection, the MCP server checks the database certificate against this bundle only. The bundle must hold a CA the certificate chains to, one per chain if the pooler and `database.directHost` differ.
+In that case, the MCP server checks the database certificate against this bundle only. The bundle must hold a CA the certificate chains to, one per chain if the pooler and `database.directHost` differ.
 
 After you change the bundle, a `helm upgrade` restarts the MCP server. If you deploy manifests rendered with `helm template`, restart it yourself:
 
