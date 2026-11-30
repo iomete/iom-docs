@@ -185,7 +185,7 @@ A domain's Spark catalog can keep its **Secret key** and sensitive properties (p
 
 - Only catalogs that belong to a domain can use secret references, and the secret must come from that domain.
 - If the secret can't be read, only that catalog fails, with an error naming the catalog. Other catalogs keep working.
-- After you rotate a key in Vault or OpenBao, the catalog picks it up within a minute. Running computes and jobs keep the old key until they restart, so keep the old key valid until then.
+- After you rotate a key in Vault or OpenBao, the catalog picks it up within a minute. Running computes and jobs keep the old key until they restart, so keep the old key valid until then, and restart them at least 10 seconds after rotating.
 
 ---
 
@@ -445,7 +445,7 @@ When both `secretKey` and `storageSecret` are provided, `storageSecret` takes pr
 Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive property. Leave the value empty when you set a reference.
 
 <Tabs>
-  <TabItem value="V1" label="V1 — Plain Values" default>
+  <TabItem value="V1" label="V1: Plain Values" default>
 
 ```json
 {
@@ -460,7 +460,7 @@ Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive
 ```
 
   </TabItem>
-  <TabItem value="V2" label="V2 — Secret Reference">
+  <TabItem value="V2" label="V2: Secret Reference">
 
 ```json
 {
@@ -504,11 +504,11 @@ Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive
 
 ## Security
 
-- **No plaintext storage**: Databases store only references, and values are fetched at runtime.
+- **No plaintext storage**: For secrets picked from a store, databases hold only the reference, and values are fetched at runtime.
 - **Encrypted catalog secrets**: Catalog secrets typed in directly are also stored encrypted with the install's `SECRET_ENCRYPTION_KEY`. Back up that key: without it, IOMETE can't read those secrets.
 - **Protected credentials**: Vault credentials stored in dedicated Kubernetes secrets, never exposed via APIs.
 - **Scoped access**: Domain secrets guarded by domain permissions; Vault access enforced through [RAS](./iam/ras/ras.md).
-- **Rotation**: Update secrets in Kubernetes, Vault or OpenBao, then redeploy workloads.
+- **Rotation**: Update secrets in Kubernetes, Vault or OpenBao, then redeploy workloads. Catalogs pick up a rotated key on their own, see [Catalog Secrets](#catalog-secrets).
 
 :::warning Best practices
 Rotate secrets regularly. Never commit secret values to version control.
