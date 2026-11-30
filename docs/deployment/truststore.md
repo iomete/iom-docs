@@ -95,7 +95,7 @@ kubectl rollout restart deployment/iom-mcp-server -n iomete-system
 
 `services.mcpServer.iometeTls` is deprecated and will be removed in a future release. It still works until then, and the MCP server ignores it once `caCertificates` is set. If your bundle is in a ConfigMap or inline in `iometeTls`, copy the PEM into the Secret as above and add the public root CAs: `caCertificates` reads only a Secret.
 
-Keep `iometeTls` set until you no longer need to roll back below 4.0.2, because older versions ignore `caCertificates`. Then remove it. Remove it before you upgrade to the release that drops it.
+Keep `iometeTls` set while you may still install a version older than 4.0.2, because older versions ignore `caCertificates`. Then remove it. Before you upgrade to a release that drops it, set `caCertificates`: that release no longer reads `iometeTls`.
 
 ## Conclusion
 
