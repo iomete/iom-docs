@@ -48,7 +48,7 @@ kubectl create secret generic java-truststore \
 
 From IOMETE 4.0.2, the MCP server reads its CA certificates from the `caCertificates` Helm setting. Other services move to it over time; until then they keep using the `javaTrustStore` Helm setting (`javaTrustStore.enabled: true`), which reads the Secret from step 3, so keep that set too.
 
-The MCP server needs a PEM bundle with the public root CAs plus every private CA it connects to. That includes your database's CA when `database.ssl.mode` is `verify-full`, even if a cloud provider issued it.
+The MCP server needs a PEM bundle with the public root CAs plus every private CA it connects to. That includes your database's CA when the database connection uses TLS (`database.ssl.enabled: true` and `database.ssl.mode` not `disable`), even if a cloud provider issued it.
 
 If `javaTrustStore.caCertFileName` already names a file with this bundle, skip to the Helm values below and set `pemKey` to that name.
 
@@ -85,7 +85,7 @@ caCertificates:
   pemKey: ca.crt
 ```
 
-With `database.ssl.enabled: true` and `database.ssl.mode: verify-full`, the MCP server checks the database certificate against this bundle only. The default mode `disable` uses no TLS. The bundle must hold a CA the certificate chains to, one per chain if the pooler and `database.directHost` differ.
+With TLS on the database connection, the MCP server checks the database certificate against this bundle only. The bundle must hold a CA the certificate chains to, one per chain if the pooler and `database.directHost` differ.
 
 After you change the bundle, a `helm upgrade` restarts the MCP server. If you deploy manifests rendered with `helm template`, restart it yourself:
 
