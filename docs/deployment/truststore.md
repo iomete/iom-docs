@@ -85,7 +85,7 @@ caCertificates:
   pemKey: ca.crt
 ```
 
-With `database.ssl.enabled: true`, the MCP server checks the database certificate against this bundle, even with `database.ssl.mode: require`.
+With `database.ssl.enabled: true`, the MCP server checks the database certificate against this bundle, even with `database.ssl.mode: require`. For that connection it trusts only this bundle, so the bundle must hold the CA that signed the database certificate.
 
 After you change the bundle, a `helm upgrade` restarts the MCP server. If you deploy manifests rendered with `helm template`, restart it yourself:
 
@@ -93,7 +93,9 @@ After you change the bundle, a `helm upgrade` restarts the MCP server. If you de
 kubectl rollout restart deployment/iom-mcp-server -n iomete-system
 ```
 
-`services.mcpServer.iometeTls` is deprecated. It still works and is ignored once `caCertificates` is set. Keep it while you may still install a version older than 4.0.2: older versions ignore `caCertificates`. If your bundle is in a ConfigMap or inline in `iometeTls`, copy the PEM into the Secret as above and add the public root CAs: `caCertificates` reads only a Secret.
+`services.mcpServer.iometeTls` is deprecated and will be removed in the next major release. It still works until then, and the MCP server ignores it once `caCertificates` is set. If your bundle is in a ConfigMap or inline in `iometeTls`, copy the PEM into the Secret as above and add the public root CAs: `caCertificates` reads only a Secret.
+
+Keep `iometeTls` set until you no longer need to roll back below 4.0.2, because older versions ignore `caCertificates`. Then remove it. Remove it before you upgrade to the release that drops it.
 
 ## Conclusion
 
