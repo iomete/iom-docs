@@ -27,11 +27,11 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
 <Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.11" date="November 30, 2026">
   <BugFixes>
-    - **Timestamps with a time zone**: Fixed values of time zone-aware timestamp columns and parameters (Doris `TIMESTAMPTZ`, and Spark timestamps sent over Arrow Flight) being shifted when the client's time zone is not UTC. `setTimestamp` and `setObject` with a `java.sql.Timestamp` stored and compared a value shifted by the client's UTC offset, without an error: from a client in UTC+8, a value was stored 8 hours late and `WHERE col = ?` matched the wrong rows. `getTimestamp`, `getObject`, `getDate` and `getTime` on such a column returned a value shifted by twice the difference between the client's time zone and the column's. The driver now binds and returns the exact moment in time, in any client time zone, including across daylight-saving changes. Timestamps without a time zone are unchanged. No server upgrade is needed.
+    - **Timestamps with a time zone**: Fixed timestamp values with a time zone being shifted when the client is not in UTC. Values written with `setTimestamp` were stored off by the client's UTC offset, so `WHERE col = ?` could miss the row. Values read with `getTimestamp` or `getObject` were off too. The driver now keeps the exact time in any time zone. Timestamps without a time zone are unchanged. No server upgrade is needed.
   </BugFixes>
 
   <BreakingChanges>
-    - **Different values for clients outside UTC**: Clients whose time zone differs from the column's now read different values from time zone-aware timestamp columns than with earlier drivers. Tools that show these columns as plain timestamps, such as Tableau, now show them in the client's own time zone. If you corrected the old shift in queries, reports or code, remove that correction when you upgrade. Clients in UTC see no change.
+    - **Different values outside UTC**: Clients not in UTC, including Tableau, now see the correct values, which differ from what earlier drivers showed. If you adjusted for the old offset in queries, reports or code, remove that adjustment when you upgrade.
   </BreakingChanges>
 </Release>
 
