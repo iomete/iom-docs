@@ -170,6 +170,17 @@ const sidebars = {
     },
     {
       type: "category",
+      label: "Private Domains",
+      collapsed: true,
+      items: [
+        "private-domains/overview",
+        "private-domains/members-and-owners",
+        "private-domains/catalogs",
+        "private-domains/data-security",
+      ],
+    },
+    {
+      type: "category",
       label: "Spark Catalogs",
       collapsed: true,
       items: [
