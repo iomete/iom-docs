@@ -11,7 +11,7 @@ A private domain is a domain that only its own owners manage. Its members, group
 
 Use a private domain when a team must keep its data and access rules to itself, for example a business unit with its own compliance requirements.
 
-Private domains are available from IOMETE `4.1.0`.
+Private domains first shipped in IOMETE `4.0.3`. From `4.1.0`, you turn them on with a Helm value.
 
 ## Who Does What
 

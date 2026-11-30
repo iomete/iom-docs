@@ -20,7 +20,7 @@ The domain can also use global catalogs that a platform admin shares with it. Th
 |---|---|
 | **Managed REST Catalog** | An Iceberg catalog that IOMETE runs for the domain. |
 | **External Iceberg REST** | An Iceberg REST catalog you already run elsewhere. |
-| **JDBC Catalog** | A database you query through JDBC. Takes only the driver, user and password. |
+| **JDBC Catalog** | A database you query through JDBC. Takes the JDBC URL, driver, user and password, with no additional properties. |
 
 3. Fill in the form and click **Test connection**. For an external catalog, pick one of the domain's running computes to test from first.
 4. Save.
