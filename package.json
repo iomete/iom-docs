@@ -41,7 +41,7 @@
     "autoprefixer": "^10.7.0",
     "dotenv": "^17.4.2",
     "playwright": "^1.65.1",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.19"
   },
