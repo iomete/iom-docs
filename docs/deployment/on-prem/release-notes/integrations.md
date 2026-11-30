@@ -3,8 +3,8 @@ title: Integration Release Notes
 sidebar_label: Integrations
 description: Release notes for IOMETE integrations, including dbt-iomete, the IOMETE Airflow Plugin, the IOMETE Tableau connector, the IOMETE Power BI connector, and the Arrow Flight SQL ODBC and JDBC drivers.
 last_update:
-  date: 11/23/2026
-  author: Abhishek Pathania
+  date: 11/30/2026
+  author: Shafi Rasulov
 ---
 
 import { Release, NewFeatures, Improvements, BugFixes, BreakingChanges } from '@site/src/components/Release';
@@ -19,11 +19,21 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 | Airflow | [`iomete-airflow-plugin`](https://pypi.org/project/iomete-airflow-plugin/) | 4.0.0 | Airflow `>=3.3.0,<4.0.0`; Python 3.11–3.13 | [Open](../../../integrations/airflow/getting-started.mdx) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/iomete-airflow-plugin) |
 | Tableau | [`tableau-connector`](https://github.com/iomete/iomete-integrations/releases?q=tableau-connector) | 0.1.0 | Tableau Desktop and Server 2024.2 and later | [Open](../../../integrations/bi/tableau/arrow-flight.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/tableau-connector) |
 | Power BI and Arrow Flight SQL ODBC | [`iomete-odbc-connector`](https://github.com/iomete/iomete-artifacts) | 24.0.0-iomete.3 | Power BI Desktop and on-premises data gateway on Windows x64 | [Open](../../../integrations/bi/power-bi/arrow-flight.md) | Closed source |
-| Arrow Flight SQL JDBC | [`flight-sql-jdbc-driver`](https://github.com/iomete/iomete-artifacts) | 19.0.0-iomete.10 | Java 11 or later; Tableau Desktop and Server 2024.2 or later | [Open](/user-guide/driver/arrow-flight-jdbc-driver) | Closed source |
+| Arrow Flight SQL JDBC | [`flight-sql-jdbc-driver`](https://github.com/iomete/iomete-artifacts) | 19.0.0-iomete.11 | Java 11 or later; Tableau Desktop and Server 2024.2 or later | [Open](/user-guide/driver/arrow-flight-jdbc-driver) | Closed source |
 
 ---
 
 ## Recent Releases
+
+<Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.11" date="November 30, 2026">
+  <BugFixes>
+    - **Timestamps with a time zone**: Fixed values of time zone-aware timestamp columns and parameters (Doris `TIMESTAMPTZ`, and Spark timestamps sent over Arrow Flight) being shifted when the client's time zone is not UTC. `setTimestamp` and `setObject` with a `java.sql.Timestamp` stored and compared a value shifted by the client's UTC offset, without an error: from a client in UTC+8, a value was stored 8 hours late and `WHERE col = ?` matched the wrong rows. `getTimestamp`, `getObject`, `getDate` and `getTime` on such a column returned a value shifted by twice the difference between the client's time zone and the column's. The driver now binds and returns the exact moment in time, in any client time zone, including across daylight-saving changes. Timestamps without a time zone are unchanged. No server upgrade is needed.
+  </BugFixes>
+
+  <BreakingChanges>
+    - **Different values for clients outside UTC**: Clients whose time zone differs from the column's now read different values from time zone-aware timestamp columns than with earlier drivers. Tools that show these columns as plain timestamps, such as Tableau, now show them in the client's own time zone. If you corrected the old shift in queries, reports or code, remove that correction when you upgrade. Clients in UTC see no change.
+  </BreakingChanges>
+</Release>
 
 <Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.10" date="November 23, 2026">
   <BugFixes>
