@@ -83,7 +83,7 @@ Once installed, the full platform works without external connectivity. Your team
 - **SQL compute clusters** reachable over JDBC/ODBC, Spark Connect and Arrow Flight for BI tools and applications.
 - **Spark jobs** in Scala or PySpark, scheduled with the built-in [Job Orchestrator](/resources/user-guide/spark-jobs/job-orchestrator).
 - **Jupyter containers** for data science and ML development.
-- **Event streams** powered by Papyrus, a Rust-based ingestion engine that writes incoming events directly to Iceberg tables.
+- **Event streams** powered by a Rust-based ingestion engine that writes incoming events directly to Iceberg tables.
 - **A data catalog** with search, classification tags and access permissions.
 
 ## Does Sovereign Mean Small?

@@ -4,8 +4,8 @@ title_meta: "IOMETE Architecture: Control Plane, Data Planes, Kubernetes"
 sidebar_label: Architecture
 description: "How IOMETE works on Kubernetes: control plane, data planes, Spark compute, Iceberg storage, catalog and security model, and how the components connect."
 last_update:
-  date: 10/01/2026
-  author: Shashank Chaudhary
+  date: 12/01/2026
+  author: Shahriyar Novruzov
 ---
 
 import Img from '@site/src/components/Img';
@@ -140,7 +140,7 @@ Dedicated [JupyterLab](https://jupyterlab.readthedocs.io/) environments for inte
 
 ### Event Streams
 
-Real-time data ingestion endpoints powered by Papyrus, a Rust-based ingestion engine. Each event stream receives HTTP POST requests and writes data to Iceberg tables. This is an optional feature that an administrator must enable. See [Event Streams](/user-guide/event-stream).
+Real-time data ingestion endpoints powered by a Rust-based ingestion engine. Each event stream receives HTTP POST requests and writes data to Iceberg tables. This is an optional feature that an administrator must enable. See [Event Streams](/user-guide/event-stream).
 
 ## Security Architecture
 
