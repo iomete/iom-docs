@@ -22,13 +22,32 @@ function query(placement, page) {
   return `?ref=${ref}&cta=trial-banner-end`;
 }
 
+// An SVG arrow rather than the "→" glyph, which sits below the text's
+// optical centre in Inter.
+function Arrow() {
+  return (
+    <svg
+      className="trial-banner__arrow"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
 /**
  * 60-day free trial banner, appended to the end of blog posts and docs pages
  * by plugins/remark-trial-banner.js. On blog posts it is an addition to the
  * slim in-article BlogCTA, not a replacement.
  *
  * A filled card with a faint hex grid on the right, a stacked eyebrow, title
- * and body, and two inline buttons below them.
+ * and body, and a fluoro button with a text link beside it.
  */
 export default function TrialBanner({ page, placement = "docs" }) {
   const q = query(placement, page);
@@ -59,14 +78,15 @@ export default function TrialBanner({ page, placement = "docs" }) {
             href={FREE_TRIAL_PATH + q}
           >
             {TRIAL_COPY.primary}
-            <span aria-hidden="true">→</span>
+            <Arrow />
           </a>
           <a
             className="trial-banner__link"
             data-cta-type="demo"
             href={DEMO_PATH + q}
           >
-            {TRIAL_COPY.secondary}
+            <span className="trial-banner__label">{TRIAL_COPY.secondary}</span>
+            <Arrow />
           </a>
         </div>
       </div>
