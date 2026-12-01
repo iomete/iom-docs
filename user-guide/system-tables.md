@@ -18,15 +18,15 @@ A table starts receiving data once its producer feature flag is on (see the summ
 On an older version that doesn't create the tables yet, run the `CREATE TABLE` statement for each table you want (provided below). Until a table exists, the events written to it are lost and the services that send them log errors. Your queries, commits, and data access still succeed.
 :::
 
-## Who Can Read the Audit Tables
+## Who Can Read the System Tables
 
-`platform_event_logs` and `data_access_audit` record every platform action and every data access decision, so they're closed to most users:
+The five tables on this page record platform activity, data access decisions and every user's archived SQL, so they're closed to most users:
 
 - Users with the **Data Security and Audit Manager** or **Read-Only Admin** [admin role](./iam/admin-roles.md#available-admin-roles) can read them.
 - The data plane's admin user has full access, to repair them.
 - Everyone else, including other admin roles and accounts behind dashboards or reports, can't read, change or drop them. No data security policy can grant that access.
 
-To let a dashboard or report read these tables, give its user one of the two roles above. The other system tables follow your data security policies as before. Table maintenance doesn't run on the two audit tables.
+To let a dashboard or report read these tables, give its user one of the two roles above. Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before. Table maintenance doesn't run on these five tables.
 
 ## Enabling System Tables
 
