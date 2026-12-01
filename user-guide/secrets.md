@@ -40,7 +40,7 @@ After clicking **`Create`**, the secret will appear in the list with the followi
 Before deleting a secret, ensure it is no longer in use. Deleting an active secret may cause jobs or actions to fail.
 :::
 
-### Vault Integrations (HashiCorp Vault and OpenBao)
+### Vault Integrations (HashiCorp Vault and OpenBao) {#vault-integrations-hashicorp-vault}
 
 Vault integrations let you reuse secrets you already manage in HashiCorp Vault or [OpenBao](https://openbao.org), so workloads can reference them without copying values into IOMETE. This integration is **read-only**. Manage the secrets with your existing Vault or OpenBao tools.
 
@@ -183,7 +183,7 @@ While the selector is the recommended approach, legacy `${secrets.key}` placehol
 
 A domain's Spark catalog can keep its **Secret key** and sensitive properties (passwords, tokens, client secrets) in a domain secret instead of storing the value. Click **Select secret** next to the field and pick one of the domain's secrets. The catalog then stores only the reference, and IOMETE reads the value from your secret store or Vault each time the catalog is used.
 
-- Only catalogs that belong to a domain can use secret references, and the secret must come from that domain.
+- Only a private domain's own catalogs can use secret references, and the secret must come from that domain. Catalogs created by an admin, or in a domain that isn't private, can't use them.
 - If the secret can't be read, only that catalog fails, with an error naming the catalog. Other catalogs keep working.
 - After you rotate a key in Vault or OpenBao, the catalog picks it up within a minute. Running computes and jobs keep the old key until they restart, so keep the old key valid until then, and restart them at least 10 seconds after rotating.
 

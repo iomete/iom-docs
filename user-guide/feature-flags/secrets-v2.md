@@ -257,11 +257,11 @@ A domain's catalog can reference a secret for its secret key (`credentials.secre
 
 ### Vault Config Usage Authorization
 
-Creating or updating a compute cluster, Spark job, streaming job, Jupyter container, or Spark catalog checks that the requesting user has **Use** permission on any Vault configuration referenced in its `secretObject` entries, at request time, before the resource is created. While the flag is off, this check is skipped (consistent with the fact that those references won't resolve to anything anyway) — so a request containing a Vault-backed `secretObject` the user doesn't have **Use** permission for is accepted rather than rejected. This has no effect on Kubernetes-backed secrets or on `${secrets.key}` placeholders, which were never gated by this permission.
+Creating or updating a compute cluster, Spark job, streaming job, Jupyter container, or Spark catalog checks that the requesting user has **Use** permission on any Vault configuration referenced in its `secretObject` entries, at request time, before the resource is created. While the flag is off, this check is skipped (consistent with the fact that those references won't resolve to anything anyway) — so a request containing a Vault-backed `secretObject` the user doesn't have **Use** permission for is accepted rather than rejected. Spark catalogs are the exception: they reject new references while the flag is off. This has no effect on Kubernetes-backed secrets or on `${secrets.key}` placeholders, which were never gated by this permission.
 
 ## Rollout Considerations
 
-Enabling `secretsV2` requires no migration of existing workloads (see above) and can be turned on ahead of anyone actually using `secretObject`. The only extra setup: to reference a Vault-backed secret through `secretObject`, a Vault integration must already be configured for the domain: see [Vault Integrations](../secrets.md#vault-integrations-hashicorp-vault-and-openbao).
+Enabling `secretsV2` requires no migration of existing workloads (see above) and can be turned on ahead of anyone actually using `secretObject`. The only extra setup: to reference a Vault-backed secret through `secretObject`, a Vault integration must already be configured for the domain: see [Vault Integrations](../secrets.md#vault-integrations-hashicorp-vault).
 
 ## Rollback Considerations
 
