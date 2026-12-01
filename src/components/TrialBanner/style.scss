@@ -1,136 +1,157 @@
-// 60-day free trial banner. Line-only: a hairline frame with short corner
-// marks, a hairline divider before the actions, Dmmono eyebrow, Archivo
-// title, Inter body. No fill, no artwork.
+// 60-day free trial banner. A filled card on the page surface with a faint
+// hex grid fading in on the right, a Dmmono eyebrow with the brand mark,
+// a light Archivo title, an Inter body and two inline buttons: fluoro
+// primary, outlined secondary.
 // Depends on .iomete-btn from DemoCta/style.scss.
 
 .trial-banner {
+  --tb-title: var(--base-950);
+  --tb-muted: var(--base-700);
+  --tb-mark: var(--base-950);
+  --tb-outline: var(--base-950);
+  --tb-outline-hover: var(--base-800);
+  --tb-hex: url("./hex-light.png");
+
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2.5rem;
+  overflow: hidden;
   margin: 3rem 0;
-  padding: 2.125rem 2.25rem;
+  padding: 2.375rem 2.5rem;
   border: 1px solid var(--border-primary);
-  color: var(--text-primary);
+  border-radius: 0.25rem;
+  background: var(--primary--background);
   font-family: Inter, "Inter Fallback", var(--ifm-font-family-base);
 
-  // Corner marks: one overlay, two short strokes per corner.
+  [data-theme="dark"] & {
+    --tb-title: var(--base-50);
+    --tb-muted: var(--base-300);
+    --tb-mark: var(--fluoro-400);
+    --tb-outline: var(--base-50);
+    --tb-outline-hover: var(--base-200);
+    --tb-hex: url("./hex-dark.png");
+  }
+
+  // Hex grid artwork, faded in from the left so it never sits under the copy.
   &::before {
-    --mark: var(--text-primary);
-    --stroke: linear-gradient(var(--mark), var(--mark));
     content: "";
     position: absolute;
-    inset: -1px;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30rem;
     pointer-events: none;
-    background:
-      var(--stroke) top left / 0.75rem 2px,
-      var(--stroke) top left / 2px 0.75rem,
-      var(--stroke) top right / 0.75rem 2px,
-      var(--stroke) top right / 2px 0.75rem,
-      var(--stroke) bottom left / 0.75rem 2px,
-      var(--stroke) bottom left / 2px 0.75rem,
-      var(--stroke) bottom right / 0.75rem 2px,
-      var(--stroke) bottom right / 2px 0.75rem;
-    background-repeat: no-repeat;
+    background: var(--tb-hex) right center / 30rem auto no-repeat;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 55%);
+    mask-image: linear-gradient(to right, transparent 0, #000 55%);
   }
 
   &__copy {
-    min-width: 0;
-    max-width: 35rem;
+    position: relative;
   }
 
   &__eyebrow {
-    margin: 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
     font-family: "Dmmono", "Dmmono Fallback", "DM Mono", monospace;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 400;
-    letter-spacing: 0.14em;
-    line-height: 1.4;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
     text-transform: uppercase;
-    color: var(--text-tertiary);
+    color: var(--tb-muted);
+  }
+
+  &__mark {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    fill: var(--tb-mark);
   }
 
   &__title {
-    margin: 0 0 0.625rem;
+    margin: 0.75rem 0 0;
     font-family: Archivo, "Archivo Fallback", var(--ifm-font-family-base);
     font-size: 2rem;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    color: var(--text-primary);
+    font-weight: 300;
+    line-height: 2.5rem;
+    letter-spacing: 0;
+    text-wrap: balance;
+    color: var(--tb-title);
   }
 
   &__body {
-    margin: 0;
-    font-size: 1rem;
+    max-width: 35rem;
+    margin: 0.5rem 0 0;
+    font-size: 1.125rem;
     font-weight: 400;
-    line-height: 1.55;
-    color: var(--text-secondary);
+    line-height: 1.5rem;
+    letter-spacing: -0.03em;
+    color: var(--tb-muted);
   }
 
   &__actions {
     display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-start;
-    align-self: stretch;
-    justify-content: center;
-    gap: 1rem;
-    padding-left: 2.5rem;
-    border-left: 1px solid var(--border-primary);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  a.trial-banner__btn,
+  a.trial-banner__link {
+    height: 2.25rem;
+    padding: 0 0.625rem;
+    font-size: 1.125rem;
+    letter-spacing: -0.03em;
   }
 
   a.trial-banner__btn {
-    height: 3rem;
-    padding: 0 1.375rem;
-    font-size: 1.0625rem;
-    white-space: nowrap;
-    color: var(--base-950);
-
-    &:hover {
-      color: var(--base-950);
-    }
-  }
-
-  &__arrow {
-    margin-left: 0.5rem;
+    gap: 0.375rem;
   }
 
   a.trial-banner__link {
-    font-size: 0.9375rem;
-    font-weight: 400;
-    line-height: 1.3;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--tb-outline);
+    border-radius: 0.25rem;
+    font-weight: 500;
+    line-height: 1;
     white-space: nowrap;
-    color: var(--text-secondary);
-    text-decoration: underline;
-    text-decoration-color: var(--border-secondary);
-    text-underline-offset: 0.25em;
+    color: var(--tb-outline);
+    text-decoration: none;
+    transition:
+      border-color 0.3s,
+      color 0.3s;
 
     &:hover {
-      color: var(--text-primary);
-      text-decoration-color: currentColor;
+      border-color: var(--tb-outline-hover);
+      color: var(--tb-outline-hover);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
     }
   }
 
   @media (max-width: 996px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-    padding: 1.5rem 1.25rem;
+    padding: 1.75rem 1.25rem;
 
-    &__actions {
-      padding-left: 0;
-      border-left: 0;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 0.875rem 1.25rem;
+    &::before {
+      opacity: 0.6;
     }
 
     &__title {
       font-size: 1.625rem;
+      line-height: 2rem;
+    }
+
+    &__body {
+      font-size: 1rem;
+      line-height: 1.375rem;
     }
   }
 }
