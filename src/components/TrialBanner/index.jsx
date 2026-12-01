@@ -4,7 +4,7 @@ import "./style.scss";
 
 export const TRIAL_COPY = {
   eyebrow: "Self-hosted data lakehouse",
-  title: "Try IOMETE free for 60 days",
+  title: "Try IOMETE free for 60 days.",
   body: "Full access to the platform with no vCPU cap. It runs on your own infrastructure, so your data never leaves your network.",
   primary: "Start free trial",
   secondary: "Talk to a data architect",
@@ -22,13 +22,32 @@ function query(placement, page) {
   return `?ref=${ref}&cta=trial-banner-end`;
 }
 
+// An SVG arrow rather than the "→" glyph, which sits below the text's
+// optical centre in Inter.
+function Arrow() {
+  return (
+    <svg
+      className="trial-banner__arrow"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
 /**
  * 60-day free trial banner, appended to the end of blog posts and docs pages
  * by plugins/remark-trial-banner.js. On blog posts it is an addition to the
  * slim in-article BlogCTA, not a replacement.
  *
- * Line-only design: a hairline frame with short corner marks and a hairline
- * divider before the actions. No fill and no artwork.
+ * A filled card with a faint hex grid on the right, a stacked eyebrow, title
+ * and body, and a fluoro button with a text link beside it.
  */
 export default function TrialBanner({ page, placement = "docs" }) {
   const q = query(placement, page);
@@ -40,28 +59,36 @@ export default function TrialBanner({ page, placement = "docs" }) {
       aria-label="IOMETE 60-day free trial"
     >
       <div className="trial-banner__copy">
-        <p className="trial-banner__eyebrow">{TRIAL_COPY.eyebrow}</p>
+        <p className="trial-banner__eyebrow">
+          <svg
+            className="trial-banner__mark"
+            viewBox="0 0 8.5 8.5"
+            aria-hidden="true"
+          >
+            <path d="M.32,8.5h5.55c.15,0,.29-.08.37-.21l2.21-3.83c.08-.13.08-.29,0-.43L6.23.21c-.08-.13-.22-.21-.37-.21H.32c-.18,0-.32.14-.32.32v7.86c0,.18.14.32.32.32Z" />
+          </svg>
+          {TRIAL_COPY.eyebrow}
+        </p>
         <p className="trial-banner__title">{TRIAL_COPY.title}</p>
         <p className="trial-banner__body">{TRIAL_COPY.body}</p>
-      </div>
-      <div className="trial-banner__actions">
-        <a
-          className="iomete-btn trial-banner__btn"
-          data-cta-type="free"
-          href={FREE_TRIAL_PATH + q}
-        >
-          {TRIAL_COPY.primary}
-          <span className="trial-banner__arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
-        <a
-          className="trial-banner__link"
-          data-cta-type="demo"
-          href={DEMO_PATH + q}
-        >
-          {TRIAL_COPY.secondary} →
-        </a>
+        <div className="trial-banner__actions">
+          <a
+            className="iomete-btn trial-banner__btn"
+            data-cta-type="free"
+            href={FREE_TRIAL_PATH + q}
+          >
+            {TRIAL_COPY.primary}
+            <Arrow />
+          </a>
+          <a
+            className="trial-banner__link"
+            data-cta-type="demo"
+            href={DEMO_PATH + q}
+          >
+            <span className="trial-banner__label">{TRIAL_COPY.secondary}</span>
+            <Arrow />
+          </a>
+        </div>
       </div>
     </aside>
   );
