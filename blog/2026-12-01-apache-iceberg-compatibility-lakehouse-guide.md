@@ -54,7 +54,9 @@ Build a capability list from your actual pipeline:
 
 Also check prerequisites. The [Apache Iceberg Spark write documentation](https://iceberg.apache.org/docs/latest/spark-writes/) identifies operations that require Iceberg Spark extensions.
 
-For updates and deletes, include the write modes you'll use in production. Don't assume a reader that handles rewritten data files will handle every delete-file representation.
+For updates and deletes, include the write modes you'll use in production. Iceberg can record a deleted row in several ways. Copy-on-write rewrites the affected data files. Merge-on-read writes position delete files or, in V3 tables, deletion vectors. Streaming writers such as Flink can also write equality delete files.
+
+Don't assume a reader that handles rewritten data files will handle each of the others.
 
 The useful question isn't “Can this engine query Iceberg?” It's “Can every reader correctly interpret the tables our writers produce?”
 
@@ -62,7 +64,11 @@ The useful question isn't “Can this engine query Iceberg?” It's “Can every
 
 Check compatibility against the table format version and the individual features you intend to use. A general V3 label isn't enough to establish that every engine in your stack supports every V3 capability.
 
+V3 adds deletion vectors, row lineage, default column values, and new types such as variant, geometry, and nanosecond timestamps. An engine can support some of these and not others.
+
 Separate features you need now from features you might adopt later. A new data type or deletion mechanism can affect downstream readers even when your ingestion job succeeds.
+
+IOMETE's [Spark 4 feature reference](/resources/reference/spark-4-features#deletion-vectors) documents one such case. Delete records from a V3 table on a cluster running compute image 4.x, then run `SELECT` from a cluster on compute image 3.x, and the deleted records come back. The delete succeeded. The older reader didn't apply it.
 
 Before changing table format versions:
 
@@ -106,7 +112,9 @@ Start with your required features rather than counting checkmarks:
 
 Treat a “Tested” label as evidence to inspect, not certification of your deployment. A community matrix can't establish your access configuration, workload correctness, or performance.
 
-IOMETE appears in the matrix with a “Tested” label. That makes the resource relevant to an IOMETE evaluation, but the same rule applies: verify the release and operations you intend to deploy.
+IOMETE appears in the matrix with a “Tested” label. We [contributed that entry ourselves](https://github.com/Neuw84/iceberg-matrix/pull/111): IOMETE engineers ran the matrix's Spark test suite by hand on IOMETE (Spark 4.2), against the platform's own REST catalog.
+
+At the time of writing, the entry also marks what doesn't work there, including writing equality deletes, default column values on Iceberg tables, and nanosecond timestamps. The same rule applies to our entry as to any other: verify the release and operations you intend to deploy.
 
 ## Testing Evolution and Maintenance
 
@@ -114,9 +122,9 @@ Include schema changes, partition changes, and maintenance in your compatibility
 
 Iceberg supports schema and partition evolution through metadata changes. Existing files can retain an earlier partition layout while new files use an updated one. The [Apache Iceberg evolution documentation](https://iceberg.apache.org/docs/latest/evolution/) explains these behaviors.
 
-Test a supported column addition and a partition-spec change, then read both old and new records through every required engine.
+Test a supported column addition and a partition-spec change, then read both old and new records through every required engine. On IOMETE, the [Iceberg DDL reference](/resources/reference/iceberg-tables/ddl) covers `ALTER TABLE ... ADD COLUMN` and `ADD PARTITION FIELD`.
 
-Maintenance needs its own acceptance criteria. Check who runs compaction, how retention works, and whether historical queries still meet your requirements afterward.
+Maintenance needs its own acceptance criteria. Check who runs compaction, how retention works, and whether historical queries still meet your requirements afterward. The [Apache Iceberg maintenance documentation](https://iceberg.apache.org/docs/latest/maintenance/) describes snapshot expiration, orphan file cleanup, and compaction. IOMETE's [maintenance reference](/resources/reference/iceberg-tables/maintenance) shows the matching procedures.
 
 Snapshot expiration removes access to expired snapshots. Agree on the required history before scheduling cleanup, not after an analyst needs an older version.
 
@@ -124,18 +132,18 @@ Snapshot expiration removes access to expired snapshots. Agree on the required h
 
 A useful compatibility test follows one dataset through ingestion, changes, reads, and maintenance. A small, controlled dataset makes correctness easier to inspect than a large benchmark with no known expected result.
 
-For example, create an isolated orders table with known IDs, amounts, and statuses. Use your planned ingestion path and downstream reader.
+For example, create an isolated orders table with known IDs, amounts, and statuses. Use your planned ingestion path and every downstream reader.
 
 | Step | Action | Acceptance Check |
 |---|---|---|
-| 1 | Insert the initial orders. | Both readers return the expected IDs, counts, and totals. |
+| 1 | Insert the initial orders. | The writer and every reader return the expected IDs, counts, and totals. |
 | 2 | Apply an update and insert through `MERGE`. | Readers show each expected change without duplicates. |
 | 3 | Delete a known order. | Readers exclude it from the current table state. |
 | 4 | Add a supported column and write new rows. | Old and new records return the expected values. |
 | 5 | Change the partition specification. | Queries return correct results across both layouts. |
 | 6 | Run compaction. | Logical results remain unchanged. |
 | 7 | Test snapshot retention and expiration. | Retained history stays accessible; expired history doesn't. |
-| 8 | Retry a conflicting write. | The system reports or resolves the conflict as documented. |
+| 8 | Run two conflicting writes at the same time. | The system reports or resolves the conflict as documented, and no committed change is lost. |
 
 Record configurations, expected outputs, actual outputs, and failures. Run destructive retention tests only on disposable data.
 
@@ -155,8 +163,8 @@ An open format answers how your tables are represented. Your evaluation still ne
 <FAQSection faqs={[
   {
     "question": "Does Apache Iceberg Compatibility Mean Full Read and Write Support?",
-    "answer": "No. Read support doesn't establish support for inserts, updates, deletes, or every table feature. Check each required operation against your engine, connector, and table format versions. For example, IOMETE documents its SQL write operations separately from catalog connection setup.",
-    "answerContent": "No. Read support doesn't establish support for inserts, updates, deletes, or every table feature. Check each required operation against your engine, connector, and table format versions. For example, IOMETE documents its SQL write operations separately from catalog connection setup."
+    "answer": "No. Read support doesn't establish support for inserts, updates, deletes, or every table feature. Check each required operation against your engine, connector, and table format versions. For example, IOMETE's write reference covers INSERT INTO, MERGE INTO, INSERT OVERWRITE, and DELETE FROM as separate operations, so you can check each one your pipeline uses.",
+    "answerContent": "No. Read support doesn't establish support for inserts, updates, deletes, or every table feature. Check each required operation against your engine, connector, and table format versions. For example, IOMETE's write reference covers INSERT INTO, MERGE INTO, INSERT OVERWRITE, and DELETE FROM as separate operations, so you can check each one your pipeline uses."
   },
   {
     "question": "How Can You Test Iceberg Interoperability Across Engines?",
