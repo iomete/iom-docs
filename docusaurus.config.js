@@ -15,6 +15,9 @@ const remarkImageDimensions = require("./plugins/remark-image-dimensions");
 const remarkBlogCTA = require("./plugins/remark-blog-cta");
 // Appends the 60-day free trial banner to blog posts and docs pages. See plugins/remark-trial-banner.js
 const remarkTrialBanner = require("./plugins/remark-trial-banner");
+// Splits a blog post into its prose and its full-width tail (trial banner,
+// FAQ) for the post page layout. See plugins/remark-blog-layout.js
+const remarkBlogLayout = require("./plugins/remark-blog-layout");
 // Release-notes pages render version headings in JSX, so build their TOC from
 // <Release> elements. See plugins/remark-release-toc.js
 const remarkReleaseToc = require("./plugins/remark-release-toc");
@@ -311,6 +314,8 @@ const config = {
       {
         blogSidebarCount: 0,
         postsPerPage: 15,
+        // Blog posts only; glossary entries keep the stock post page.
+        blogPostComponent: "@site/src/theme/BlogArticlePage",
         showReadingTime: true,
         showLastUpdateTime: true,
         blogTitle: "IOMETE Blog",
@@ -318,6 +323,8 @@ const config = {
           "Modern lakehouse platform built on Apache Iceberg and Apache Spark. Cloud, on-premises and hybrid deployment.",
         onUntruncatedBlogPosts: "ignore",
         beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkBlogCTA, remarkTrialBanner],
+        // After the default plugins, so it wraps the finished tree.
+        remarkPlugins: [remarkBlogLayout],
       },
     ],
     "docusaurus-plugin-sass",
