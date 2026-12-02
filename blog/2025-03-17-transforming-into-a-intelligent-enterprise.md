@@ -5,7 +5,11 @@ tags2: [Educational, Technical]
 topic: ai
 format: explainer
 slug: enterprise-data-transformation
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: stone
+  big: "The intelligent enterprise"
+  size: md
+  caption: "For every business"
 banner_description: what the world would look like if every organization could make truly intelligent decisions?
 date: 03/17/2025
 last_update:

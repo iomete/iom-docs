@@ -7,7 +7,10 @@ tags2: [Educational, Technical]
 topic: iceberg
 format: guide
 series: iceberg-maintenance
-coverImage: img/blog/thumbnails/structure-6.png
+cover:
+  theme: racing
+  big: "Slow compaction?"
+  caption: "Scaling Iceberg maintenance"
 date: 12/02/2025
 last_update:
   date: 2026-06-06

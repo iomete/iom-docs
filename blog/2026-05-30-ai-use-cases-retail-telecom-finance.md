@@ -6,7 +6,10 @@ authors: "altay"
 tags2: ["Educational"]
 topic: ai
 format: explainer
-coverImage: "img/blog/thumbnails/0.png"
+cover:
+  theme: geode
+  big: "AI use cases"
+  caption: "Retail, telecom, finance"
 date: "05/30/2026"
 last_update:
   date: 2026-06-06

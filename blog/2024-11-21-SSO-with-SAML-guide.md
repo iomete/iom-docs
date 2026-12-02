@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Educational]
 topic: security
 format: guide
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: lake
+  big: "SSO with SAML"
+  caption: "A beginner's guide"
 banner_description: Learn how SSO simplifies authentication with SAML for seamless and secure access
 last_update:
   date: 2026-06-05

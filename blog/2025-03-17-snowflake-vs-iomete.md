@@ -9,7 +9,10 @@ topic: migration
 format: explainer
 authors: vusal
 banner_description: Snowflake but self-hosted
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: dark
+  big: "Snowflake alternatives"
+  caption: "Self-hosted and on-prem"
 last_update:
   date: 2026-10-01
 ---

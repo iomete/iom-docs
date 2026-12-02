@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Engineering, Technical]
 topic: architecture
 format: guide
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: reef
+  big: "Zero to analytics"
+  caption: "In under 30 minutes"
 last_update:
   date: 2026-06-08
 ---

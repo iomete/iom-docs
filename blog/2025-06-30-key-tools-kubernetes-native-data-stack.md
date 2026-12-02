@@ -6,7 +6,10 @@ topic: kubernetes
 format: explainer
 series: kubernetes-native
 slug: kubernetes-native-data-tools
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: reef
+  big: "Key tools"
+  caption: "Kubernetes-native data stack"
 date: 06/30/2025
 authors: aytan
 last_update:

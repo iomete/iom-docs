@@ -7,7 +7,10 @@ tags2: ["Company"]
 topic: sovereignty
 format: explainer
 series: data-sovereignty
-coverImage: "img/blog/thumbnails/1.png"
+cover:
+  theme: reef
+  big: "Proof at scale"
+  caption: "The sovereign lakehouse"
 date: "05/30/2026"
 last_update:
   date: 2026-06-02

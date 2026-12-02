@@ -7,7 +7,10 @@ topic: architecture
 format: reference
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: geode
+  big: "Private cloud"
+  caption: "Self-hosted data platform architecture"
 last_update:
   date: 2026-06-06
 ---

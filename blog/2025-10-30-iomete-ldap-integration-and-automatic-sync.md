@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Engineering, Technical]
 topic: security
 format: guide
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: geode
+  big: "LDAP integration"
+  caption: "And automatic sync"
 last_update:
   date: 2026-06-09
 ---

@@ -8,7 +8,10 @@ topic: iceberg
 format: explainer
 authors: fuad
 banner_description: cloud-native table format in on premise
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: reef
+  big: "Iceberg on-premise"
+  caption: "In your own data center"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

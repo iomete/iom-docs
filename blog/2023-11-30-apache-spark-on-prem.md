@@ -8,7 +8,10 @@ topic: engine
 format: explainer
 authors: fuad
 banner_description: In on-premise lakehouses, Spark excels in data analytics, and ML workflows
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: stone
+  big: "Spark on-premise"
+  caption: "Lakehouse architecture"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

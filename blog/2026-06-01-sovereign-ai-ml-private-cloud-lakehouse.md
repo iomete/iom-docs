@@ -7,7 +7,10 @@ topic: ai
 format: guide
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: apricot
+  big: "Sovereign AI"
+  caption: "ML on a private-cloud lakehouse"
 last_update:
   date: 2026-06-07
 ---

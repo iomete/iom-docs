@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Educational, Company]
 topic: migration
 format: explainer
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: white
+  big: "Cloudera alternatives"
+  caption: "2026"
 banner_description: The goal is not just to manage data but to unlock its value for strategic advantage no matter where your data resides
 last_update:
   date: 2026-06-07

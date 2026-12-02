@@ -8,7 +8,10 @@ topic: architecture
 format: deep-dive
 hide_table_of_contents: true
 date: 01/18/2026
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: reef
+  big: "Streaming-first"
+  caption: "Kafka, CDC and Iceberg"
 last_update:
   date: 2026-06-05
 ---

@@ -9,7 +9,10 @@ topic: engine
 format: explainer
 authors: aytan
 banner_description: relationship between Spark and HDFS and discuss setting up your architecture
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: geode
+  big: "Spark & HDFS"
+  caption: "In a data lakehouse"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

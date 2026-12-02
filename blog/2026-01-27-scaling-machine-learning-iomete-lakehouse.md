@@ -8,7 +8,10 @@ topic: ai
 format: guide
 hide_table_of_contents: true
 date: 01/07/2026
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: apricot
+  big: "Scaling ML"
+  caption: "From laptop to lakehouse"
 last_update:
   date: 2026-06-06
 ---

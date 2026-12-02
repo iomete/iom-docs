@@ -6,7 +6,10 @@ authors: "aytan"
 tags2: [Educational, Engineering]
 topic: engine
 format: explainer
-coverImage: "img/blog/thumbnails/3.png"
+cover:
+  theme: lake
+  big: "Federated query"
+  caption: "How it works. When to use it."
 date: "05/12/2026"
 hide_table_of_contents: false
 last_update:

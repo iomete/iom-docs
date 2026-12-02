@@ -6,7 +6,10 @@ authors: "rocco"
 tags2: ["Security", "Technical"]
 topic: security
 format: deep-dive
-coverImage: "img/blog/thumbnails/structure-3.png"
+cover:
+  theme: geode
+  big: "Encryption at rest"
+  caption: "Apache Iceberg"
 date: "12/18/2025"
 last_update:
   date: 2026-06-08

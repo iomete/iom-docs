@@ -7,7 +7,11 @@ hide_table_of_contents: true
 tags2: [Educational]
 topic: architecture
 format: explainer
-coverImage: img/blog/2025-01-20-evolution-of-data-architecture/cover.png
+cover:
+  theme: reef
+  big: "Evolution of data architecture"
+  size: md
+  caption: "Warehouse to lakehouse"
 banner_description: Traditional data warehouses face limitations in today's enterprise environment
 last_update:
   date: 2026-06-08

@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Educational, Company]
 topic: engine
 format: explainer
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: apricot
+  big: "Apache Impala"
+  caption: "SQL query engine"
 banner_description: Transitioning from Apache Impala to IOMETE for Advanced Data Analytics
 last_update:
   date: 2026-06-03

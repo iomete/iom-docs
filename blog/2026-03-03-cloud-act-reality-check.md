@@ -8,7 +8,10 @@ topic: sovereignty
 format: explainer
 series: data-sovereignty
 series_order: 3
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: lake
+  big: "CLOUD Act"
+  caption: "A reality check"
 date: "03/03/2026"
 last_update:
   date: 2026-06-03

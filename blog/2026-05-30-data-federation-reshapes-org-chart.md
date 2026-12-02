@@ -6,7 +6,11 @@ authors: "altay"
 tags2: ["Educational"]
 topic: architecture
 format: explainer
-coverImage: "img/blog/thumbnails/3.png"
+cover:
+  theme: lake
+  big: "Federation and the org chart"
+  size: md
+  caption: "How teams change"
 date: "05/30/2026"
 last_update:
   date: 2026-06-08

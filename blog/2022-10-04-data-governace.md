@@ -8,7 +8,10 @@ tags2: [Educational, Company]
 topic: security
 format: explainer
 image: img/blog/2022-10-04-data-governace/data-governance-for-modern-data-stack.png
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: racing
+  big: "Data governance"
+  caption: "In 2023"
 banner_description: Data Governance is a concept that entered our lives with Big Data and has been implemented in many institutions and organizations.
 ---
 

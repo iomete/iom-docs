@@ -6,7 +6,10 @@ topic: kubernetes
 format: guide
 series: kubernetes-native
 slug: kubernetes-cpu-memory-optimize
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: geode
+  big: "CPU & memory"
+  caption: "Kubernetes deployments"
 date: 03/28/2025
 authors: ruslan
 last_update:

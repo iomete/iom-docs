@@ -7,7 +7,11 @@ format: guide
 series: kubernetes-native
 series_order: 3
 slug: kubernetes-native-patterns-best-practices
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: lake
+  big: "Patterns and best practices"
+  size: md
+  caption: "Kubernetes-native"
 date: 06/09/2025
 authors: aytan
 last_update:

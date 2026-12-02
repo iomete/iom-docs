@@ -6,7 +6,11 @@ authors: "aytan"
 tags2: [Educational, Company]
 topic: kubernetes
 format: guide
-coverImage: "img/blog/thumbnails/structure-3.png"
+cover:
+  theme: dark
+  big: "Lakehouse on Kubernetes"
+  size: md
+  caption: "How to build it"
 date: "03/09/2026"
 last_update:
   date: 2026-06-05

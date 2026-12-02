@@ -10,7 +10,10 @@ format: engineering
 series: iceberg-maintenance
 keywords: [automated table maintenance, apache iceberg, iceberg maintenance, apache amoro, iceberg compaction, self-optimizing tables, snapshot expiration, orphan file cleanup, manifest rewriting, lakehouse maintenance, iceberg automation]
 banner_description: The goal was simple - customers should not have to think about table maintenance. This is how we built that system, and the engineering decisions that shaped it.
-coverImage: img/blog/thumbnails/darkStone.png
+cover:
+  theme: white
+  big: "Automated maintenance"
+  caption: "How we built it"
 date: 06/22/2026
 last_update:
   date: 2026-07-20

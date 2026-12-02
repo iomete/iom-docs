@@ -9,7 +9,10 @@ topic: architecture
 format: explainer
 hide_table_of_contents: true
 date: 01/17/2026
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: white
+  big: "SaaS → self-hosted"
+  caption: "Why enterprises move"
 last_update:
   date: 2026-10-01
 ---

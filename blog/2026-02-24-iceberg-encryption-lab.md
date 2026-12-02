@@ -6,7 +6,10 @@ authors: "rocco"
 tags2: ["Security", "Technical"]
 topic: security
 format: guide
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: racing
+  big: "Encryption lab"
+  caption: "SSE, CSE, Spark and Iceberg"
 date: "02/24/2026"
 last_update:
   date: 2026-06-02

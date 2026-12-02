@@ -8,7 +8,17 @@ tags2: [Engineering]
 topic: iceberg
 format: guide
 image: img/blog/2022-08-25-cheat-sheet/iceberg-cheat-sheet.jpeg
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: white
+  big: "Spark SQL cheat sheet"
+  size: xs
+  caption: "For Apache Iceberg"
+  figure:
+    code:
+      - "CREATE TABLE db.events ("
+      - "  id BIGINT,"
+      - "  ts TIMESTAMP"
+      - ") USING iceberg;"
 banner_description: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance.
 desc: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance.
 featured_content: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance

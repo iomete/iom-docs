@@ -6,7 +6,10 @@ authors: "altay"
 tags2: ["Educational"]
 topic: architecture
 format: explainer
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: racing
+  big: "Banking use cases"
+  caption: "That actually ship"
 date: "05/30/2026"
 last_update:
   date: 2026-06-07

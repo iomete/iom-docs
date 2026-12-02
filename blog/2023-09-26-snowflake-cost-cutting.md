@@ -8,7 +8,11 @@ topic: migration
 format: guide
 authors: aytan
 banner_description: How to cut your Snowflake bills
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: lake
+  big: "Cutting Snowflake costs"
+  size: md
+  caption: "A practical guide"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

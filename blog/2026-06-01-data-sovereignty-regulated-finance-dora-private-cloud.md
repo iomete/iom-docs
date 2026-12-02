@@ -8,7 +8,10 @@ format: guide
 series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: reef
+  big: "Regulated finance"
+  caption: "DORA & private cloud"
 last_update:
   date: 2026-08-27
 ---

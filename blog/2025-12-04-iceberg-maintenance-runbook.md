@@ -7,7 +7,11 @@ tags2: [Engineering, Technical]
 topic: iceberg
 format: guide
 series: iceberg-maintenance
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: lake
+  big: "The maintenance runbook"
+  size: md
+  caption: "Snapshots, orphan files, metadata"
 date: 12/04/2025
 last_update:
   date: 2026-06-04

@@ -8,7 +8,10 @@ topic: iceberg
 format: deep-dive
 authors: aytan
 banner_description: To force the whole dataset to be ordered using Z-ORDER
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: apricot
+  big: "Z-ORDER"
+  caption: "Sorting during compaction"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

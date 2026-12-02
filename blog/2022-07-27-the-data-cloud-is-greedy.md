@@ -9,7 +9,11 @@ tags2: [Company]
 topic: company
 format: explainer
 image: img/blog/2022-07-27-the-data-cloud-is-greedy/thumb.png
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: reef
+  big: "The data cloud is greedy"
+  size: md
+  caption: "Who pays for SaaS margins?"
 banner_description: In this post we explained why we believe "The Data Cloud" - a reference to the establishment in our industry - is greedy by sharing our hate list.
 # featured_blog: true
 # featured_content: In this post we share our Hate List. four observations around the customer and value proposition of "The Data Cloud" (the establishment) and how we've used these observations to engineer our own value and customer proposition.

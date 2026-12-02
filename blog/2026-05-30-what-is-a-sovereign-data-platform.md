@@ -8,7 +8,11 @@ topic: sovereignty
 format: explainer
 series: data-sovereignty
 series_order: 1
-coverImage: "img/blog/thumbnails/1.png"
+cover:
+  theme: stone
+  big: "Sovereign data platform"
+  size: md
+  caption: "A precise definition"
 date: "05/30/2026"
 last_update:
   date: 2026-06-03

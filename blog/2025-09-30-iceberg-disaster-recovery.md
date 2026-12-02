@@ -7,7 +7,11 @@ hide_table_of_contents: true
 tags2: [Educational, Technical]
 topic: iceberg
 format: guide
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: stone
+  big: "Iceberg disaster recovery"
+  size: md
+  caption: "For lakehouse tables"
 last_update:
   date: 2026-06-07
 ---

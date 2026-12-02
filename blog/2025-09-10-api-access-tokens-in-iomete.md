@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Educational, Technical]
 topic: security
 format: guide
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: white
+  big: "API access tokens"
+  caption: "In IOMETE"
 last_update:
   date: 2026-06-04
 ---

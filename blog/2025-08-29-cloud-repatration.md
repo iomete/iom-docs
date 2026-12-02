@@ -6,7 +6,10 @@ tags2: [Educational, Technical]
 topic: architecture
 format: explainer
 slug: cloud-repatriation
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: apricot
+  big: "Cloud repatriation"
+  caption: "The shift back to on-premises"
 banner_description: A centralized control plane for management and distributed data planes for processing
 date: 08/29/2025
 last_update:

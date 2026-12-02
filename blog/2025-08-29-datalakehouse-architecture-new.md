@@ -6,7 +6,10 @@ tags2: [Educational, Technical]
 topic: architecture
 format: explainer
 slug: datalakehouse-architecture-in-2025
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: geode
+  big: "Lakehouse architecture"
+  caption: "Control and cost"
 date: 08/29/2025
 authors: abhishek
 last_update:

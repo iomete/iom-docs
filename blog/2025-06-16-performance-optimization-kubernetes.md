@@ -6,7 +6,11 @@ topic: kubernetes
 format: guide
 series: kubernetes-native
 slug: performance-optimization-kubernetes
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: stone
+  big: "Performance optimization"
+  size: md
+  caption: "Kubernetes"
 date: 06/16/2025
 authors: aytan
 last_update:

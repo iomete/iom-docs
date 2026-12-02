@@ -8,7 +8,10 @@ topic: architecture
 format: explainer
 authors: piet
 banner_description: There can be good reasons to opt for an on-premise data warehouse or lakehouse
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: apricot
+  big: "On-premise & hybrid"
+  caption: "Data warehouse advantages"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

@@ -7,7 +7,11 @@ authors: "Shashank"
 tags2: ["Technical", "Engineering"]
 topic: architecture
 format: deep-dive
-coverImage: "img/blog/thumbnails/structure-2.png"
+cover:
+  theme: apricot
+  big: "Ceph, SeaweedFS, Garage"
+  size: md
+  caption: "Self-hosted S3 storage compared"
 date: "02/16/2026"
 last_update:
   date: 2026-10-01

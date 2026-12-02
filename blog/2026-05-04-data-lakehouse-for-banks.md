@@ -6,7 +6,10 @@ authors: "altay"
 tags2: [Educational, Company]
 topic: architecture
 format: explainer
-coverImage: "img/blog/thumbnails/3.png"
+cover:
+  theme: racing
+  big: "What banks need"
+  caption: "From a data lakehouse"
 date: "05/04/2026"
 hide_table_of_contents: false
 last_update:

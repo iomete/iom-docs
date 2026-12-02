@@ -10,7 +10,10 @@ topic: architecture
 format: explainer
 authors: piet
 banner_description: Learn what is data mesh and how to implement it to your organization step-by-step
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: lake
+  big: "On-prem vs cloud"
+  caption: "Cost, control, compliance"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

@@ -9,7 +9,11 @@ topic: architecture
 format: guide
 authors: piet
 banner_description: key steps in building an effective on-premise Data Lakehouse
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: white
+  big: "Build an on-premise lakehouse"
+  size: md
+  caption: "Step by step"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

@@ -5,7 +5,10 @@ tags2: [Educational, Technical]
 topic: iceberg
 format: deep-dive
 slug: iceberg-copy-on-write-deep-dive
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: racing
+  big: "Copy-on-write"
+  caption: "Apache Iceberg tables"
 date: 05/22/2025
 authors: alokh
 last_update:

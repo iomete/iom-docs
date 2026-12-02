@@ -6,7 +6,10 @@ tags2: [Educational, Technical]
 topic: engine
 format: explainer
 slug: apache-arrow-format
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: reef
+  big: "Apache Arrow"
+  caption: "Columnar in-memory data"
 banner_description: deep dive into the Apache Arrow format—how it stores data?
 date: 03/24/2025
 authors: rocco

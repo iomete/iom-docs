@@ -7,7 +7,10 @@ format: explainer
 series: kubernetes-native
 series_order: 2
 slug: kubernetes-data-engineering-benefits
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: white
+  big: "Moving to Kubernetes"
+  caption: "Why data teams do it"
 date: 05/26/2025
 authors: aytan
 last_update:

@@ -7,7 +7,10 @@ tags2: [Educational, Company]
 topic: sovereignty
 format: guide
 series: data-sovereignty
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: reef
+  big: "Compliance checklist"
+  caption: "DORA and the EU AI Act"
 date: "03/10/2026"
 hide_table_of_contents: false
 last_update:

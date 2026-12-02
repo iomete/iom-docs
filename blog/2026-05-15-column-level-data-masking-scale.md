@@ -6,7 +6,11 @@ authors: sourabh
 tags2: [Technical, Company]
 topic: security
 format: deep-dive
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: stone
+  big: "Column masking at scale"
+  size: md
+  caption: "Tags across thousands of columns"
 date: "05/15/2026"
 hide_table_of_contents: false
 last_update:

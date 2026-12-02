@@ -8,7 +8,11 @@ topic: sovereignty
 format: explainer
 series: data-sovereignty
 series_order: 2
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: white
+  big: "Residency ≠ sovereignty"
+  size: md
+  caption: "Location alone is not enough"
 date: "02/24/2026"
 last_update:
   date: 2026-06-09

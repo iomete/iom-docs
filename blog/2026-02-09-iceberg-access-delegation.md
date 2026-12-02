@@ -6,7 +6,10 @@ authors: "rocco"
 tags2: ["Security", "Technical"]
 topic: security
 format: deep-dive
-coverImage: "img/blog/thumbnails/4.png"
+cover:
+  theme: geode
+  big: "Access delegation"
+  caption: "Credential vending & remote signing"
 date: "02/09/2026"
 last_update:
   date: 2026-06-07

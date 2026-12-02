@@ -8,7 +8,11 @@ format: explainer
 series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: dark
+  big: "AI on your private cloud"
+  size: md
+  caption: "Sovereign data platform"
 last_update:
   date: 2026-06-08
 ---

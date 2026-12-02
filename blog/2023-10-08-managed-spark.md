@@ -8,7 +8,10 @@ topic: engine
 format: explainer
 authors: aytan
 banner_description: How to automate cluster scaling
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: reef
+  big: "Managed Spark"
+  caption: "For the data lakehouse"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

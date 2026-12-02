@@ -6,7 +6,10 @@ authors: "altay"
 tags2: ["Technical"]
 topic: ai
 format: explainer
-coverImage: "img/blog/thumbnails/2.png"
+cover:
+  theme: apricot
+  big: "Four pillars"
+  caption: "AI-ready data"
 date: "05/30/2026"
 last_update:
   date: 2026-06-09

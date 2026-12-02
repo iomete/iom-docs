@@ -7,7 +7,10 @@ hide_table_of_contents: true
 tags2: [Educational, Technical]
 topic: security
 format: explainer
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: lake
+  big: "Data platform security"
+  caption: "An overview"
 last_update:
   date: 2026-06-05
 ---

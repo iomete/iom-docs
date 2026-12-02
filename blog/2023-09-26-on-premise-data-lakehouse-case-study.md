@@ -8,7 +8,10 @@ topic: architecture
 format: deep-dive
 authors: aytan
 banner_description: Step-by-step on-premise use case
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: stone
+  big: "On-premise analytics"
+  caption: "Case study"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

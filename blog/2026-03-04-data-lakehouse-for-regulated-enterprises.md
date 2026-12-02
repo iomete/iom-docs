@@ -6,7 +6,10 @@ authors: "aytan"
 tags2: [Educational, Company]
 topic: sovereignty
 format: explainer
-coverImage: "img/blog/thumbnails/2.png"
+cover:
+  theme: stone
+  big: "Regulated enterprises"
+  caption: "Built for their data teams"
 date: "03/04/2026"
 last_update:
   date: 2026-06-04

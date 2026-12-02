@@ -10,7 +10,10 @@ format: guide
 series: data-sovereignty
 hide_table_of_contents: true
 date: 01/18/2026
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: stone
+  big: "DORA & EU AI Act"
+  caption: "Data sovereignty in 2026"
 last_update:
   date: 2026-10-01
 ---

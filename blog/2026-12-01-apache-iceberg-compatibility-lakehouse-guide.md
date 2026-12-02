@@ -7,7 +7,10 @@ authors: aytan
 tags2: [Technical, Educational]
 topic: iceberg
 format: guide
-coverImage: img/blog/thumbnails/lightLake.png
+cover:
+  theme: lake
+  big: "Iceberg compatibility"
+  caption: "A buyer's guide"
 date: 12/01/2026
 sidebar_label: "Apache Iceberg Compatibility"
 hide_table_of_contents: false

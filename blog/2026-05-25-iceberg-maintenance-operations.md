@@ -11,7 +11,10 @@ series: iceberg-maintenance
 series_order: 2
 keywords: [apache iceberg, iceberg maintenance, rewrite_data_files, expire_snapshots, remove_orphan_files, rewrite_manifests, iceberg compaction, spark procedures, lakehouse maintenance]
 banner_description: Every team running Apache Iceberg in production eventually hits the same wall. What Iceberg gives you out of the box, what each operation actually does, and where the DIY path leads.
-coverImage: img/blog/thumbnails/darkStone.png
+cover:
+  theme: dark
+  big: "Table maintenance"
+  caption: "What Iceberg ships. What it doesn't."
 date: 2026/05/25
 last_update:
   date: 2026-07-20

@@ -10,7 +10,11 @@ format: explainer
 series: iceberg-maintenance
 series_order: 3
 banner_description: From open-source projects to fully managed platforms — an honest assessment of every Iceberg table maintenance option available today.
-coverImage: img/blog/thumbnails/darkStone.png
+cover:
+  theme: racing
+  big: "The maintenance landscape"
+  size: md
+  caption: "Open source to fully managed"
 date: 06/08/2026
 last_update:
   date: 2026-07-20

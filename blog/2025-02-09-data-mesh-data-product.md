@@ -5,7 +5,10 @@ authors: vusal
 tags2: [Technical, Educational]
 topic: architecture
 format: explainer
-coverImage: img/blog/2025-02-09-data-mesh-data-product/cover.png
+cover:
+  theme: geode
+  big: "Data as a product"
+  caption: "For large enterprises"
 banner_description: data domain is a living workspace where teams can truly own their data
 date: 02/09/2025
 last_update:
