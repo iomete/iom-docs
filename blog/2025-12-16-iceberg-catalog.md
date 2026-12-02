@@ -109,8 +109,6 @@ This design allows many writers to operate concurrently, while readers always se
 
 In this article, we intentionally simplified the model using [copy-on-write](/blog/iceberg-copy-on-write-deep-dive) and avoided optimizations such as manifest pruning, incremental updates, and deletes. In the next article, we’ll make this concrete by walking through a hands-on example, inspecting the actual Iceberg files on disk, and seeing how these concepts play out in practice.
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "How do data lakehouses provide ACID transactions on object storage?",

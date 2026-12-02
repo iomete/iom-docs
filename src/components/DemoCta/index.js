@@ -1,5 +1,6 @@
 import React from "react";
 import { DEMO_PATH, FREE_TRIAL_PATH } from "./paths";
+import { CtaBanner, TRIAL_COPY } from "../TrialBanner";
 // Styles live in ./style.scss and are pulled in from src/css/custom.scss so
 // the navbar can share .iomete-btn on pages that do not render this component.
 
@@ -7,12 +8,12 @@ const COPY = {
   A: {
     title: "Run Spark and Iceberg on your own infrastructure",
     body: "IOMETE is a self-hosted data lakehouse: SQL, Spark jobs, streaming and notebooks on Apache Iceberg. It runs on your own Kubernetes, on-premises, in your cloud account or air-gapped.",
-    secondary: "Start a 60-day free trial →",
+    secondary: "Start a 60-day free trial",
   },
   B: {
     title: "Evaluating a lakehouse for on-prem or sovereign data?",
     body: "See IOMETE running in an environment like yours. It's a 30-minute walkthrough with a data architect, focused on your deployment and use case.",
-    secondary: "Or start a 60-day free trial →",
+    secondary: "Or start a 60-day free trial",
   },
 };
 
@@ -25,6 +26,9 @@ function query({ page, refId, variant, position }) {
  * Demo-first call to action. Book a demo is the primary action; the free
  * trial is the secondary link. Change DEMO_PATH in ./paths.js to point every
  * placement (including the navbar) at /demo when that page exists.
+ *
+ * Variants A and B are the site's CTA banner (CtaBanner, shared with the
+ * end-of-page trial banner); C is a slim one-line placement.
  *
  * `refId` sets the ref query value as-is (blog and solution drafts).
  * `page` is prefixed with `docs-` (reference and guide pages).
@@ -56,29 +60,15 @@ export default function DemoCta({
 
   const c = COPY[variant] || COPY.A;
   return (
-    <aside
-      className={`iomete-cta iomete-cta--${String(variant).toLowerCase()}`}
+    <CtaBanner
+      className={`trial-banner--inline iomete-cta iomete-cta--${String(variant).toLowerCase()}`}
       data-cta={variant}
-    >
-      {variant === "A" && <p className="iomete-cta__eyebrow">IOMETE</p>}
-      <p className="iomete-cta__title">{c.title}</p>
-      <p className="iomete-cta__body">{c.body}</p>
-      <p className="iomete-cta__actions">
-        <a
-          className="iomete-btn iomete-cta__btn"
-          data-cta-type="demo"
-          href={DEMO_PATH + q}
-        >
-          {primaryLabel}
-        </a>
-        <a
-          className="iomete-cta__link"
-          data-cta-type="free"
-          href={FREE_TRIAL_PATH + q}
-        >
-          {c.secondary}
-        </a>
-      </p>
-    </aside>
+      label="Book an IOMETE demo"
+      eyebrow={TRIAL_COPY.eyebrow}
+      title={c.title}
+      body={c.body}
+      primary={{ label: primaryLabel, href: DEMO_PATH + q, type: "demo" }}
+      secondary={{ label: c.secondary, href: FREE_TRIAL_PATH + q, type: "free" }}
+    />
   );
 }

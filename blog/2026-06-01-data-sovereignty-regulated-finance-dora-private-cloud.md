@@ -70,8 +70,6 @@ This is the architecture behind real modernizations: tier-1 commercial banks and
 
 To finish the cluster: the [pillar on sovereign data platforms](/resources/blog/sovereign-data-platform-private-cloud-ai) frames the strategy, [sovereign AI and ML](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse) covers the model side, and the [self-hosted architecture post](/resources/blog/self-hosted-data-platform-private-cloud-architecture) covers the infrastructure.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What does DORA require from a bank's data infrastructure?",

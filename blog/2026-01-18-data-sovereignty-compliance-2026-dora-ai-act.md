@@ -265,8 +265,6 @@ If you're operating in financial services, healthcare, or any regulated industry
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "What exactly does DORA require for third-party ICT providers?",

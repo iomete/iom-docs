@@ -1,3 +1,5 @@
+@use "../lists" as *;
+
 :root {
   --doc-item-container-width: 48rem;
 }
@@ -86,5 +88,15 @@
   [class^="docItemCol_"] {
     margin-inline-start: auto;
     margin-inline-end: auto;
+  }
+
+  // Lists in a doc page's text: the same ruled rows as blog posts.
+  .theme-doc-markdown {
+    --list-ink: var(--text-primary);
+    --list-line: var(--border-primary);
+    // The page's line height (1.6) at the root font size.
+    --list-lh: 1.6rem;
+
+    @include ruled-lists;
   }
 }

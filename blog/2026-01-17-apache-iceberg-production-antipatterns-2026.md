@@ -292,8 +292,6 @@ The difference isn't the technology. It's how you operate it.
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "How do you know when it's time to run compaction?",

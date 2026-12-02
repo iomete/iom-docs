@@ -158,8 +158,6 @@ For standard Spark workloads and well-structured datasets, individual domain mig
 
 The IOMETE platform's Iceberg-native architecture means the target state for migrated tables is standard Apache Iceberg. Any Iceberg-compatible tooling you use today or add in the future reads the same files.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is the best self-hosted alternative to Databricks for regulated industries?",

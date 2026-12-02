@@ -79,8 +79,6 @@ The proof that this scales is in production, not in a benchmark. Dell Technologi
 
 If you are working through the same decision, the companion posts go deeper: how to [run sovereign AI and ML on a private-cloud lakehouse](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse), the architecture of a [self-hosted data platform on private cloud](/resources/blog/self-hosted-data-platform-private-cloud-architecture), and what [data sovereignty under DORA](/resources/blog/data-sovereignty-regulated-finance-dora-private-cloud) means for regulated finance specifically.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is a sovereign data platform?",

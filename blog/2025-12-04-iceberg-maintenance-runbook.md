@@ -115,8 +115,6 @@ Apache Iceberg keeps old metadata files to preserve snapshot history. The safe m
 
 Metadata is Iceberg's superpower when maintained correctly. With a clear snapshot lifecycle, conservative retention, and the right task ordering, tables stay fast and predictable at scale. IOMETE adds automation, observability, and guardrails so teams do not rely on brittle cron jobs or manual cleanup.
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "Why do old metadata.json files stay in my Iceberg table?",

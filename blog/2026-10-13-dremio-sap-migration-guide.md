@@ -162,8 +162,6 @@ Either way, keep your tables in Iceberg on storage you own, and make sure your c
 
 If you want help with an evaluation, [talk to our team](https://iomete.com/contact-us). We can run a pilot on copies of your own Iceberg tables, in your environment, without touching production.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "Did SAP acquire Dremio?",

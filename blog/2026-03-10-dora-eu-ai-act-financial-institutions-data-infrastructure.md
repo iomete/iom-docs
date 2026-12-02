@@ -141,8 +141,6 @@ You can read more about how self-hosted architecture affects the [CLOUD Act expo
 
 The [platform architecture documentation](/blog/iomete-platform-components-enterprise-architecture) covers the control plane / data plane separation in technical detail.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "Does IOMETE support DORA Article 28 ICT third-party risk requirements?",

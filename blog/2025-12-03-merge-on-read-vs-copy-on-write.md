@@ -105,8 +105,6 @@ Copy-on-Write keeps reads fast and operations simple by physically rewriting fil
 
 MOR vs COW is an operational choice, not a philosophical one. MOR delivers fast writes but demands disciplined maintenance and carries read-amplification risk. COW brings slower writes but stable reads and simpler operations. Most teams overuse MOR and underestimate the cleanup it requires; IOMETE closes that gap with automated compaction, delete-file rewrites, snapshot management, table-health UI, and guardrails for predictable performance. To evaluate IOMETE on your own infrastructure, visit [contact us](https://iomete.com/contact-us).
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "Why do MOR tables become slow over time?",

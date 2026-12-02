@@ -135,8 +135,6 @@ Create a compute in IOMETE 4.0, keep the Spark 4.1.3 image, and turn on Query ac
 
 For details on the compute form, see [Creating a Compute Cluster](/user-guide/compute-clusters/creating-clusters). For Comet itself, the [Apache DataFusion Comet documentation](https://datafusion.apache.org/comet/) covers the supported operators and expressions and the tuning knobs behind the defaults IOMETE picks for you.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is Apache DataFusion Comet?",

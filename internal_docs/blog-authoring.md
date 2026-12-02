@@ -38,7 +38,7 @@ last_update:
 | Field | Required | Notes |
 | -- | -- | -- |
 | `title` | yes | The post headline. Shown on the card and the post page. |
-| `description` | yes | One or two sentences, about 120 to 160 characters. Used as the card excerpt, the search text and the meta description. State what the reader gets; do not repeat the title. |
+| `description` | yes | One or two sentences, about 120 to 160 characters. Used as the card excerpt, the search text, the meta description and the standfirst under the title on the post page. State what the reader gets; do not repeat the title. |
 | `slug` | yes | Lowercase, hyphenated, no date. The post serves at `/resources/blog/<slug>`. Never change the slug of a published post. |
 | `authors` | yes | A key from `blog/authors.yml`, or a list of keys. Add the author there first if they are new. |
 | `topic` | yes | Exactly one topic id from the table below. |
@@ -48,6 +48,7 @@ last_update:
 | `series` | no | A series id from the table below, when the post belongs to one. |
 | `series_order` | no | A whole number. Lower comes first in the series. Posts without one follow, oldest first. |
 | `pinned` | no | `1` to `4`: the slot in "Pinned by the team". Only the blog owners set this. Each slot holds one post, so move the old one out first. |
+| `hide_table_of_contents` | no | `true` removes the "On this page" rail beside the post. Leave it `false` unless the post has no real sections. |
 | `keywords` | no | A short list for the meta keywords tag. |
 | `title_meta` | no | An exact `<title>` when it must differ from `title`. |
 | `image` | no | Social share image (path under `static/`). Without it the default blog image is used. |
@@ -186,7 +187,28 @@ Run `yarn start`, open `http://localhost:3000/resources/blog`, and look at the c
 - Name other products plainly and fairly. No superlatives, no invented quotes, no invented customers or statistics.
 - Link to the docs and to other posts by site path, as existing posts do: `/resources/reference/iceberg-tables/iceberg-procedures`, `/resources/blog/control-plane-vs-data-plane`. The build rejects a broken link; fix it, never silence it.
 - Do not add a closing call to action. `plugins/remark-blog-cta.js` and `plugins/remark-trial-banner.js` insert those.
-- An FAQ at the end uses `FAQSection` from `@site/src/components/FAQSection`.
+- An FAQ uses `FAQSection` from `@site/src/components/FAQSection`, once per post. See [FAQ](#faq).
+
+## FAQ
+
+```mdx
+import FAQSection from '@site/src/components/FAQSection';
+
+<FAQSection faqs={[
+  {
+    question: "Does IOMETE need a connection to a vendor cloud?",
+    answer: "No. IOMETE deploys as a Helm chart into your own Kubernetes cluster, and all platform services run there.",
+    answerContent: (<><p>No. IOMETE deploys as a Helm chart into your own Kubernetes cluster, and all platform services run there.</p></>)
+  },
+]} />
+```
+
+- `question` and `answer` are plain text. They go into the page's `FAQPage` structured data (schema.org JSON-LD), which the component writes for you. Do not add your own.
+- `answerContent` is optional JSX shown on the page instead of `answer`, for an answer that needs paragraphs, a link or a list. Keep it saying the same thing as `answer`: search engines expect the structured data to match what the reader sees.
+- Write the whole question and an answer that stands on its own, without "as mentioned above".
+- Use one `FAQSection` per post. A page takes a single `FAQPage` block.
+- Do not write a heading above it: the section draws its own title. A heading placed directly above (`## FAQ`) is replaced by that title, and its anchor and table-of-contents entry point at the section.
+- Place it anywhere after the body. The post page always renders it last, full width, after the trial banner, and keeps any closing note or sources list with the article above it.
 
 ## Before Opening a Pull Request
 

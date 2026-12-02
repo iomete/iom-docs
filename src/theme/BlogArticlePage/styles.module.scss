@@ -1,0 +1,613 @@
+// Blog post page. Same brand tokens and page-level roles as the blog index
+// (src/theme/BlogListPage), so dark mode is one override block. The cover
+// (src/components/BlogCover) keeps its own fixed colours.
+
+@use "../../css/mark" as *;
+@use "../../css/lists" as *;
+
+$sans: "Inter", "Inter Fallback", system-ui, sans-serif;
+$display: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+$mono: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
+
+$tablet: 1000px;
+$phone: 640px;
+
+.Page {
+  --bp-ink: var(--base-950);
+  --bp-text: var(--base-700);
+  --bp-link: var(--base-800);
+  --bp-line: var(--base-200);
+  --bp-hover: var(--stone-50);
+  --bp-avatar: var(--stone-100);
+
+  padding-bottom: 96px;
+  background: var(--primary--background);
+  color: var(--bp-text);
+  font-family: $sans;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+
+  a,
+  button {
+    &:focus-visible {
+      outline: 2px solid var(--bp-ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+:global([data-theme="dark"]) .Page {
+  --bp-ink: var(--base-50);
+  --bp-text: var(--base-300);
+  --bp-link: var(--base-200);
+  --bp-line: var(--base-800);
+  --bp-hover: var(--base-900);
+  --bp-avatar: var(--base-800);
+}
+
+.Wrap {
+  box-sizing: content-box;
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: 0 32px;
+
+  @media (max-width: $phone) {
+    padding: 0 20px;
+  }
+}
+
+.Mono {
+  font-family: $mono;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.MarkFluoro {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  color: var(--fluoro-400);
+}
+
+/* ---------- Header ---------- */
+
+.Crumbs {
+  @extend .Mono;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 48px;
+
+  a {
+    color: var(--bp-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--bp-ink);
+    }
+  }
+
+  a.CrumbCurrent {
+    color: var(--bp-ink);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @media (max-width: $phone) {
+    padding-top: 32px;
+  }
+}
+
+.Header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 40px 72px;
+  padding-top: 24px;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.HeaderMain {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.Title {
+  max-width: 680px;
+  margin: 0;
+  font-family: $display;
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 48px;
+  letter-spacing: 0;
+  text-wrap: balance;
+  color: var(--bp-ink);
+
+  @media (max-width: $phone) {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+
+.Deck {
+  max-width: 640px;
+  margin: 0;
+  font-family: $display;
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 28px;
+  letter-spacing: 0;
+
+  @media (max-width: $phone) {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+.Byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--bp-line);
+}
+
+.Authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.Author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+
+.Avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bp-avatar);
+  color: var(--bp-ink);
+  font-size: 14px;
+  font-weight: 500;
+  object-fit: cover;
+}
+
+.AuthorName {
+  font-weight: 500;
+  color: var(--bp-ink);
+}
+
+.Meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.Copy {
+  // Wide enough for "Link copied", so the row does not shift on click.
+  min-width: 92px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bp-ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bp-ink);
+  font-family: $sans;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: var(--bp-hover);
+  }
+}
+
+.Cover {
+  align-self: start;
+
+  @media (max-width: $tablet) {
+    max-width: 480px;
+  }
+}
+
+/* ---------- Body: prose, rail, full-width tail ---------- */
+
+.Body {
+  display: grid;
+  grid-template-columns: minmax(0, 704px) minmax(0, 280px);
+  justify-content: space-between;
+  column-gap: 64px;
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--bp-line);
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+    padding-top: 32px;
+  }
+}
+
+// The MDX container draws no box: its children are cells of .Body.
+// `order` puts the "last updated" line between the prose and the tail, which
+// both come out of the same MDX render.
+.Content {
+  display: contents;
+
+  > * {
+    grid-column: 1;
+    order: 1;
+    min-width: 0;
+  }
+
+  > :global(.blog-prose) {
+    order: 0;
+  }
+
+  > :global(.trial-banner),
+  > :global(.faq-section) {
+    grid-column: 1 / -1;
+    order: 3;
+    margin-top: 96px;
+    margin-bottom: 0;
+  }
+
+  > :global(.faq-section) {
+    padding-top: 64px;
+  }
+
+  @media (max-width: $tablet) {
+    > :global(.trial-banner),
+    > :global(.faq-section) {
+      margin-top: 64px;
+    }
+
+    > :global(.faq-section) {
+      padding-top: 40px;
+    }
+  }
+}
+
+.Updated {
+  @extend .Mono;
+  grid-column: 1;
+  order: 2;
+  margin: 40px 0 0;
+}
+
+.Pager {
+  margin-top: 96px;
+
+  @media (max-width: $tablet) {
+    margin-top: 64px;
+  }
+}
+
+@media (min-width: #{$tablet + 1px}) {
+  .Content > :global(.blog-prose),
+  .Toc {
+    grid-row: 1;
+  }
+}
+
+/* ---------- On this page ---------- */
+
+.Toc {
+  grid-column: 2;
+  min-width: 0;
+
+  @media (max-width: $tablet) {
+    grid-column: 1;
+    order: -1;
+    margin-bottom: 32px;
+  }
+}
+
+.TocNav {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 280px;
+  max-height: calc(100vh - var(--ifm-navbar-height) - 64px);
+  margin-left: auto;
+  overflow-y: auto;
+
+  @media (max-width: $tablet) {
+    position: static;
+    gap: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0 16px;
+    border: 1px solid var(--bp-line);
+    border-radius: 4px;
+  }
+}
+
+.TocLabel {
+  margin: 0;
+
+  @media (max-width: $tablet) {
+    display: none;
+  }
+}
+
+.TocToggle {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bp-ink);
+  cursor: pointer;
+
+  @media (max-width: $tablet) {
+    display: flex;
+  }
+}
+
+.TocChevron {
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0.2, 1);
+
+  .TocOpen & {
+    transform: rotate(180deg);
+  }
+}
+
+.TocList {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  > ul {
+    border-bottom: 1px solid var(--bp-line);
+
+    > li {
+      border-top: 1px solid var(--bp-line);
+    }
+  }
+
+  @media (max-width: $tablet) {
+    display: none;
+
+    .TocOpen & {
+      display: block;
+    }
+
+    > ul {
+      border-bottom: 0;
+    }
+  }
+}
+
+.TocLink {
+  position: relative;
+  display: block;
+  padding: 10px 0 10px 18px;
+  color: var(--bp-text);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--bp-ink);
+    text-decoration: none;
+  }
+}
+
+// Third-level headings: tucked under their section, without their own rule.
+.TocList .TocSub {
+  padding-bottom: 6px;
+}
+
+.TocSubLink {
+  padding: 4px 0 4px 30px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.TocLinkActive {
+  color: var(--bp-ink);
+  font-weight: 500;
+
+  &::before {
+    @include mark(8px, var(--fluoro-400));
+    top: 16px;
+    left: 0;
+  }
+
+  &.TocSubLink::before {
+    top: 9px;
+    left: 12px;
+  }
+}
+
+/* ---------- Prose ---------- */
+
+.Content > :global(.blog-prose) {
+  --ifm-leading: 20px;
+  --ifm-paragraph-margin-bottom: 20px;
+  --ifm-list-margin: 20px;
+  --ifm-heading-color: var(--bp-ink);
+  --ifm-hr-background-color: var(--bp-line);
+  --ifm-hr-margin-vertical: 40px;
+  --ifm-table-border-color: var(--bp-line);
+  --ifm-code-font-size: 85%;
+  --list-ink: var(--bp-ink);
+  --list-line: var(--bp-line);
+  --list-lh: 28px;
+
+  color: var(--bp-text);
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  h2,
+  h3 {
+    font-family: $display;
+    letter-spacing: 0;
+    text-wrap: balance;
+    color: var(--bp-ink);
+  }
+
+  h2 {
+    margin: 48px 0 20px;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 36px;
+  }
+
+  h3 {
+    margin: 36px 0 12px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 30px;
+  }
+
+  h4,
+  h5,
+  h6 {
+    margin: 28px 0 8px;
+    font-family: $sans;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 28px;
+    color: var(--bp-ink);
+  }
+
+  // Older posts bold their headings; the display face carries them as is.
+  :is(h2, h3) strong {
+    font-weight: inherit;
+  }
+
+  // A rule right above a heading already is the section break.
+  hr + h2,
+  hr + h3 {
+    margin-top: 0;
+  }
+
+  strong {
+    font-weight: 500;
+    color: var(--bp-ink);
+  }
+
+  // Links written in Markdown; the theme renders them with an empty class.
+  // Component links (buttons, cards, heading anchors) carry a real one and
+  // keep their own look.
+  a:not([class]),
+  a[class=""] {
+    color: var(--bp-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--bp-ink);
+    }
+  }
+
+  blockquote {
+    margin: 28px 0;
+    padding: 0 0 0 20px;
+    border-left: 1px solid var(--bp-ink);
+    color: var(--bp-ink);
+  }
+
+  code,
+  pre {
+    letter-spacing: 0;
+  }
+
+  table {
+    font-size: 15px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+  }
+
+  th {
+    font-weight: 500;
+    color: var(--bp-ink);
+  }
+
+  // Ruled rows with a mono numeral or the tag mark: src/css/_lists.scss.
+  @include ruled-lists;
+
+  // Reference lists that close a post: quieter, no marks.
+  :is(:global(h2#sources), :global(h2#references), :global(h2#resources--further-reading)) + ul {
+    font-size: 16px;
+    line-height: 22px;
+
+    > li {
+      padding-left: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  :global(.theme-admonition) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  @media (max-width: $phone) {
+    --list-lh: 27px;
+    font-size: 17px;
+    line-height: 27px;
+
+    h2 {
+      margin-top: 40px;
+      font-size: 24px;
+      line-height: 32px;
+    }
+
+    h3 {
+      font-size: 20px;
+      line-height: 28px;
+    }
+  }
+}

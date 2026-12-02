@@ -69,8 +69,6 @@ The scale evidence is in production. Dell Technologies runs a global data lake o
 
 To zoom back out to the strategy, the [sovereign data platform pillar](/resources/blog/sovereign-data-platform-private-cloud-ai) ties the architecture to the business case; for the ML angle, see [sovereign AI on a private-cloud lakehouse](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse).
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is a self-hosted data platform?",
