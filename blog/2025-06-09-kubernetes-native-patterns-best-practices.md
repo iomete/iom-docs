@@ -2,8 +2,16 @@
 title: Patterns and Best Practices in Kubernetes-Native Data Engineering
 description: Explore proven deployment strategies, GitOps workflows, multi-tenant architectures, and configuration practices for Kubernetes-native data platforms.
 tags2: [Educational, Technical]
+topic: kubernetes
+format: guide
+series: kubernetes-native
+series_order: 3
 slug: kubernetes-native-patterns-best-practices
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: lake
+  big: "Patterns and best practices"
+  size: md
+  caption: "Kubernetes-native"
 date: 06/09/2025
 authors: aytan
 last_update:

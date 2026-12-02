@@ -5,9 +5,15 @@ description: "IOMETE was included in the 2025 Gartner® Market Guide for Data La
 slug: iomete-gartner-market-guide-2025
 authors: aytan
 tags2: [Announcement, Company]
-featured_blog: true
+topic: company
+format: company
+pinned: 4
 date: 12/05/2025
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: dark
+  big: "Gartner® Market Guide for Lakehouses"
+  size: xs
+  caption: "2025"
 last_update:
   date: 2026-10-01
 ---

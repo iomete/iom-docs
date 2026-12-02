@@ -4,9 +4,14 @@ description: The small files problem, metadata bloat, and catalog fragmentation 
 slug: apache-iceberg-production-antipatterns-2026
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: iceberg
+format: guide
 hide_table_of_contents: true
 date: 01/17/2026
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: lake
+  big: "Iceberg anti-patterns"
+  caption: "What breaks in production"
 last_update:
   date: 2026-06-09
 ---

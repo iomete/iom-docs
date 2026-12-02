@@ -5,9 +5,15 @@ slug: control-plane-vs-data-plane
 authors: [tural]
 hide_table_of_contents: false
 tags2: [Technical, Educational]
+topic: kubernetes
+format: explainer
 keywords: [control plane, data plane, kubernetes, kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet, kube-proxy, CNI, CRI, CSI, spark on kubernetes, iomete architecture, namespace isolation]
 banner_description: Control plane and data plane are Kubernetes terms first. This post walks through every piece on both sides, then traces the same split through IOMETE's own services and namespaces.
-coverImage: img/blog/thumbnails/darkGeode.png
+cover:
+  theme: lake
+  big: "Control plane / Data plane"
+  size: md
+  caption: Kubernetes
 last_update:
   date: 2026-08-07
 ---

@@ -5,8 +5,13 @@ slug: new-iomete-features-september-2022
 authors: fuad
 hide_table_of_contents: true
 tags2: [Release]
+topic: company
+format: company
 image: img/blog/2022-09-21-new-features/september-update-2022.png
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: apricot
+  big: "New features"
+  caption: "September 2022"
 banner_description: In September 2022, we released a number of new and improved platform features. Check full description in this blog post.
 ---
 

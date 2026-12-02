@@ -5,7 +5,14 @@ keywords: [public sector data sovereignty, government data platform, national da
 slug: public-sector-data-sovereignty-platform
 authors: aytan
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/darkStone.png
+topic: sovereignty
+format: guide
+series: data-sovereignty
+cover:
+  theme: racing
+  kicker: Blueprint
+  big: "Public sector"
+  caption: Data sovereignty
 date: 08/27/2026
 hide_table_of_contents: false
 last_update:

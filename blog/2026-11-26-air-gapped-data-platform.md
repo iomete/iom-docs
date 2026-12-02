@@ -5,7 +5,17 @@ keywords: [air-gapped data platform, air-gapped lakehouse, sovereign data platfo
 slug: air-gapped-data-platform
 authors: aytan
 tags2: [Technical, Security]
-coverImage: img/blog/thumbnails/darkStone.png
+topic: sovereignty
+format: deep-dive
+series: data-sovereignty
+pinned: 2
+cover:
+  theme: stone
+  big: "Air-gapped."
+  size: sm
+  caption: Data sovereignty
+  figure:
+    image: img/blog/covers/air-gapped.svg
 date: 11/26/2026
 hide_table_of_contents: false
 last_update:

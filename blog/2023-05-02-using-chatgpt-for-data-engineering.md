@@ -3,9 +3,15 @@ title: Using ChatGPT for data engineering
 description: Using ChatGPT saves data engineers hours of time and frustration, such as troubleshooting code, generating Mermaid diagrams, modeling data, and generating sample data.
 slug: chatgpt-for-data-engineering
 image: img/blog/2023-05-02-using-chatgpt-for-data-engineering/chat-gpt-for-data-enginnering.jpg
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: lake
+  big: "ChatGPT for data engineering"
+  size: md
+  caption: "Hands-on"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: ai
+format: guide
 authors: aytan
 banner_description: Using ChatGPT saves data engineers hours of time and frustration
 ---

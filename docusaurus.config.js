@@ -95,19 +95,9 @@ const config = {
           beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkTrialBanner],
           remarkPlugins: [remarkReleaseToc],
         },
-        blog: {
-          blogSidebarCount: 0,
-          postsPerPage: "ALL",
-          showReadingTime: true,
-          showLastUpdateTime: true,
-          // blogListComponent: "/blog/index.js",
-          blogTagsPostsComponent: "/src/theme/BlogListPage/index.js",
-          blogTitle: "IOMETE Blog",
-          blogDescription:
-            "Modern lakehouse platform built on Apache Iceberg and Apache Spark. Cloud, on-premises and hybrid deployment.",
-          onUntruncatedBlogPosts: "ignore",
-          beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkBlogCTA, remarkTrialBanner],
-        },
+        // The blog runs on plugins/blog-plugin.js (see `plugins` below), which
+        // wraps the stock blog plugin to add the post index.
+        blog: false,
 
         theme: {
           customCss: [
@@ -314,6 +304,20 @@ const config = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: userGuideRedirects,
+      },
+    ],
+    [
+      "./plugins/blog-plugin.js",
+      {
+        blogSidebarCount: 0,
+        postsPerPage: 15,
+        showReadingTime: true,
+        showLastUpdateTime: true,
+        blogTitle: "IOMETE Blog",
+        blogDescription:
+          "Modern lakehouse platform built on Apache Iceberg and Apache Spark. Cloud, on-premises and hybrid deployment.",
+        onUntruncatedBlogPosts: "ignore",
+        beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkBlogCTA, remarkTrialBanner],
       },
     ],
     "docusaurus-plugin-sass",

@@ -5,7 +5,12 @@ keywords: [Apache Iceberg compatibility, Iceberg interoperability, Iceberg catal
 slug: apache-iceberg-compatibility-lakehouse-guide
 authors: aytan
 tags2: [Technical, Educational]
-coverImage: img/blog/thumbnails/lightLake.png
+topic: iceberg
+format: guide
+cover:
+  theme: lake
+  big: "Iceberg compatibility"
+  caption: "A buyer's guide"
 date: 12/01/2026
 sidebar_label: "Apache Iceberg Compatibility"
 hide_table_of_contents: false

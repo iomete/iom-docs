@@ -2,8 +2,15 @@
 title: Why Data Engineering Teams Are Moving to Kubernetes
 description: Discover why leading data teams are embracing Kubernetes-native deployments scalability, observability, portability, and GitOps-driven pipelines.
 tags2: [Educational, Technical]
+topic: kubernetes
+format: explainer
+series: kubernetes-native
+series_order: 2
 slug: kubernetes-data-engineering-benefits
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: white
+  big: "Moving to Kubernetes"
+  caption: "Why data teams do it"
 date: 05/26/2025
 authors: aytan
 last_update:

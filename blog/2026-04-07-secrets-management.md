@@ -5,7 +5,12 @@ slug: secrets-management
 authors: [sourabh,vugar]
 hide_table_of_contents: false
 tags2: [Engineering, Technical]
-coverImage: img/blog/thumbnails/darkRacing.png
+topic: security
+format: deep-dive
+cover:
+  theme: apricot
+  big: "Secrets management"
+  caption: "For data platforms"
 last_update:
   date: 2026-06-08
 ---

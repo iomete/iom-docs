@@ -4,7 +4,12 @@ description: A practical decision guide for Iceberg teams on when to pick MOR or
 slug: merge-on-read-vs-copy-on-write
 authors: aytan
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/3.png
+topic: iceberg
+format: deep-dive
+cover:
+  theme: white
+  big: "MoR vs CoW"
+  caption: "Merge-on-read vs copy-on-write"
 date: 12/03/2025
 last_update:
   date: 2026-06-03

@@ -5,9 +5,15 @@ slug: why-we-rebuilt-orphan-cleanup
 authors: [ujjawal,Shashank,abhishek]
 hide_table_of_contents: false
 tags2: [Technical, Engineering]
+topic: iceberg
+format: engineering
+series: iceberg-maintenance
 keywords: [apache iceberg, orphan file cleanup, remove_orphan_files, iceberg maintenance, bloom filter, orphan detection, lakehouse storage, object storage cleanup, data lake maintenance, iceberg file management]
 banner_description: "Deleting data is easy. Deleting the right data safely in a distributed lakehouse is much harder."
-coverImage: img/blog/thumbnails/darkStone.png
+cover:
+  theme: reef
+  big: "Orphan file cleanup"
+  caption: Rebuilt from scratch
 date: 07/20/2026
 last_update:
   date: 2026-07-20

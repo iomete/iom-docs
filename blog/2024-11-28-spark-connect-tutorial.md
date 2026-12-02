@@ -5,7 +5,12 @@ slug: spark-connect-tutorial
 authors: abhishek
 hide_table_of_contents: true
 tags2: [Educational]
-coverImage: img/blog/thumbnails/1.png
+topic: engine
+format: guide
+cover:
+  theme: stone
+  big: "Spark Connect"
+  caption: "Get started"
 banner_description: Perform data analytics with IOMETE Spark Connect and PySpark using PyCharm IDE
 last_update:
   date: 2026-06-06

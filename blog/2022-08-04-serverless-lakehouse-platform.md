@@ -3,10 +3,15 @@ slug: the-rise-of-the-serverless-lakehouse-platform
 title: The Rise of the Serverless Lakehouse Platform
 description: In this blog post we discuss the progression from data warehouse, to data lake, to lakehouse to the IOMETE serverless lakehouse platform.
 image: img/blog/2022-08-04-serverless-lakehouse-platform/serverless-lakehouse-platform.png
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: geode
+  big: "Serverless lakehouse"
+  caption: "Why it is rising"
 authors: piet
 hide_table_of_contents: true
 tags2: [Educational]
+topic: architecture
+format: explainer
 banner_description: A data lake is a flexible architecture and allows organizations to keep all data in one repository. It does, however, have some shortcomings.
 ---
 

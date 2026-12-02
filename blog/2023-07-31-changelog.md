@@ -3,9 +3,14 @@ title: IOMETE changelog 2023 Q2
 description: Exciting News - Unveiling IOMETE Data Platform Updates for Q2 2023 – A Leap Forward in Innovation and Performance!"
 slug: changelog-q2-2023
 image: img/blog/2023-07-31-changelog/changelog-banner.jpg
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: dark
+  big: "Changelog"
+  caption: "2023 Q2"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: company
+format: company
 authors: aytan
 banner_description: What is new in IOMETE platform
 ---

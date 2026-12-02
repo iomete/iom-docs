@@ -4,7 +4,13 @@ description: "A practical architecture guide for building a self-hosted data lak
 slug: "self-hosted-data-lakehouse-kubernetes"
 authors: "aytan"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/structure-3.png"
+topic: kubernetes
+format: guide
+cover:
+  theme: dark
+  big: "Lakehouse on Kubernetes"
+  size: md
+  caption: "How to build it"
 date: "03/09/2026"
 last_update:
   date: 2026-06-05

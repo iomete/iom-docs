@@ -23,6 +23,7 @@ Fresh worktrees have no `node_modules` (~1.3G once installed; `build/` adds ~216
 - Prose: second person, active voice, present tense, Title Case headings, gerunds for tasks ("Creating a Cluster").
 - Links: relative file paths (`./feature.md`, `../category/page.md`); never prefix `/docs/`. The target's `slug` is honoured automatically. Fix a link the build rejects; never silence one with `pathname://`.
 - Release notes: `RELEASE_NOTES_GUIDELINES.md`. Porting from Confluence: `internal_docs/confluence-conversion-guide.md`.
+- Blog posts: `internal_docs/blog-authoring.md` (frontmatter, the allowed `topic`, `format` and `series` values, and how to describe the text-drawn `cover`). The build fails on a value that is not in `blog/taxonomy.js`.
 
 ## Routing
 
@@ -60,4 +61,4 @@ All in `.github/workflows/`.
 
 ## Doc Pipeline
 
-Five Claude Code agents in `.claude/agents/` take a page from source extraction through QA review; see `.claude/README.md`. Claude Code only — other tools ignore them.
+Five Claude Code agents in `.claude/agents/` take a page from source extraction through QA review; see `.claude/README.md`. Claude Code only — other tools ignore them. A sixth agent, `blog-writer`, writes blog posts from `internal_docs/blog-authoring.md`.

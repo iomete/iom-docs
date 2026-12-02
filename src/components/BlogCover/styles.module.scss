@@ -1,0 +1,222 @@
+// Blueprint grid behind a figure pane (the 162x44 tile from the brand kit,
+// drawn at a quarter size). Inlined so it needs no request; $line is the
+// stroke colour, URL-encoded.
+@function grid-tile($line) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='162' height='44' viewBox='0 0 162 44' fill='none' stroke='#{$line}'%3E%3Cpath d='M0 43.6 81 21.6M0 44V0M81 44V0M0 .3l81 21M162 43.6 81 21.6M162 44V0M162 .3 81 21.3'/%3E%3C/svg%3E");
+}
+
+.Frame {
+  display: block;
+  container-type: inline-size;
+}
+
+// Every element is a span (see index.tsx); these would otherwise be inline.
+.Headline,
+.Big,
+.Caption,
+.HexFade,
+.Figure,
+.BarFill,
+.CodeLine {
+  display: block;
+}
+
+.Cover {
+  --cv-bg: #ffffff;
+  --cv-ink: #202020;
+  --cv-sub: #626261;
+  --cv-edge: #d0d0cd;
+  --cv-fig-bg: #ffffff;
+  --cv-fig-grid: #{grid-tile("%23e1e1dd")};
+
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--cv-edge);
+  border-radius: 4px;
+  background: var(--cv-bg);
+  color: var(--cv-ink);
+  text-align: left;
+}
+
+.stone {
+  --cv-bg: #f2eeeb;
+  --cv-sub: #6b5851;
+  --cv-edge: #c9b9ad;
+  --cv-fig-bg: #f2eeeb;
+  --cv-fig-grid: #{grid-tile("%23c9b9ad")};
+}
+.lake {
+  --cv-bg: #dce9fa;
+  --cv-sub: #565f9c;
+  --cv-edge: #b1c4f2;
+}
+.apricot {
+  --cv-bg: #fceccc;
+  --cv-sub: #995b25;
+  --cv-edge: #f7c77e;
+}
+.racing {
+  --cv-bg: #d3e5d3;
+  --cv-sub: #415441;
+  --cv-edge: #a0b8a0;
+}
+.reef {
+  --cv-bg: #fae1dc;
+  --cv-sub: #b03e27;
+  --cv-edge: #f5beb3;
+}
+.geode {
+  --cv-bg: #ebe4ed;
+  --cv-sub: #7c5d7d;
+  --cv-edge: #d9c5dc;
+}
+.dark {
+  --cv-bg: #202020;
+  --cv-ink: #fcfcf8;
+  --cv-sub: #babab7;
+  --cv-edge: #4c4c4c;
+}
+
+.Legacy,
+.Hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.Hex {
+  opacity: 0.4;
+}
+.HexFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #202020 35%, #20202000 100%);
+}
+
+.Text {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+.Kicker,
+.Caption,
+.BarLabel {
+  font-family: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.Kicker,
+.Caption {
+  font-size: max(10px, 2.4cqw);
+  color: var(--cv-sub);
+}
+.Caption {
+  margin-top: 2.4cqw;
+  line-height: 1.3;
+}
+
+.Big {
+  font-family: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.size-xl {
+  font-size: 16cqw;
+}
+.size-lg {
+  font-size: 9cqw;
+}
+.size-md {
+  font-size: 8cqw;
+}
+.size-sm {
+  font-size: 7cqw;
+}
+.size-xs {
+  font-size: 6.5cqw;
+}
+
+.Figure {
+  position: relative;
+  flex: 0 0 52%;
+  border-left: 1px solid var(--cv-edge);
+  background-color: var(--cv-fig-bg);
+  background-image: var(--cv-fig-grid);
+  background-size: 40.5px 11px;
+}
+.FigureCode {
+  background: #202020;
+}
+.FigureImg {
+  position: absolute;
+  left: 6%;
+  top: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.Bars {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3.5cqw;
+}
+.Bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2cqw;
+}
+.BarLabel {
+  font-size: max(9px, 2.1cqw);
+  color: #626261;
+  background: #ffffff;
+  padding: 3px 4px;
+  border: 1px solid #d0d0cd;
+  border-radius: 2px;
+}
+.BarFill {
+  height: 5.5cqw;
+  background: #b1c4f2;
+  border-radius: 2px;
+}
+.BarHighlight {
+  background: #d3f52c;
+}
+
+.Code {
+  position: absolute;
+  inset: 0;
+  padding: 5cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6cqw;
+  font-family: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
+  font-size: max(9px, 2.3cqw);
+  line-height: 1.2;
+  white-space: pre;
+  color: #fcfcf8;
+  overflow: hidden;
+}
+.CodeDim {
+  color: #babab7;
+}

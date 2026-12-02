@@ -5,7 +5,12 @@ slug: from-raw-data-to-real-insigths
 authors: abhishek
 hide_table_of_contents: true
 tags2: [Engineering, Technical]
-coverImage: img/blog/thumbnails/2.png
+topic: architecture
+format: guide
+cover:
+  theme: reef
+  big: "Zero to analytics"
+  caption: "In under 30 minutes"
 last_update:
   date: 2026-06-08
 ---
