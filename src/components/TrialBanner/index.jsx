@@ -42,21 +42,29 @@ function Arrow() {
 }
 
 /**
- * 60-day free trial banner, appended to the end of blog posts and docs pages
- * by plugins/remark-trial-banner.js. On blog posts it is an addition to the
- * slim in-article BlogCTA, not a replacement.
+ * The site's call-to-action banner: a card on the page surface with a faint
+ * hex grid on the right, a stacked eyebrow, title and body, and a fluoro
+ * button with a text link beside it. Presentational only, so every CTA that
+ * is a banner (the trial banner below, DemoCta) looks the same.
  *
- * A filled card with a faint hex grid on the right, a stacked eyebrow, title
- * and body, and a fluoro button with a text link beside it.
+ * `primary` and `secondary` are `{ label, href, type }`; `type` becomes
+ * `data-cta-type` for analytics.
  */
-export default function TrialBanner({ page, placement = "docs" }) {
-  const q = query(placement, page);
-
+export function CtaBanner({
+  eyebrow,
+  title,
+  body,
+  primary,
+  secondary,
+  className,
+  label,
+  ...rest
+}) {
   return (
     <aside
-      className={`trial-banner trial-banner--${placement}`}
-      data-cta="trial-banner"
-      aria-label="IOMETE 60-day free trial"
+      className={["trial-banner", className].filter(Boolean).join(" ")}
+      aria-label={label}
+      {...rest}
     >
       <div className="trial-banner__copy">
         <p className="trial-banner__eyebrow">
@@ -67,29 +75,53 @@ export default function TrialBanner({ page, placement = "docs" }) {
           >
             <path d="M.32,8.5h5.55c.15,0,.29-.08.37-.21l2.21-3.83c.08-.13.08-.29,0-.43L6.23.21c-.08-.13-.22-.21-.37-.21H.32c-.18,0-.32.14-.32.32v7.86c0,.18.14.32.32.32Z" />
           </svg>
-          {TRIAL_COPY.eyebrow}
+          {eyebrow}
         </p>
-        <p className="trial-banner__title">{TRIAL_COPY.title}</p>
-        <p className="trial-banner__body">{TRIAL_COPY.body}</p>
+        <p className="trial-banner__title">{title}</p>
+        <p className="trial-banner__body">{body}</p>
         <div className="trial-banner__actions">
           <a
             className="iomete-btn trial-banner__btn"
-            data-cta-type="free"
-            href={FREE_TRIAL_PATH + q}
+            data-cta-type={primary.type}
+            href={primary.href}
           >
-            {TRIAL_COPY.primary}
+            {primary.label}
             <Arrow />
           </a>
-          <a
-            className="trial-banner__link"
-            data-cta-type="demo"
-            href={DEMO_PATH + q}
-          >
-            <span className="trial-banner__label">{TRIAL_COPY.secondary}</span>
-            <Arrow />
-          </a>
+          {secondary && (
+            <a
+              className="trial-banner__link"
+              data-cta-type={secondary.type}
+              href={secondary.href}
+            >
+              <span className="trial-banner__label">{secondary.label}</span>
+              <Arrow />
+            </a>
+          )}
         </div>
       </div>
     </aside>
+  );
+}
+
+/**
+ * 60-day free trial banner, appended to the end of blog posts and docs pages
+ * by plugins/remark-trial-banner.js. On blog posts it is an addition to the
+ * slim in-article BlogCTA, not a replacement.
+ */
+export default function TrialBanner({ page, placement = "docs" }) {
+  const q = query(placement, page);
+
+  return (
+    <CtaBanner
+      className={`trial-banner--${placement}`}
+      data-cta="trial-banner"
+      label="IOMETE 60-day free trial"
+      eyebrow={TRIAL_COPY.eyebrow}
+      title={TRIAL_COPY.title}
+      body={TRIAL_COPY.body}
+      primary={{ label: TRIAL_COPY.primary, href: FREE_TRIAL_PATH + q, type: "free" }}
+      secondary={{ label: TRIAL_COPY.secondary, href: DEMO_PATH + q, type: "demo" }}
+    />
   );
 }

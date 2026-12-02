@@ -1,4 +1,5 @@
-// 60-day free trial banner. A filled card on the page surface with a faint
+// The site's CTA banner (CtaBanner in index.jsx): the 60-day free trial banner
+// and the DemoCta banners. A filled card on the page surface with a faint
 // hex grid fading in on the right, a Dmmono eyebrow with the brand mark,
 // a light Archivo title, an Inter body at the page's body size, then a fluoro
 // button with a text link beside it.
@@ -24,6 +25,12 @@
     --tb-muted: var(--base-300);
     --tb-mark: var(--fluoro-400);
     --tb-hex: url("./hex-dark.png");
+  }
+
+  // Placed by hand inside a page's text (DemoCta), where the surrounding
+  // paragraphs already give it room.
+  &--inline {
+    margin: 2rem 0;
   }
 
   // Hex grid artwork, faded in from the left so it never sits under the copy.
