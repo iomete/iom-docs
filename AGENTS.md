@@ -17,11 +17,13 @@ Fresh worktrees have no `node_modules` (~1.3G once installed; `build/` adds ~216
 - MDX v3: comment with `{/* */}`, never `<!-- -->`. A bare `{name}` in prose breaks the build — write `\{name\}` or backtick it.
 - Images: `<Img>` from `@site/src/components/Img`, not `![]()`. Ship a `-dark.png` variant for dark mode. Props: `internal_docs/img-component.md`.
 - Screenshots: crop to what you are showing (the sidebar, not the whole screen) and aim for under 100KB per image. Reviewers ask about both.
+- Third-party logos: keep them out of screenshots (Grafana, Kubernetes, cloud consoles and other vendors' marks, often a small icon in a corner). Crop it out or paint over it with the background colour before committing, and say so in the PR. Naming the product in text is fine.
 - Compressing: `TINYPNG_API_KEY=<key> node scripts/tinypng-compress.mjs <paths>`, or `--list files.txt`. Largest first, leaves a file untouched unless it shrinks by 5%, and prints the month's running count — the free key is 500 compressions/month for everyone, so never re-run it over already-committed images. Key setup, the `tinypng-cli` alternative and resize flags: `internal_docs/img-component.md`.
 - Frontmatter: `title`, `description`, `sidebar_label`, `last_update.date`, `last_update.author`. Glossary entries are the exception: `title`, `description`, `banner_description`, `alphabet`, with no `sidebar_label` and no `last_update`.
 - Prose: second person, active voice, present tense, Title Case headings, gerunds for tasks ("Creating a Cluster").
 - Links: relative file paths (`./feature.md`, `../category/page.md`); never prefix `/docs/`. The target's `slug` is honoured automatically. Fix a link the build rejects; never silence one with `pathname://`.
 - Release notes: `RELEASE_NOTES_GUIDELINES.md`. Porting from Confluence: `internal_docs/confluence-conversion-guide.md`.
+- Blog posts: `internal_docs/blog-authoring.md` (frontmatter, the allowed `topic`, `format` and `series` values, and how to describe the text-drawn `cover`). The build fails on a value that is not in `blog/taxonomy.js`.
 
 ## Routing
 
@@ -59,4 +61,4 @@ All in `.github/workflows/`.
 
 ## Doc Pipeline
 
-Five Claude Code agents in `.claude/agents/` take a page from source extraction through QA review; see `.claude/README.md`. Claude Code only — other tools ignore them.
+Five Claude Code agents in `.claude/agents/` take a page from source extraction through QA review; see `.claude/README.md`. Claude Code only — other tools ignore them. A sixth agent, `blog-writer`, writes blog posts from `internal_docs/blog-authoring.md`.

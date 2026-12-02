@@ -4,7 +4,12 @@ description: "Federated query joins data across databases, files, and lakehouses
 slug: "federated-query-explained"
 authors: "aytan"
 tags2: [Educational, Engineering]
-coverImage: "img/blog/thumbnails/3.png"
+topic: engine
+format: explainer
+cover:
+  theme: lake
+  big: "Federated query"
+  caption: "How it works. When to use it."
 date: "05/12/2026"
 hide_table_of_contents: false
 last_update:

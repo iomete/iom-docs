@@ -5,7 +5,14 @@ slug: iceberg-maintenance-production-guide
 authors: [ujjawal,Shashank,abhishek]
 hide_table_of_contents: false
 tags2: [Engineering]
-coverImage: img/blog/thumbnails/darkStone.png
+topic: iceberg
+format: guide
+series: iceberg-maintenance
+cover:
+  theme: geode
+  big: "Iceberg maintenance in production"
+  size: md
+  caption: For data teams
 banner_description: Most maintenance guides explain what operations to run. Few discuss what happens after those operations are deployed across a production lakehouse.
 date: 07/06/2026
 last_update:

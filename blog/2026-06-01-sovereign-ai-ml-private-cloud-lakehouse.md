@@ -3,9 +3,14 @@ title: "Sovereign AI: Run ML on a Private-Cloud Lakehouse"
 description: "Sovereign AI keeps model training and ML on your private cloud. Here is how to run feature engineering, training, and notebooks on a self-hosted lakehouse."
 slug: sovereign-ai-ml-private-cloud-lakehouse
 tags2: [Technical, Company]
+topic: ai
+format: guide
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: apricot
+  big: "Sovereign AI"
+  caption: "ML on a private-cloud lakehouse"
 last_update:
   date: 2026-06-07
 ---

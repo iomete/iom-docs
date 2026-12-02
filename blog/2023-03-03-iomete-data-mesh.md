@@ -3,9 +3,14 @@ title: DATA MESH with IOMETE
 description: Learn what is Data Mesh step-by-step for an introduction to a distributed data architecture that promotes domain-oriented ownership and decentralization
 slug: data-mesh-iomete
 image: img/blog/2023-03-03-iomete-data-mesh/data-mesh-with-iomete.png
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: geode
+  big: "Data mesh with IOMETE"
+  caption: "In practice"
 hide_table_of_contents: true
 tags2: [Company]
+topic: architecture
+format: guide
 authors: lakshmi
 banner_description: Learn how to implement data mesh to your organization with IOMETE
 ---

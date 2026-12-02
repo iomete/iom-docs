@@ -3,8 +3,13 @@ title: "Data Lakehouse Architecture: Why Control and Cost Matter"
 title_meta: "Data Lakehouse Architecture: Why Control and Cost Matter"
 description: "How lakehouse architecture choices (deployment model, table format, compute and governance) shape control and cost, and what to evaluate before you choose."
 tags2: [Educational, Technical]
+topic: architecture
+format: explainer
 slug: datalakehouse-architecture-in-2025
-coverImage: img/blog/thumbnails/4.png
+cover:
+  theme: geode
+  big: "Lakehouse architecture"
+  caption: "Control and cost"
 date: 08/29/2025
 authors: abhishek
 last_update:

@@ -3,9 +3,14 @@ title: Cloud-prem data lakehouse platform
 description: Learn what cloud-prem lakehouse platform and the differences between on-premise and cloud architectures and how to choose the right platform for your organization's needs
 slug: cloud-prem-lakehouse
 image: img/blog/2023-04-24-cloudprem/what-is-cloud-prem-lakehouse-platform.png
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: white
+  big: "Cloud-prem"
+  caption: "Data lakehouse platform"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: architecture
+format: explainer
 authors: aytan
 banner_description: What is the cloud-prem data analytics platform? How to choose the right platform?
 ---

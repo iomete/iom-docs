@@ -6,9 +6,14 @@ description: "On-premise vs cloud data lakehouse compared on cost model, control
 slug: on-prem-vs-cloud-data-lakehouse
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: architecture
+format: explainer
 authors: piet
 banner_description: Learn what is data mesh and how to implement it to your organization step-by-step
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: lake
+  big: "On-prem vs cloud"
+  caption: "Cost, control, compliance"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

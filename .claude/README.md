@@ -179,6 +179,18 @@ A read-only QA pass. Checks 9 categories: MDX build safety, frontmatter, screens
 None. Only uses Read, Glob, and Grep.
 </details>
 
+---
+
+### blog-writer
+
+Not part of the doc pipeline. Writes or revises a post in `blog/` and sets its frontmatter: `topic`, `format`, optional `series`, and the text-drawn `cover`. The rules and the allowed values live in `internal_docs/blog-authoring.md` and `blog/taxonomy.js`, so tools other than Claude Code can follow the same guide.
+
+| | |
+|---|---|
+| **Trigger** | `blog-writer <topic or brief>` or `add a cover to blog/<file>.md` |
+| **Input** | A brief, notes or a draft, plus the docs pages it should link to |
+| **Output** | `blog/YYYY-MM-DD-<slug>.md` |
+
 ## Directory Structure
 
 ```

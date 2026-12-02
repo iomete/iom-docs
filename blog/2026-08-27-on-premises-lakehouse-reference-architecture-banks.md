@@ -5,7 +5,12 @@ keywords: [on-premises data lakehouse, banking data architecture, apache iceberg
 slug: on-premises-lakehouse-reference-architecture-banks
 authors: aytan
 tags2: [Technical, Educational]
-coverImage: img/blog/thumbnails/lightLake.png
+topic: architecture
+format: reference
+cover:
+  theme: apricot
+  big: "Lakehouse for banks"
+  caption: On-premises
 date: 08/27/2026
 hide_table_of_contents: false
 last_update:

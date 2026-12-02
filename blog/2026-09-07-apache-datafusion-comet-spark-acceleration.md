@@ -5,7 +5,19 @@ keywords: [apache datafusion comet, spark query acceleration, comet spark plugin
 slug: apache-datafusion-comet-spark-acceleration
 authors: rovshan
 tags2: [Technical, Engineering]
-coverImage: img/blog/thumbnails/darkLake.png
+topic: engine
+format: benchmark
+pinned: 1
+cover:
+  theme: white
+  kicker: Benchmark
+  big: "42%"
+  size: xl
+  caption: Less time. Same SQL.
+  figure:
+    bars:
+      - { label: Spark, value: 100 }
+      - { label: Spark + Comet, value: 58, highlight: true }
 date: 09/07/2026
 hide_table_of_contents: false
 last_update:

@@ -5,7 +5,13 @@ slug: databricks-alternatives
 authors: aytan
 hide_table_of_contents: false
 tags2: [Educational, Company]
-coverImage: img/blog/thumbnails/1.png
+topic: migration
+format: explainer
+cover:
+  theme: geode
+  big: "Databricks alternatives"
+  size: md
+  caption: "Self-hosted, 2026"
 date: "03/10/2026"
 last_update:
   date: 2026-06-06

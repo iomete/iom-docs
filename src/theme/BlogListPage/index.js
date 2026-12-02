@@ -1,60 +1,40 @@
 import clsx from "clsx";
-import {
-  PageMetadata,
-  HtmlClassNameProvider,
-  ThemeClassNames,
-} from "@docusaurus/theme-common";
-import BlogLayout from "@theme/BlogLayout";
-import Container from "./Container";
+import { PageMetadata, HtmlClassNameProvider, ThemeClassNames } from "@docusaurus/theme-common";
+import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
+import Page from "./Page";
 
-import "./styles.scss";
-
-function BlogListPageMetadata(props) {
-  const { metadata } = props;
-
-  const canonicalUrl = "https://iomete.com" + (metadata.permalink || "/resources/blog");
-  const blogImage = "IOMETE-og-blog.png";
+function BlogListPageMetadata({ metadata }) {
+  const canonicalUrl = "https://iomete.com" + metadata.permalink;
 
   return (
     <>
       <Head>
         <link rel="canonical" href={canonicalUrl}></link>
         <meta property="og:url" content={canonicalUrl} />
-        {!metadata && (
-          <>
-            <meta name="robots" content="noindex, nofollow, noarchive" />
-            <meta name="googlebot" content="noindex, nofollow, noarchive" />
-          </>
-        )}
       </Head>
-
-      {metadata && (
-        <PageMetadata
-          title={metadata.blogTitle}
-          description={metadata.blogDescription}
-          image={blogImage}
-        >
-          <meta property="twitter:description" content={metadata.blogDescription} />
-        </PageMetadata>
-      )}
+      <PageMetadata
+        title={metadata.blogTitle}
+        description={metadata.blogDescription}
+        image="IOMETE-og-blog.png"
+      >
+        <meta property="twitter:description" content={metadata.blogDescription} />
+      </PageMetadata>
     </>
   );
 }
-export default function BlogListPage(props) {
+
+// Routed by plugins/blog-plugin.js, which adds the `index` prop (every listed
+// post plus the taxonomy) to the stock paginated list route.
+export default function BlogListPage({ metadata, index }) {
   return (
     <HtmlClassNameProvider
-      className={clsx(
-        ThemeClassNames.wrapper.blogPages,
-        ThemeClassNames.page.blogListPage,
-        "iom-blog-list"
-      )}
+      className={clsx(ThemeClassNames.wrapper.blogPages, ThemeClassNames.page.blogListPage)}
     >
-      <BlogListPageMetadata metadata={props.metadata} />
-
-      <BlogLayout>
-        <Container {...props} metadata={props.listMetadata || props.metadata} />
-      </BlogLayout>
+      <BlogListPageMetadata metadata={metadata} />
+      <Layout>
+        <Page metadata={metadata} index={index} />
+      </Layout>
     </HtmlClassNameProvider>
   );
 }

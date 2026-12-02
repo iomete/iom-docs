@@ -4,9 +4,14 @@ title_meta: "Snowflake Credits Explained: Cost, Usage & Pricing"
 description: "How Snowflake compute credits are consumed by warehouse size and runtime, what drives credit cost, and how to estimate a bill. Sourced from Snowflake docs."
 slug: snowflake-compute-credit
 image: img/blog/snowflake-compute-credit/snowflake-compute-credits.jpg
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: stone
+  big: "Snowflake credits"
+  caption: "Cost, usage and pricing"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: migration
+format: explainer
 authors: aytan
 banner_description: Understanding your consumption of Snowflake credits
 ---

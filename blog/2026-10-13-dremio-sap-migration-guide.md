@@ -5,7 +5,14 @@ keywords: [dremio alternative, migrate from dremio, sap dremio acquisition, drem
 slug: dremio-sap-migration-guide
 authors: abhishek
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/3.png
+topic: migration
+format: guide
+pinned: 3
+cover:
+  theme: lake
+  kicker: Migration guide
+  big: "Dremio → IOMETE"
+  caption: What changes. How to move.
 date: 10/13/2026
 hide_table_of_contents: false
 last_update:

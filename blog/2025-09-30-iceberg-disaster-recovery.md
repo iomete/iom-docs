@@ -5,7 +5,13 @@ slug: iceberg-disaster-recovery
 authors: alokh
 hide_table_of_contents: true
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/4.png
+topic: iceberg
+format: guide
+cover:
+  theme: stone
+  big: "Iceberg disaster recovery"
+  size: md
+  caption: "For lakehouse tables"
 last_update:
   date: 2026-06-07
 ---

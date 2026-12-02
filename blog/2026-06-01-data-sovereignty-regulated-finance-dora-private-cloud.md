@@ -3,9 +3,15 @@ title: "Data Sovereignty for Regulated Finance: DORA & Private Cloud"
 description: "Data sovereignty for banks under DORA and the EU AI Act: why a self-hosted, private-cloud lakehouse answers infrastructure-control requirements."
 slug: data-sovereignty-regulated-finance-dora-private-cloud
 tags2: [Technical, Company]
+topic: sovereignty
+format: guide
+series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: reef
+  big: "Regulated finance"
+  caption: "DORA & private cloud"
 last_update:
   date: 2026-08-27
 ---

@@ -4,7 +4,12 @@ description: "How Iceberg-based lakehouses secure data at rest across SSE-S3, SS
 slug: "data-lakehouse-encryption-iceberg"
 authors: "rocco"
 tags2: ["Security", "Technical"]
-coverImage: "img/blog/thumbnails/structure-3.png"
+topic: security
+format: deep-dive
+cover:
+  theme: geode
+  big: "Encryption at rest"
+  caption: "Apache Iceberg"
 date: "12/18/2025"
 last_update:
   date: 2026-06-08

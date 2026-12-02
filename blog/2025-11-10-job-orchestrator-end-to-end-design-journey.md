@@ -5,7 +5,12 @@ slug: iomete-job-orchestrator-design
 authors: Shashank
 hide_table_of_contents: true
 tags2: [Engineering, Technical]
-coverImage: img/blog/thumbnails/structure-5.png
+topic: architecture
+format: engineering
+cover:
+  theme: apricot
+  big: "Job orchestrator"
+  caption: "End-to-end design journey"
 last_update:
   date: 2026-06-02
 ---

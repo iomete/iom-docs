@@ -4,7 +4,12 @@ description: "Regulated enterprises need data lakehouse infrastructure that stay
 slug: "data-lakehouse-for-regulated-enterprises"
 authors: "aytan"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/2.png"
+topic: sovereignty
+format: explainer
+cover:
+  theme: stone
+  big: "Regulated enterprises"
+  caption: "Built for their data teams"
 date: "03/04/2026"
 last_update:
   date: 2026-06-04
