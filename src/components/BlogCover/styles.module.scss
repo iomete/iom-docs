@@ -79,6 +79,12 @@
   --cv-sub: #babab7;
   --cv-edge: #4c4c4c;
 }
+// In the site's dark mode the page and card background is #202020 too, so the
+// cover would vanish into it. Drop it a step darker there; #161616 also
+// stays clear of the pinned panel's #2a2a2a.
+:global([data-theme="dark"]) .dark {
+  --cv-bg: #161616;
+}
 
 .Legacy,
 .Hex {
@@ -94,7 +100,7 @@
 .HexFade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #202020 35%, #20202000 100%);
+  background: linear-gradient(90deg, var(--cv-bg) 35%, transparent 100%);
 }
 
 .Text {

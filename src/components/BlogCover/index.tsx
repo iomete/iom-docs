@@ -38,6 +38,8 @@ const COMMENT = /^\s*(--|#|\/\/)/;
  * Every length inside is a container-query unit, so the same markup works in
  * a 380px card and in the 680px pinned stage. Colours are fixed per theme and
  * do not follow the site's light/dark mode: a cover behaves like an image.
+ * The one exception is the `dark` theme, whose background steps darker in
+ * dark mode so it does not merge with the #202020 page behind it.
  *
  * It is built from spans only, so it is valid inside a button (the pinned
  * rail on the blog index); the stylesheet gives each one its display.
