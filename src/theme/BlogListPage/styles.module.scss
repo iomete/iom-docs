@@ -333,6 +333,13 @@ $phone: 640px;
 }
 .StageCover {
   display: block;
+
+  // The cover is a link; keep the site's link hover style off its text.
+  &,
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 .StageBody {
   display: flex;
