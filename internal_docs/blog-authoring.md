@@ -207,6 +207,7 @@ import FAQSection from '@site/src/components/FAQSection';
 - `answerContent` is optional JSX shown on the page instead of `answer`, for an answer that needs paragraphs, a link or a list. Keep it saying the same thing as `answer`: search engines expect the structured data to match what the reader sees.
 - Write the whole question and an answer that stands on its own, without "as mentioned above".
 - Use one `FAQSection` per post. A page takes a single `FAQPage` block.
+- Do not write a heading above it: the section draws its own title. A heading placed directly above (`## FAQ`) is replaced by that title, and its anchor and table-of-contents entry point at the section.
 - Place it anywhere after the body. The post page always renders it last, full width, after the trial banner, and keeps any closing note or sources list with the article above it.
 
 ## Before Opening a Pull Request

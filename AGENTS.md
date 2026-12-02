@@ -58,6 +58,7 @@ All in `.github/workflows/`.
 ## Gotchas
 
 - Blog posts render through `src/theme/BlogArticlePage`, not the stock post page (glossary entries still use that one). `plugins/remark-blog-layout.js` wraps a post's body in `.blog-prose` and moves the trial banner and `FAQSection` after it, full width, so a post's CSS belongs under `.blog-prose`.
+- The build caches compiled pages by their source, not by the plugins that compiled them. After editing a file in `plugins/`, run `yarn clear` before `yarn build` or `yarn start`, or the pages come out exactly as before.
 - Anchors are opt-in, not scraped from the rendered page: only markdown headings, list items and `<details id="...">` register one. A raw `<h2 id="x">` in MDX registers nothing, so `#x` fails the build even though the page renders fine. Use a heading or `<details id="...">`.
 
 ## Doc Pipeline

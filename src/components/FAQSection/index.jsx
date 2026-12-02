@@ -1,5 +1,6 @@
 import React, { useId, useState } from "react";
 import Head from "@docusaurus/Head";
+import Heading from "@theme/Heading";
 import { DEMO_PATH } from "../DemoCta/paths";
 import "./style.scss";
 
@@ -96,11 +97,16 @@ function FaqItem({ number, question, defaultOpen, children }) {
  * used in the structured data, `answerContent` optional JSX shown instead of
  * it on the page.
  *
+ * `anchorId` makes the title a linkable heading with that id. On blog posts
+ * plugins/remark-blog-layout.js sets it from the "## FAQ" heading the author
+ * wrote above the section, which the title replaces.
+ *
  * Two columns when the section has the room (the full-width tail of a blog
  * post), stacked when it does not (a docs page, a phone).
  */
-const FAQSection = ({ faqs }) => {
-  const titleId = useId();
+const FAQSection = ({ faqs, anchorId }) => {
+  const generatedId = useId();
+  const titleId = anchorId || generatedId;
 
   if (!faqs?.length) return null;
 
@@ -117,9 +123,17 @@ const FAQSection = ({ faqs }) => {
                 <Mark />
                 FAQ
               </p>
-              <h2 className="faq-section__title" id={titleId}>
-                Frequently asked questions
-              </h2>
+              {/* The theme heading registers the anchor with the build's
+                  broken-link check; a bare id on an h2 would not. */}
+              {anchorId ? (
+                <Heading as="h2" className="faq-section__title" id={anchorId}>
+                  Frequently asked questions
+                </Heading>
+              ) : (
+                <h2 className="faq-section__title" id={titleId}>
+                  Frequently asked questions
+                </h2>
+              )}
             </div>
             <p className="faq-section__more">
               Question not covered here? <a href={`${DEMO_PATH}?ref=faq&cta=faq-contact`}>Talk to a data architect</a>

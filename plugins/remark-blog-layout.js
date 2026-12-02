@@ -15,6 +15,12 @@
  * close with a note, a "Sources" list or an appendix after the FAQ keep that
  * text in the prose, and the FAQ follows it.
  *
+ * Many posts put their own "## FAQ" heading right above the FAQ. Left in the
+ * prose it would head an empty section, with a table-of-contents entry that
+ * leads nowhere. The FAQ section draws its own title, so that heading is
+ * dropped and its id handed to the section (`anchorId`): the entry and any
+ * link to the anchor then land on the questions.
+ *
  * Runs in `remarkPlugins`, after the default plugins, so the content title,
  * heading ids and the table of contents are already worked out, and after
  * remark-blog-cta and remark-trial-banner have placed their blocks.
@@ -34,6 +40,13 @@ function isBlogPost(file) {
 
 function isElement(node, name) {
   return node && node.type === "mdxJsxFlowElement" && node.name === name;
+}
+
+// Takes the id of the author's FAQ heading, unless the post set one by hand.
+function giveAnchor(faq, heading) {
+  const id = heading.data?.hProperties?.id ?? heading.data?.id;
+  if (!id || faq.attributes.some((a) => a.name === "anchorId")) return;
+  faq.attributes.push({ type: "mdxJsxAttribute", name: "anchorId", value: String(id) });
 }
 
 function proseNode(children) {
@@ -72,8 +85,12 @@ module.exports = function remarkBlogLayout() {
 
     for (const node of tree.children) {
       if (ROOT_ONLY.has(node.type)) root.push(node);
-      else if (isElement(node, "FAQSection")) faqs.push(node);
-      else if (isEndBanner(node)) banners.push(node);
+      else if (isElement(node, "FAQSection")) {
+        // Still the last prose block, so nothing but the banner sat between
+        // this heading and the FAQ: it is the FAQ's own heading.
+        if (prose.at(-1)?.type === "heading") giveAnchor(node, prose.pop());
+        faqs.push(node);
+      } else if (isEndBanner(node)) banners.push(node);
       else if (node.type === "thematicBreak" && prose.at(-1)?.type === "thematicBreak") {
         // Lifting the FAQ out can leave the rules above and below it
         // back to back. Keep one.
