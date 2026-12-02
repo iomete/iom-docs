@@ -298,6 +298,7 @@ $phone: 640px;
 .PinnedNav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .PinnedCount {
@@ -379,37 +380,113 @@ $phone: 640px;
   padding-top: 8px;
 }
 
+// The stage fades in on each change. Two identical animations, swapped per
+// turn, because re-applying the same one would not restart it.
+@keyframes fade-a {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fade-b {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.FadeA {
+  animation: fade-a 0.4s cubic-bezier(0.2, 0, 0.2, 1);
+}
+.FadeB {
+  animation: fade-b 0.4s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+// Time left on the current pinned post. The duration matches DURATION_MS in
+// Pinned.tsx, which pauses it through animation-play-state.
+@keyframes pinned-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.Progress,
+.SegmentFull {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--bl-ink);
+}
+.Progress {
+  animation: pinned-progress 7s linear forwards;
+}
+.SegmentFull {
+  width: 100%;
+}
+
+.Segments {
+  display: flex;
+  gap: 4px;
+  padding-right: 8px;
+
+  @media (max-width: $phone) {
+    display: none;
+  }
+}
+.Segment {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bl-panel-line);
+}
+.PauseBtn {
+  width: auto;
+  padding: 0 10px;
+  // .Arrow resets the font, so restate the mono label here.
+  font-family: $mono;
+  font-size: 12px;
+  line-height: 1;
+}
+
 .Rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
 
+  // Two across on tablets and phones: four full-width tabs under the stage
+  // would push the post list a long way down.
   @media (max-width: $tablet) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   @media (max-width: $phone) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 8px;
   }
 }
 .Tab {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 20px 24px 4px 0;
-  border: 0;
-  border-top: 1px solid var(--bl-panel-line);
+  align-items: stretch;
+  gap: 12px;
+  overflow: hidden;
+  padding: 8px 8px 16px;
+  border: 1px solid var(--bl-panel-line);
+  border-radius: 4px;
   background: transparent;
   color: var(--bl-panel-text);
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
 
   @media (max-width: $phone) {
-    padding: 16px 0;
+    padding-top: 12px;
   }
 
   &:hover .TabTitle {
@@ -417,31 +494,48 @@ $phone: 640px;
   }
 }
 .TabOn {
-  &::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--bl-ink);
-  }
+  border-color: var(--bl-ink);
+  background: var(--bl-bg);
+
   .TabTitle {
     color: var(--bl-ink);
+  }
+  .TabCover {
+    opacity: 1;
+  }
+}
+.TabCover {
+  display: block;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+
+  // Too small to read at two across on a phone; the tab keeps its text.
+  @media (max-width: $phone) {
+    display: none;
   }
 }
 .TabMeta {
   display: flex;
   gap: 12px;
+  padding: 0 4px;
 }
 .TabNumber {
   color: var(--bl-ink);
 }
 .TabTitle {
-  font-size: 16px;
+  padding: 0 4px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.375;
   transition: color 0.12s;
+}
+.TabTrack {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--bl-panel-line);
 }
 
 /* ---------- All posts ---------- */
@@ -1014,5 +1108,9 @@ $phone: 640px;
 @media (prefers-reduced-motion: reduce) {
   .Page * {
     transition: none !important;
+  }
+  .FadeA,
+  .FadeB {
+    animation: none;
   }
 }

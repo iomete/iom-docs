@@ -38,14 +38,17 @@ const COMMENT = /^\s*(--|#|\/\/)/;
  * Every length inside is a container-query unit, so the same markup works in
  * a 380px card and in the 680px pinned stage. Colours are fixed per theme and
  * do not follow the site's light/dark mode: a cover behaves like an image.
+ *
+ * It is built from spans only, so it is valid inside a button (the pinned
+ * rail on the blog index); the stylesheet gives each one its display.
  */
 export default function BlogCover({ cover, image, fallbackKicker, eager }: Props) {
   const base = useBaseUrl("/");
 
   if (!cover) {
     return (
-      <div className={styles.Frame}>
-        <div className={clsx(styles.Cover, styles.white)}>
+      <span className={styles.Frame}>
+        <span className={clsx(styles.Cover, styles.white)}>
           {image && (
             <img
               className={styles.Legacy}
@@ -56,8 +59,8 @@ export default function BlogCover({ cover, image, fallbackKicker, eager }: Props
               decoding="async"
             />
           )}
-        </div>
-      </div>
+        </span>
+      </span>
     );
   }
 
@@ -65,8 +68,8 @@ export default function BlogCover({ cover, image, fallbackKicker, eager }: Props
   const kicker = cover.kicker || fallbackKicker;
 
   return (
-    <div className={styles.Frame}>
-      <div className={clsx(styles.Cover, styles[cover.theme])} aria-hidden="true">
+    <span className={styles.Frame}>
+      <span className={clsx(styles.Cover, styles[cover.theme])} aria-hidden="true">
         {cover.theme === "dark" && (
           <>
             <img
@@ -76,20 +79,20 @@ export default function BlogCover({ cover, image, fallbackKicker, eager }: Props
               loading={eager ? "eager" : "lazy"}
               decoding="async"
             />
-            <div className={styles.HexFade} />
+            <span className={styles.HexFade} />
           </>
         )}
 
-        <div className={styles.Text}>
+        <span className={styles.Text}>
           <span className={styles.Kicker}>{kicker}</span>
-          <div>
-            <div className={clsx(styles.Big, styles[`size-${cover.size}`])}>{cover.big}</div>
-            {cover.caption && <div className={styles.Caption}>{cover.caption}</div>}
-          </div>
-        </div>
+          <span className={styles.Headline}>
+            <span className={clsx(styles.Big, styles[`size-${cover.size}`])}>{cover.big}</span>
+            {cover.caption && <span className={styles.Caption}>{cover.caption}</span>}
+          </span>
+        </span>
 
         {figure && (
-          <div className={clsx(styles.Figure, figure.code && styles.FigureCode)}>
+          <span className={clsx(styles.Figure, figure.code && styles.FigureCode)}>
             {figure.image && (
               <img
                 className={styles.FigureImg}
@@ -100,30 +103,30 @@ export default function BlogCover({ cover, image, fallbackKicker, eager }: Props
               />
             )}
             {figure.bars && (
-              <div className={styles.Bars}>
+              <span className={styles.Bars}>
                 {figure.bars.map((bar) => (
-                  <div className={styles.Bar} key={bar.label}>
+                  <span className={styles.Bar} key={bar.label}>
                     <span className={styles.BarLabel}>{bar.label}</span>
-                    <div
+                    <span
                       className={clsx(styles.BarFill, bar.highlight && styles.BarHighlight)}
                       style={{ width: `${bar.value}%` }}
                     />
-                  </div>
+                  </span>
                 ))}
-              </div>
+              </span>
             )}
             {figure.code && (
-              <div className={styles.Code}>
+              <span className={styles.Code}>
                 {figure.code.map((line, i) => (
-                  <div key={i} className={clsx(COMMENT.test(line) && styles.CodeDim)}>
+                  <span key={i} className={clsx(styles.CodeLine, COMMENT.test(line) && styles.CodeDim)}>
                     {line || " "}
-                  </div>
+                  </span>
                 ))}
-              </div>
+              </span>
             )}
-          </div>
+          </span>
         )}
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }
