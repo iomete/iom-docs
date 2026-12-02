@@ -152,7 +152,7 @@ Secrets can be used in:
 - **Spark & Compute:** Environment variables and Spark configuration
 - **Jupyter Notebooks:** Environment variables
 - **Storage Configs:** S3, MinIO, and other cloud credentials
-- **Spark Catalogs:** The secret key and sensitive properties of a domain's catalog. See [Catalog Secrets](#catalog-secrets).
+- **Spark Catalogs:** The access key, secret key and sensitive properties of a domain's catalog. See [Catalog Secrets](#catalog-secrets).
 
 ### How to Reference a Secret
 
@@ -181,7 +181,7 @@ While the selector is the recommended approach, legacy `${secrets.key}` placehol
 
 ### Catalog Secrets
 
-A domain's Spark catalog can keep its **Secret key** and sensitive properties (passwords, tokens, client secrets) in a domain secret instead of storing the value. Click **Select secret** next to the field and pick one of the domain's secrets. The catalog then stores only the reference, and IOMETE reads the value from your secret store or Vault each time the catalog is used.
+A domain's Spark catalog can keep its **Access key**, **Secret key** and sensitive properties (passwords, tokens, client secrets) in a domain secret instead of storing the value. Click the lock icon next to the field and pick one of the domain's secrets. The catalog then stores only the reference, and IOMETE reads the value from your secret store or Vault each time the catalog is used.
 
 - Only a private domain's own catalogs can use secret references, and the secret must come from that domain. Catalogs created by an admin, or in a domain that isn't private, can't use them.
 - If the secret can't be read, only that catalog fails, with an error naming the catalog. Other catalogs keep working.
@@ -442,7 +442,7 @@ When both `secretKey` and `storageSecret` are provided, `storageSecret` takes pr
 
 **Endpoint:** `POST/PUT /api/v1/domains/{domain}/spark/settings/catalogs`
 
-Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive property. Leave the value empty when you set a reference.
+Use `credentials.accessKeyRef` for the access key, `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive property. Leave the value empty when you set a reference.
 
 <Tabs>
   <TabItem value="V1" label="V1: Plain Values" default>
@@ -454,7 +454,7 @@ Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive
     "secretKey": "my-plaintext-secret-key"
   },
   "properties": [
-    { "key": "jdbc.password", "value": "my-plaintext-password" }
+    { "key": "token", "value": "my-plaintext-token" }
   ]
 }
 ```
@@ -474,10 +474,10 @@ Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive
   },
   "properties": [
     {
-      "key": "jdbc.password",
+      "key": "token",
       "value": "",
       "secretRef": {
-        "key": "jdbc_password",
+        "key": "catalog_token",
         "source": { "type": "KUBERNETES", "id": "secret-domain" }
       }
     }
@@ -505,10 +505,10 @@ Use `credentials.secretKeyRef` for the secret key and `secretRef` on a sensitive
 ## Security
 
 - **No plaintext storage**: For secrets picked from a store, databases hold only the reference, and values are fetched at runtime.
-- **Encrypted catalog secrets**: Catalog secrets typed in directly are also stored encrypted with the install's `SECRET_ENCRYPTION_KEY`. Back up that key: without it, IOMETE can't read those secrets.
+- **Encrypted catalog secrets**: Catalog secrets typed in directly are also stored encrypted with the install's `SECRET_ENCRYPTION_KEY`. A plaintext copy stays in the database until a later release removes it, so use a [secret reference](#catalog-secrets) to keep a value out of the database. Back up the key: once the plaintext copy is gone, IOMETE can't read those secrets without it.
 - **Protected credentials**: Vault credentials stored in dedicated Kubernetes secrets, never exposed via APIs.
 - **Scoped access**: Domain secrets guarded by domain permissions; Vault access enforced through [RAS](./iam/ras/ras.md).
-- **Rotation**: Update secrets in Kubernetes, Vault or OpenBao, then redeploy workloads. Catalogs pick up a rotated key on their own, see [Catalog Secrets](#catalog-secrets).
+- **Rotation**: Update secrets in Kubernetes, Vault or OpenBao, then redeploy workloads. A catalog picks up a rotated key on its own, but running computes and jobs that use it still need a restart. See [Catalog Secrets](#catalog-secrets).
 
 :::warning Best practices
 Rotate secrets regularly. Never commit secret values to version control.

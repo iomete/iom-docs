@@ -253,7 +253,7 @@ When both fields are set, the structured reference takes precedence; when the fl
 
 **Endpoint:** `POST/PUT /api/v1/domains/{domain}/spark/settings/catalogs`
 
-A domain's catalog can reference a secret for its secret key (`credentials.secretKeyRef`) or a sensitive property (`secretRef`). See [Catalog Secrets](../secrets.md#catalog-secrets) for an example. When the flag is off, saving a catalog with a reference is rejected, and a catalog that already has references can't read them: it fails when used and is left out of catalog lists. The console also hides the secret picker on catalogs.
+A domain's catalog can reference a secret for its access key (`credentials.accessKeyRef`), secret key (`credentials.secretKeyRef`) or a sensitive property (`secretRef`). See [Catalog Secrets](../secrets.md#catalog-secrets) for an example. When the flag is off, adding a new reference is rejected, but a catalog that already has references can still be edited. It can't read them, though, so it fails when used. The console disables the secret picker on catalogs.
 
 ### Vault Config Usage Authorization
 
