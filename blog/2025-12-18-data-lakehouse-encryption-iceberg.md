@@ -162,8 +162,6 @@ Encrypting data at rest is critical for protecting sensitive information in data
 
 When choosing a method, consider your security requirements, regulatory obligations, trust boundaries, and operational capabilities. For most cloud and on-prem Iceberg deployments, SSE-KMS (or the cloud-equivalent CMEK) strikes a practical balance between security, control, and manageability.
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "How do enterprises actually run Apache Iceberg encryption at scale in production?",

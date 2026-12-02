@@ -111,8 +111,6 @@ Operations are the part teams underestimate. Kubernetes expertise is not a prere
 
 The architecture is not the hard part. The hard part is deciding these four things before the first cluster is provisioned.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is an on-premises data lakehouse?",

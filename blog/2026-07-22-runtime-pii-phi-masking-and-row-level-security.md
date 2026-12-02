@@ -156,8 +156,6 @@ If you're evaluating how runtime enforcement fits your PII/PHI requirements, [ge
 
 ---
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "Does masking change the data stored in my Iceberg tables?",

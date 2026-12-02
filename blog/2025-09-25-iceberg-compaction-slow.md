@@ -100,8 +100,6 @@ Iceberg compaction slows when file groups are few or huge, so Spark runs one rew
 
 If Iceberg compaction feels slow, the issue is rarely cluster size. It is almost always insufficient parallelism caused by file grouping or shuffle-heavy rewrites. IOMETE removes this complexity with automated orchestration, observability, and safe execution controls so compaction keeps up with streaming and batch workloads at scale. To evaluate IOMETE on your own infrastructure, visit [contact us](https://iomete.com/contact-us).
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "Why does Iceberg compaction often use only one Spark executor?",

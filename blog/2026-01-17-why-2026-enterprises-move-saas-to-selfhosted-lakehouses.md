@@ -176,8 +176,6 @@ If you're still running critical workloads on SaaS platforms in 2026, you're not
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "What does \"data sovereignty\" actually mean in practice?",

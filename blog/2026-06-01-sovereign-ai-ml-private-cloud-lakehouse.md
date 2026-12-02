@@ -73,8 +73,6 @@ This is not theoretical at scale. Dell Technologies consolidated analytics, ML, 
 
 For the broader picture, start with the [sovereign data platform pillar](/resources/blog/sovereign-data-platform-private-cloud-ai); for the infrastructure underneath, see the [self-hosted data platform architecture](/resources/blog/self-hosted-data-platform-private-cloud-architecture).
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is sovereign AI?",

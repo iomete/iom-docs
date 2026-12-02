@@ -136,8 +136,6 @@ Federation, used surgically, removes a real class of pipeline work. Used as a de
 
 If you'd like to talk through how this fits a specific environment, our team handles these conversations directly: [iomete.com/contact-us](https://iomete.com/contact-us).
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "What is a federated query?",

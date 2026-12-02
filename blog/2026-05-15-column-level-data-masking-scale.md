@@ -160,8 +160,6 @@ For organizations in healthcare, banking, or financial services working toward G
 
 ---
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What's the key architectural difference between managed cloud lakehouse masking and IOMETE's approach?",

@@ -103,8 +103,6 @@ For a detailed look at how DORA and the EU AI Act intersect with data platform a
 
 ---
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "Is IOMETE suitable for regulated industries like financial services and healthcare?",

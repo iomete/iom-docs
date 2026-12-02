@@ -240,8 +240,6 @@ The organizations getting ahead with AI aren't the ones sending data to third-pa
 
 If you're evaluating options for your AI infrastructure, consider starting with the workloads that handle your most sensitive data. A self-hosted platform like IOMETE can help you build AI systems that deliver value without compromising on security or control.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is local enterprise AI development?",

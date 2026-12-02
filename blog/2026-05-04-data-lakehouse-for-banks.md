@@ -147,8 +147,6 @@ That is the architecture worth building toward. The needs are clear. The solutio
 
 If you're assessing a banking lakehouse migration and want to talk through your specific source-system landscape and compliance posture, [get in touch](https://iomete.com/contact-us).
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "How many engineers does a self-hosted banking lakehouse actually require to operate?",

@@ -331,8 +331,6 @@ IOMETE's built-in table health monitoring surfaces these metrics in dashboards a
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "Can Apache Iceberg replace Kafka for real-time streaming?",

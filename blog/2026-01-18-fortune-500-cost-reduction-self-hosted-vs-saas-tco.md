@@ -288,8 +288,6 @@ Organizations prioritizing multi-cloud flexibility, open data formats, and migra
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "Is self-hosted really cheaper when you factor in operational overhead?",

@@ -85,8 +85,6 @@ Operations are handled by IOMETE's Field Data Engineers, which addresses the con
 
 If you take one thing into the next procurement meeting, make it question three. Ask every vendor to describe, in concrete steps, how the agency reads its own data with a different engine after the contract ends. The answers separate architectures faster than any feature comparison, and they are much harder to answer with a slide.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What is data sovereignty in the public sector?",

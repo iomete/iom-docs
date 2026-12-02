@@ -152,8 +152,6 @@ It's worth distinguishing this from managed cloud SaaS platforms: IOMETE doesn't
 
 For teams evaluating this decision, [what is IOMETE](https://iomete.com/resources/getting-started/what-is-iomete) covers the platform architecture in detail.
 
-## FAQ
-
 <FAQSection faqs={[
   {
     question: "What do I need to build a self-hosted data lakehouse on Kubernetes?",
