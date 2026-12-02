@@ -2,25 +2,15 @@
 // (src/theme/BlogListPage), so dark mode is one override block. The cover
 // (src/components/BlogCover) keeps its own fixed colours.
 
+@use "../../css/mark" as *;
+@use "../../css/lists" as *;
+
 $sans: "Inter", "Inter Fallback", system-ui, sans-serif;
 $display: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
 $mono: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
 
 $tablet: 1000px;
 $phone: 640px;
-
-// The IOMETE tag mark, used as a mask so it takes any colour.
-$mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.5 8.5'%3E%3Cpath d='M.32,8.5h5.55c.15,0,.29-.08.37-.21l2.21-3.83c.08-.13.08-.29,0-.43L6.23.21c-.08-.13-.22-.21-.37-.21H.32c-.18,0-.32.14-.32.32v7.86c0,.18.14.32.32.32Z'/%3E%3C/svg%3E");
-
-@mixin mark($size, $color) {
-  content: "";
-  position: absolute;
-  width: $size;
-  height: $size;
-  background: $color;
-  -webkit-mask: $mark center / contain no-repeat;
-  mask: $mark center / contain no-repeat;
-}
 
 .Page {
   --bp-ink: var(--base-950);
@@ -478,6 +468,9 @@ $mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   --ifm-hr-margin-vertical: 40px;
   --ifm-table-border-color: var(--bp-line);
   --ifm-code-font-size: 85%;
+  --list-ink: var(--bp-ink);
+  --list-line: var(--bp-line);
+  --list-lh: 28px;
 
   color: var(--bp-text);
   font-size: 18px;
@@ -579,67 +572,8 @@ $mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
     color: var(--bp-ink);
   }
 
-  // Top-level lists are ruled rows: a mono numeral for ordered lists, the
-  // tag mark for bullets. Task lists keep their checkboxes.
-  > ol,
-  > ul:not(:global(.contains-task-list)) {
-    margin: 0 0 20px;
-    padding: 0;
-    border-bottom: 1px solid var(--bp-line);
-    list-style: none;
-
-    > li {
-      position: relative;
-      margin: 0;
-      padding: 12px 0;
-      border-top: 1px solid var(--bp-line);
-    }
-  }
-
-  > ol > li {
-    padding-left: 32px;
-
-    // `list-item` is the list's own counter, so `start` and skipped numbers
-    // still come out right.
-    &::before {
-      content: counter(list-item, decimal-leading-zero);
-      position: absolute;
-      top: 12px;
-      left: 0;
-      font-family: $mono;
-      font-size: 12px;
-      letter-spacing: 0;
-    }
-  }
-
-  > ul:not(:global(.contains-task-list)) > li {
-    padding-left: 25px;
-
-    &::before {
-      @include mark(9px, var(--bp-ink));
-      top: 22px;
-      left: 0;
-    }
-  }
-
-  li > p {
-    margin-bottom: 12px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  // Nested lists stay plain and compact.
-  li ul,
-  li ol {
-    margin: 8px 0 0;
-    padding-left: 22px;
-
-    > li {
-      margin: 4px 0 0;
-    }
-  }
+  // Ruled rows with a mono numeral or the tag mark: src/css/_lists.scss.
+  @include ruled-lists;
 
   // Reference lists that close a post: quieter, no marks.
   :is(:global(h2#sources), :global(h2#references), :global(h2#resources--further-reading)) + ul {
@@ -661,6 +595,7 @@ $mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   }
 
   @media (max-width: $phone) {
+    --list-lh: 27px;
     font-size: 17px;
     line-height: 27px;
 
