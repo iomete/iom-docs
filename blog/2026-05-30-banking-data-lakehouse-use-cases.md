@@ -4,6 +4,8 @@ description: "Legacy warehouse modernization, real-time fraud detection, intrada
 slug: "banking-data-lakehouse-use-cases"
 authors: "altay"
 tags2: ["Educational"]
+topic: architecture
+format: explainer
 coverImage: "img/blog/thumbnails/4.png"
 date: "05/30/2026"
 last_update:

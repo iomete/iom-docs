@@ -4,6 +4,8 @@ description: "Manually configuring column-level masking table by table doesn't s
 slug: column-level-data-masking-scale
 authors: sourabh
 tags2: [Technical, Company]
+topic: security
+format: deep-dive
 coverImage: img/blog/thumbnails/2.png
 date: "05/15/2026"
 hide_table_of_contents: false

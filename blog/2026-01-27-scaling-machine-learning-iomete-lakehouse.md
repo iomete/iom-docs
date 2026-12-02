@@ -4,6 +4,8 @@ description: "We've all been there: You write a scikit-learn script on your lapt
 slug: scaling-machine-learning-iomete-lakehouse
 authors: tural
 tags2: ["Technical", "Company"]
+topic: ai
+format: guide
 hide_table_of_contents: true
 date: 01/07/2026
 coverImage: img/blog/thumbnails/3.png

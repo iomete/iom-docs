@@ -4,6 +4,9 @@ description: Understand why Iceberg compaction can look serial, how to tune file
 slug: iceberg-compaction-slow
 authors: aytan
 tags2: [Educational, Technical]
+topic: iceberg
+format: guide
+series: iceberg-maintenance
 coverImage: img/blog/thumbnails/structure-6.png
 date: 12/02/2025
 last_update:

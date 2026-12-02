@@ -4,6 +4,8 @@ description: A practical decision guide for Iceberg teams on when to pick MOR or
 slug: merge-on-read-vs-copy-on-write
 authors: aytan
 tags2: [Educational, Technical]
+topic: iceberg
+format: deep-dive
 coverImage: img/blog/thumbnails/3.png
 date: 12/03/2025
 last_update:

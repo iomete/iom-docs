@@ -4,6 +4,9 @@ description: "A practical, engineering-safe guide to keep Apache Iceberg tables 
 slug: iceberg-maintenance-runbook
 authors: aytan
 tags2: [Engineering, Technical]
+topic: iceberg
+format: guide
+series: iceberg-maintenance
 coverImage: img/blog/thumbnails/4.png
 date: 12/04/2025
 last_update:

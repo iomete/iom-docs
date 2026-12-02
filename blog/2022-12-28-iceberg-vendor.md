@@ -6,6 +6,8 @@ image: img/blog/iceberg-vendor/apache-iceberg-vendor-iomete.png
 coverImage: img/blog/thumbnails/1.png
 hide_table_of_contents: true
 tags2: [Company]
+topic: iceberg
+format: explainer
 authors: piet
 banner_description: We’re pleased to announce that IOMETE is now featured as one of the few vendors that supports the Apache Iceberg table format
 ---

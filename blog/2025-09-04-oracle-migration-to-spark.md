@@ -5,6 +5,8 @@ slug: oracle-to-spark-migration
 authors: shafi
 hide_table_of_contents: true
 tags2: [Educational, Company]
+topic: migration
+format: guide
 coverImage: img/blog/thumbnails/1.png
 last_update:
   date: 2026-06-03

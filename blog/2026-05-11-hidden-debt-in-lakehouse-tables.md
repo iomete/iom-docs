@@ -5,6 +5,10 @@ slug: hidden-debt-in-lakehouse-tables
 authors: abhishek
 hide_table_of_contents: false
 tags2: [Engineering]
+topic: iceberg
+format: explainer
+series: iceberg-maintenance
+series_order: 1
 banner_description: Every Iceberg table you're not maintaining is likely getting slower and more expensive. This post explains the mechanics of why, with real production numbers.
 coverImage: img/blog/thumbnails/darkStone.png
 date: 05/11/2026

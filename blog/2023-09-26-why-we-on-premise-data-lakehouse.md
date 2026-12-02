@@ -5,6 +5,8 @@ description: "Why we built IOMETE to run where your data lives (on-premise, priv
 slug: why-we-choose-to-be-the-on-premise-data-lakehouse
 hide_table_of_contents: true
 tags2: [Company]
+topic: company
+format: explainer
 authors: piet
 banner_description: why we position ourselves as the on premise data lakehouse
 coverImage: img/blog/thumbnails/2.png

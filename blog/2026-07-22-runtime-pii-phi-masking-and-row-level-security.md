@@ -5,7 +5,19 @@ keywords: [data masking, row-level security, PII, PHI, Spark, HIPAA, data securi
 slug: runtime-pii-phi-masking-row-level-security
 authors: abhishek
 tags2: [Technical, Company]
-coverImage: img/blog/thumbnails/2.png
+topic: security
+format: deep-dive
+cover:
+  theme: white
+  big: "PII & PHI masking"
+  size: xs
+  caption: At query time
+  figure:
+    code:
+      - "SELECT patient_id, ssn"
+      - "FROM   clinic.patients;"
+      - ""
+      - "-- 10482   ***-**-****"
 date: 07/22/2026
 hide_table_of_contents: false
 last_update:

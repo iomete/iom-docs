@@ -4,6 +4,8 @@ description: "Eliminating long-lived storage credentials in modern data lakehous
 slug: "iceberg-access-delegation"
 authors: "rocco"
 tags2: ["Security", "Technical"]
+topic: security
+format: deep-dive
 coverImage: "img/blog/thumbnails/4.png"
 date: "02/09/2026"
 last_update:

@@ -2,6 +2,9 @@
 title: Future Trends in Kubernetes-Native Data Engineering
 description: Explore what’s next in Kubernetes-native data engineering — from KubeFlow and LakeFS to Data Mesh, serverless Spark, and GPU-native ML
 tags2: [Educational, Technical]
+topic: kubernetes
+format: explainer
+series: kubernetes-native
 slug: future-trends-kubernetes-data-engineering
 coverImage: img/blog/thumbnails/0.png
 date: 06/23/2025

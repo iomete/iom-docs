@@ -3,6 +3,8 @@ title: Understanding Cloud Repatriation The Shift Back to On-Premises Infrastruc
 description: Cloud repatriation is the process of relocating public cloud-based resources to alternative environments, such as on-premises servers, private data centers, or hybrid setups
 authors: piet
 tags2: [Educational, Technical]
+topic: architecture
+format: explainer
 slug: cloud-repatriation
 coverImage: img/blog/thumbnails/3.png
 banner_description: A centralized control plane for management and distributed data planes for processing

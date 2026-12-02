@@ -3,6 +3,8 @@ title: "Self-Hosted Data Platform on Private Cloud: Architecture"
 description: "How a self-hosted data platform runs on private cloud: Kubernetes-native deployment, Apache Iceberg storage, open engines, and no vendor data plane."
 slug: self-hosted-data-platform-private-cloud-architecture
 tags2: [Technical, Company]
+topic: architecture
+format: reference
 authors: [aytan]
 hide_table_of_contents: false
 coverImage: img/blog/thumbnails/2.png

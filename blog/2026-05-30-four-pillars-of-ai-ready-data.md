@@ -4,6 +4,8 @@ description: "AI-ready data needs four properties at once: unification, governan
 slug: "four-pillars-of-ai-ready-data"
 authors: "altay"
 tags2: ["Technical"]
+topic: ai
+format: explainer
 coverImage: "img/blog/thumbnails/2.png"
 date: "05/30/2026"
 last_update:

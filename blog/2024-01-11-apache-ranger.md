@@ -5,6 +5,8 @@ slug: apache-ranger-data-security
 authors: aytan
 hide_table_of_contents: true
 tags2: [Educational, Company]
+topic: security
+format: guide
 coverImage: img/blog/thumbnails/1.png
 banner_description: Known for its stronghold in the Hadoop ecosystem, is a critical tool for organizations dealing with big data security.
 last_update:

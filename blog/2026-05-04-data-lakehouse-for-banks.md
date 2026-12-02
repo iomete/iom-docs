@@ -4,6 +4,8 @@ description: "The architectural needs we hear most often during banking lakehous
 slug: "data-lakehouse-for-banks"
 authors: "altay"
 tags2: [Educational, Company]
+topic: architecture
+format: explainer
 coverImage: "img/blog/thumbnails/3.png"
 date: "05/04/2026"
 hide_table_of_contents: false

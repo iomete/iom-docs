@@ -5,6 +5,9 @@ description: "What DORA and the EU AI Act mean for your data platform: third-par
 slug: data-sovereignty-compliance-2026-dora-ai-act
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: sovereignty
+format: guide
+series: data-sovereignty
 hide_table_of_contents: true
 date: 01/18/2026
 coverImage: img/blog/thumbnails/1.png

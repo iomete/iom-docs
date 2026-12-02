@@ -5,6 +5,8 @@ slug: apache-impala
 authors: aytan
 hide_table_of_contents: true
 tags2: [Educational, Company]
+topic: engine
+format: explainer
 coverImage: img/blog/thumbnails/1.png
 banner_description: Transitioning from Apache Impala to IOMETE for Advanced Data Analytics
 last_update:

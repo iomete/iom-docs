@@ -3,6 +3,8 @@ title: Local Enterprise AI Development with IOMETE Platform
 description: Build AI locally without losing data control using IOMETE's self-hosted lakehouse platform.
 slug: local-enterprise-ai-development-iomete
 tags2: [Educational, Company]
+topic: ai
+format: guide
 coverImage: img/blog/thumbnails/1.png
 date: 12/10/2025
 authors: ujjawal

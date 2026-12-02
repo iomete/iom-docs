@@ -5,6 +5,8 @@ description: "For teams that must run analytics in their own data center or clou
 slug: snowflake-iomete
 hide_table_of_contents: true
 tags2: [Company]
+topic: migration
+format: explainer
 authors: vusal
 banner_description: Snowflake but self-hosted
 coverImage: img/blog/thumbnails/1.png

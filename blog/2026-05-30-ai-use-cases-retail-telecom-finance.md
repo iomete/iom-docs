@@ -4,6 +4,8 @@ description: "Personalized recommendations, churn prediction, regulatory reporti
 slug: "ai-use-cases-retail-telecom-finance"
 authors: "altay"
 tags2: ["Educational"]
+topic: ai
+format: explainer
 coverImage: "img/blog/thumbnails/0.png"
 date: "05/30/2026"
 last_update:

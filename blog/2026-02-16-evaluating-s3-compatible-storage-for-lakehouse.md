@@ -5,6 +5,8 @@ description: "MinIO alternatives for an on-prem lakehouse: Ceph RGW, SeaweedFS, 
 slug: "evaluating-s3-compatible-storage-for-lakehouse"
 authors: "Shashank"
 tags2: ["Technical", "Engineering"]
+topic: architecture
+format: deep-dive
 coverImage: "img/blog/thumbnails/structure-2.png"
 date: "02/16/2026"
 last_update:

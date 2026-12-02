@@ -4,6 +4,8 @@ description: in this post we talk about “data warehouse” because that’s a 
 slug: onpremise-hybrid-data-warehouse
 hide_table_of_contents: true
 tags2: [Company]
+topic: architecture
+format: explainer
 authors: piet
 banner_description: There can be good reasons to opt for an on-premise data warehouse or lakehouse
 coverImage: img/blog/thumbnails/1.png

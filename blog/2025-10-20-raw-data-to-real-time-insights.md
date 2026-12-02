@@ -5,6 +5,8 @@ slug: from-raw-data-to-real-insigths
 authors: abhishek
 hide_table_of_contents: true
 tags2: [Engineering, Technical]
+topic: architecture
+format: guide
 coverImage: img/blog/thumbnails/2.png
 last_update:
   date: 2026-06-08

@@ -5,6 +5,10 @@ slug: iceberg-maintenance-alternatives
 authors: abhishek
 hide_table_of_contents: false
 tags2: [Engineering]
+topic: iceberg
+format: explainer
+series: iceberg-maintenance
+series_order: 3
 banner_description: From open-source projects to fully managed platforms — an honest assessment of every Iceberg table maintenance option available today.
 coverImage: img/blog/thumbnails/darkStone.png
 date: 06/08/2026

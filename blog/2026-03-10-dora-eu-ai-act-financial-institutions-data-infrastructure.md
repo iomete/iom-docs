@@ -4,6 +4,9 @@ description: "DORA is live and the EU AI Act high-risk deadline moved to Decembe
 slug: "dora-eu-ai-act-financial-institutions-data-infrastructure"
 authors: "aytan"
 tags2: [Educational, Company]
+topic: sovereignty
+format: guide
+series: data-sovereignty
 coverImage: "img/blog/thumbnails/4.png"
 date: "03/10/2026"
 hide_table_of_contents: false

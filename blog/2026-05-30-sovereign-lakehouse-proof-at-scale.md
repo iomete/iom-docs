@@ -4,6 +4,9 @@ description: "100,000+ cores across four data centers, overnight batch turned su
 slug: "sovereign-lakehouse-proof-at-scale"
 authors: "altay"
 tags2: ["Company"]
+topic: sovereignty
+format: explainer
+series: data-sovereignty
 coverImage: "img/blog/thumbnails/1.png"
 date: "05/30/2026"
 last_update:

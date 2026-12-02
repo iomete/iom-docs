@@ -5,7 +5,15 @@ keywords: [self-hosted lakehouse, apache iceberg, wasabi hot cloud storage, iceb
 slug: self-hosted-lakehouse-wasabi
 authors: abhishek
 tags2: [Technical, Educational]
-coverImage: img/blog/thumbnails/lake-3.png
+topic: architecture
+format: reference
+cover:
+  theme: stone
+  big: "IOMETE × Wasabi"
+  size: xs
+  caption: Self-hosted
+  figure:
+    image: img/blog/covers/wasabi.svg
 date: 11/18/2026
 hide_table_of_contents: false
 last_update:

@@ -5,6 +5,8 @@ slug: iomete-job-orchestrator-design
 authors: Shashank
 hide_table_of_contents: true
 tags2: [Engineering, Technical]
+topic: architecture
+format: engineering
 coverImage: img/blog/thumbnails/structure-5.png
 last_update:
   date: 2026-06-02

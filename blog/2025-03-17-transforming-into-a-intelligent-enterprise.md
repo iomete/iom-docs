@@ -2,6 +2,8 @@
 title: Transforming Every Business into an Intelligent Enterprise
 description: what the world would look like if every organization could make truly intelligent decisions?
 tags2: [Educational, Technical]
+topic: ai
+format: explainer
 slug: enterprise-data-transformation
 coverImage: img/blog/thumbnails/3.png
 banner_description: what the world would look like if every organization could make truly intelligent decisions?

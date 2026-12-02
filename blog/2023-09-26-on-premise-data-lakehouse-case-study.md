@@ -4,6 +4,8 @@ description: This use case demonstrates how the separation of storage and comput
 slug: on-premise-case-study
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: architecture
+format: deep-dive
 authors: aytan
 banner_description: Step-by-step on-premise use case
 coverImage: img/blog/thumbnails/0.png

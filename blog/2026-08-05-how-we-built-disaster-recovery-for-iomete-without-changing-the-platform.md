@@ -5,9 +5,14 @@ slug: how-we-built-disaster-recovery
 authors: [tural]
 hide_table_of_contents: false
 tags2: [Technical, Engineering]
+topic: architecture
+format: engineering
 keywords: [disaster recovery, kubernetes, active passive architecture, failover, spark operator, kubernetes secrets sync, CRD sync, high availability, iomete]
 banner_description: If a cluster goes down, the platform needs to fail over to a standby without losing data or requiring a redesign. This is how we built disaster recovery for IOMETE, and the gap Kubernetes-native state creates during failover.
-coverImage: img/blog/thumbnails/darkStone.png
+cover:
+  theme: dark
+  big: "Disaster recovery"
+  caption: Without changing the platform
 last_update:
   date: 2026-08-05
 ---

@@ -5,6 +5,8 @@ slug: secrets-management
 authors: [sourabh,vugar]
 hide_table_of_contents: false
 tags2: [Engineering, Technical]
+topic: security
+format: deep-dive
 coverImage: img/blog/thumbnails/darkRacing.png
 last_update:
   date: 2026-06-08

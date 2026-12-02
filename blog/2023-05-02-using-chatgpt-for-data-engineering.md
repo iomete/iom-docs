@@ -6,6 +6,8 @@ image: img/blog/2023-05-02-using-chatgpt-for-data-engineering/chat-gpt-for-data-
 coverImage: img/blog/thumbnails/0.png
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: ai
+format: guide
 authors: aytan
 banner_description: Using ChatGPT saves data engineers hours of time and frustration
 ---

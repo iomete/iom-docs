@@ -4,6 +4,8 @@ description: IOMETE's managed Spark platform simplifies data analytics, offering
 slug: optimize-sql-query
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: engine
+format: guide
 authors: aytan
 banner_description: How to optimize an old long SQL query?
 coverImage: img/blog/thumbnails/1.png

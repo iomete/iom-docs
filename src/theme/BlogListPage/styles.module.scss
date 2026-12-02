@@ -1,17 +1,1011 @@
-.Container {
-    display: flex;
-    flex-direction: column;
-    gap: 48px;
+// Blog index. Values are the brand tokens from src/css/iomete-colors.css,
+// mapped to a small set of page-level roles so dark mode is one override
+// block. Covers (src/components/BlogCover) keep their own fixed colours.
 
-    @media (max-width: 768px) {
-        gap: 32px;
+$sans: "Inter", "Inter Fallback", system-ui, sans-serif;
+$display: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+$mono: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
+
+$tablet: 1000px;
+$phone: 640px;
+
+.Page {
+  --bl-bg: var(--base-50);
+  --bl-ink: var(--base-950);
+  --bl-text: var(--base-700);
+  --bl-line: var(--base-200);
+  --bl-hover: var(--stone-50);
+  --bl-panel: var(--stone-50);
+  --bl-panel-text: var(--stone-700);
+  --bl-panel-line: var(--stone-300);
+  --bl-chip: var(--lake-100);
+  --bl-chip-ink: var(--base-950);
+  --bl-solid: var(--base-950);
+  --bl-solid-ink: var(--stone-50);
+  --bl-solid-hover: var(--base-800);
+
+  background: var(--bl-bg);
+  color: var(--bl-text);
+  font-family: $sans;
+  font-size: 16px;
+  line-height: 1.375;
+  letter-spacing: -0.02em;
+
+  // :where() keeps this reset at zero specificity so the classes below win.
+  :where(h1, h2, h3, p) {
+    margin: 0;
+  }
+
+  a,
+  button,
+  input,
+  select {
+    &:focus-visible {
+      outline: 2px solid var(--bl-ink);
+      outline-offset: 2px;
     }
+  }
 }
 
-.TagsSearchSection {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap-reverse;
-    column-gap: 24px;
-    row-gap: 24px;
+:global([data-theme="dark"]) .Page {
+  --bl-bg: var(--ifm-background-color);
+  --bl-ink: var(--base-50);
+  --bl-text: var(--base-300);
+  --bl-line: var(--base-800);
+  --bl-hover: var(--base-900);
+  --bl-panel: #2a2a2a;
+  --bl-panel-text: var(--stone-200);
+  --bl-panel-line: var(--base-800);
+  --bl-chip: var(--lake-900);
+  --bl-chip-ink: var(--lake-100);
+  --bl-solid: var(--base-50);
+  --bl-solid-ink: var(--base-950);
+  --bl-solid-hover: var(--base-200);
+}
+
+.Wrap {
+  box-sizing: content-box;
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: 0 32px;
+
+  @media (max-width: $phone) {
+    padding: 0 20px;
+  }
+}
+
+.SrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Type ---------- */
+
+.Mono {
+  font-family: $mono;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.Eyebrow {
+  @extend .Mono;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.MarkFluoro {
+  flex: none;
+  color: var(--fluoro-400);
+}
+.MarkInk {
+  flex: none;
+  color: var(--bl-ink);
+}
+
+.H1,
+.H2,
+.H2Small,
+.StageTitle,
+.CardTitle,
+.SeriesTitle,
+.SubscribeTitle,
+.NoResultsTitle {
+  font-family: $display;
+  font-weight: 300;
+  letter-spacing: 0;
+  color: var(--bl-ink);
+}
+.H1 {
+  font-size: 40px;
+  line-height: 1.2;
+
+  @media (max-width: $phone) {
+    font-size: 32px;
+  }
+}
+.H2 {
+  font-size: 36px;
+  line-height: 1.2;
+
+  @media (max-width: $phone) {
+    font-size: 28px;
+  }
+}
+.H2Small {
+  font-size: 28px;
+  line-height: 1.285;
+}
+
+.Small {
+  font-size: 14px;
+}
+
+.LedeText {
+  font-size: 18px;
+  line-height: 1.33;
+  letter-spacing: -0.03em;
+}
+
+.Chip {
+  @extend .Mono;
+  display: inline-block;
+  padding: 3px 4px;
+  border-radius: 2px;
+  background: var(--bl-chip);
+  color: var(--bl-chip-ink);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.Btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: $sans;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+.BtnLg {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.BtnSolid {
+  background: var(--bl-solid);
+  color: var(--bl-solid-ink) !important;
+
+  &:hover {
+    background: var(--bl-solid-hover);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+.BtnOutline {
+  border-color: var(--bl-ink);
+  background: transparent;
+  color: var(--bl-ink) !important;
+
+  &:hover {
+    background: var(--bl-hover);
+  }
+}
+
+/* ---------- Layout helpers ---------- */
+
+.Split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.Lede {
+  justify-self: end;
+  width: 100%;
+  max-width: 300px;
+
+  @media (max-width: $tablet) {
+    justify-self: start;
+    max-width: none;
+  }
+}
+
+.Grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: $phone) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Intro ---------- */
+
+.Intro {
+  padding: 64px 0 48px;
+
+  @media (max-width: $phone) {
+    padding: 40px 0 32px;
+  }
+}
+.IntroLede {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* ---------- Pinned ---------- */
+
+.Pinned {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 32px;
+  border-radius: 4px;
+  background: var(--bl-panel);
+  color: var(--bl-panel-text);
+
+  @media (max-width: $phone) {
+    gap: 24px;
+    padding: 20px;
+  }
+}
+.PinnedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  .Eyebrow {
+    margin: 0;
+  }
+}
+.PinnedNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.PinnedCount {
+  padding-right: 8px;
+}
+.Arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--bl-ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bl-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+
+  &:hover {
+    background: var(--bl-solid);
+    color: var(--bl-solid-ink);
+  }
+}
+
+.Stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.StageCover {
+  display: block;
+}
+.StageBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.StageMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.StageTitle {
+  font-size: 36px;
+  line-height: 1.2;
+
+  @media (max-width: $phone) {
+    font-size: 28px;
+  }
+}
+.StageExcerpt {
+  max-width: 48ch;
+  font-size: 18px;
+  line-height: 1.33;
+  letter-spacing: -0.03em;
+}
+.StageFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.Rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: $phone) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.Tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 24px 4px 0;
+  border: 0;
+  border-top: 1px solid var(--bl-panel-line);
+  background: transparent;
+  color: var(--bl-panel-text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  @media (max-width: $phone) {
+    padding: 16px 0;
+  }
+
+  &:hover .TabTitle {
+    color: var(--bl-ink);
+  }
+}
+.TabOn {
+  &::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--bl-ink);
+  }
+  .TabTitle {
+    color: var(--bl-ink);
+  }
+}
+.TabMeta {
+  display: flex;
+  gap: 12px;
+}
+.TabNumber {
+  color: var(--bl-ink);
+}
+.TabTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.375;
+  transition: color 0.12s;
+}
+
+/* ---------- All posts ---------- */
+
+.Posts {
+  padding-top: 96px;
+  // Clears the sticky navbar when a series link scrolls here.
+  scroll-margin-top: calc(var(--ifm-navbar-height) - 64px);
+
+  @media (max-width: $phone) {
+    padding-top: 64px;
+    scroll-margin-top: calc(var(--ifm-navbar-height) - 40px);
+  }
+}
+.PostsTight {
+  padding-top: 0;
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 24px);
+}
+.PostsHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--bl-line);
+}
+.PostsTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.Tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.Search,
+.Select select {
+  box-sizing: border-box;
+  height: 36px;
+  border: 1px solid var(--bl-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bl-ink);
+  font-family: $sans;
+  font-size: 14px;
+  letter-spacing: inherit;
+}
+.Search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+
+  &:focus-within {
+    border-color: var(--bl-ink);
+  }
+  svg {
+    flex: none;
+  }
+  input {
+    width: 200px;
+    min-width: 0;
+    border: 0;
+    outline: 0 !important;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+
+    &::placeholder {
+      color: var(--bl-text);
+    }
+  }
+
+  @media (max-width: $phone) {
+    flex: 1 1 100%;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+.Select {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  select {
+    appearance: none;
+    padding: 0 34px 0 10px;
+    cursor: pointer;
+  }
+  option {
+    // Native menus ignore `transparent`; give them a real surface.
+    background: var(--bl-bg);
+    color: var(--bl-ink);
+  }
+  svg {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    color: var(--bl-ink);
+    pointer-events: none;
+  }
+}
+.ViewToggle {
+  display: flex;
+}
+.ViewBtn {
+  @extend .Mono;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bl-ink);
+  border-radius: 4px 0 0 4px;
+  background: transparent;
+  color: var(--bl-ink);
+  cursor: pointer;
+
+  & + & {
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+  }
+}
+.ViewOn {
+  background: var(--bl-solid);
+  color: var(--bl-bg);
+}
+
+.Topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0 32px;
+}
+.TopicChip {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bl-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bl-ink);
+  font-family: $sans;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: border-color 0.12s;
+
+  &:hover {
+    border-color: var(--bl-ink);
+  }
+}
+.TopicOn {
+  border-color: var(--bl-solid);
+  background: var(--bl-solid);
+  color: var(--bl-bg);
+}
+.Clear {
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--bl-text);
+  font-family: $sans;
+  font-size: 14px;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--bl-ink);
+  }
+}
+
+.Go {
+  color: var(--bl-ink);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.Card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--bl-line);
+  border-radius: 4px;
+  background: var(--bl-bg);
+  color: var(--bl-text) !important;
+  text-decoration: none !important;
+  transition: border-color 0.12s;
+
+  &:hover {
+    border-color: var(--bl-ink);
+  }
+  &:hover .Go,
+  &:focus-visible .Go {
+    opacity: 1;
+    transform: none;
+  }
+}
+.CardMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.CardTitle {
+  font-size: 21px;
+  line-height: 1.3;
+}
+.CardExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.CardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--bl-line);
+  font-size: 14px;
+}
+
+.Rows {
+  display: flex;
+  flex-direction: column;
+}
+.Row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 150px 90px 20px;
+  gap: 24px;
+  align-items: baseline;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--bl-line);
+  color: var(--bl-text) !important;
+  text-decoration: none !important;
+
+  &:hover {
+    background: var(--bl-hover);
+  }
+  &:hover .Go,
+  &:focus-visible .Go {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    .Go {
+      display: none;
+    }
+  }
+}
+.RowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.RowTitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--bl-ink);
+}
+.RowExcerpt {
+  font-size: 14px;
+}
+
+.NoResults {
+  padding: 64px 32px;
+  border: 1px solid var(--bl-line);
+  border-radius: 4px;
+  text-align: center;
+}
+.NoResultsTitle {
+  margin-bottom: 4px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.Pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 48px;
+}
+.PagerLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.PagerNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--bl-ink) !important;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background-color 0.12s, border-color 0.12s;
+
+  &:hover {
+    border-color: var(--bl-ink);
+    background: var(--bl-hover);
+  }
+}
+.PagerCurrent,
+.PagerCurrent:hover {
+  border-color: var(--bl-solid);
+  background: var(--bl-solid);
+  color: var(--bl-bg) !important;
+}
+.PagerGap {
+  padding: 0 8px;
+}
+.PagerPrev {
+  margin-right: 8px;
+}
+.PagerNext {
+  margin-left: 8px;
+}
+
+/* ---------- Series ---------- */
+
+.Series {
+  margin-top: 128px;
+  padding: 96px 0;
+  border-top: 1px solid var(--bl-line);
+  border-bottom: 1px solid var(--bl-line);
+
+  @media (max-width: $phone) {
+    margin-top: 80px;
+    padding: 64px 0;
+  }
+}
+.SeriesHead {
+  padding-bottom: 48px;
+}
+
+.fam-lake {
+  --s-wrap: var(--lake-100);
+  --s-head: var(--lake-900);
+  --s-soft: var(--lake-300);
+  --s-rule: var(--lake-700);
+}
+.fam-racing {
+  --s-wrap: var(--racing-100);
+  --s-head: var(--racing-900);
+  --s-soft: var(--racing-300);
+  --s-rule: var(--racing-700);
+}
+.fam-stone {
+  --s-wrap: var(--stone-100);
+  --s-head: var(--stone-900);
+  --s-soft: var(--stone-300);
+  --s-rule: var(--stone-700);
+}
+.fam-apricot {
+  --s-wrap: var(--apricot-100);
+  --s-head: var(--apricot-900);
+  --s-soft: var(--apricot-300);
+  --s-rule: var(--apricot-700);
+}
+.fam-reef {
+  --s-wrap: var(--reef-100);
+  --s-head: var(--reef-900);
+  --s-soft: var(--reef-300);
+  --s-rule: var(--reef-700);
+}
+.fam-geode {
+  --s-wrap: var(--geode-100);
+  --s-head: var(--geode-900);
+  --s-soft: var(--geode-300);
+  --s-rule: var(--geode-700);
+}
+
+.SeriesCard {
+  --s-ink: var(--s-rule);
+  --s-line: var(--s-soft);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--s-wrap);
+}
+:global([data-theme="dark"]) .SeriesCard {
+  --s-wrap: #2a2a2a;
+  --s-ink: var(--s-soft);
+  --s-line: var(--base-800);
+}
+.SeriesTop {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 4px;
+  background: var(--s-head);
+  color: var(--base-50);
+}
+.SeriesCount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--s-soft);
+}
+.SeriesTitle {
+  font-size: 28px;
+  line-height: 1.285;
+  color: var(--base-50);
+}
+.SeriesSub {
+  margin: 16px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--s-rule);
+  font-weight: 500;
+  color: var(--base-50);
+}
+.SeriesList {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: var(--bl-bg);
+}
+.SeriesItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--s-line);
+  color: var(--s-ink) !important;
+  text-decoration: none !important;
+
+  &:hover .SeriesRead {
+    text-decoration: underline;
+  }
+}
+.SeriesItemTitle {
+  font-size: 16px;
+  line-height: 1.375;
+}
+.SeriesRead {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bl-ink);
+}
+.SeriesFoot {
+  margin-top: auto;
+  padding: 16px 0;
+}
+
+/* ---------- Subscribe ---------- */
+
+.Subscribe {
+  padding: 128px 0;
+  // Clears the sticky navbar when "Subscribe ↓" jumps here.
+  scroll-margin-top: calc(var(--ifm-navbar-height) - 96px);
+
+  @media (max-width: $phone) {
+    padding: 80px 0;
+    scroll-margin-top: calc(var(--ifm-navbar-height) - 56px);
+  }
+}
+.SubscribeCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 32px;
+  border-radius: 4px;
+  background: var(--bl-panel);
+  color: var(--bl-panel-text);
+
+  @media (max-width: $phone) {
+    gap: 28px;
+    padding: 20px;
+  }
+}
+.SubscribeTitle {
+  font-size: 32px;
+  line-height: 1.25;
+
+  @media (max-width: $phone) {
+    font-size: 26px;
+  }
+}
+.SubscribeRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+}
+.SubscribeText {
+  flex: 1 1 280px;
+  max-width: 420px;
+
+  a {
+    color: var(--bl-ink);
+    text-decoration: underline;
+  }
+}
+.SubscribeForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.Field {
+  display: flex;
+}
+.SubscribeInput {
+  box-sizing: border-box;
+  width: 220px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bl-panel-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bl-ink);
+  font-family: $sans;
+  font-size: 16px;
+  letter-spacing: inherit;
+
+  &::placeholder {
+    color: var(--bl-panel-text);
+  }
+  &:focus {
+    border-color: var(--bl-ink);
+  }
+}
+.SubscribeDone {
+  font-weight: 500;
+  color: var(--bl-ink);
+}
+.SubscribeError {
+  flex: 1 1 100%;
+  font-size: 14px;
+  color: var(--reef-700);
+}
+:global([data-theme="dark"]) .SubscribeError {
+  color: var(--reef-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Page * {
+    transition: none !important;
+  }
 }

@@ -4,6 +4,8 @@ description: Batch ETL is dying. Streaming-first lakehouses built on Kafka, Debe
 slug: streaming-first-lakehouse-architecture-kafka-cdc-iceberg
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: architecture
+format: deep-dive
 hide_table_of_contents: true
 date: 01/18/2026
 coverImage: img/blog/thumbnails/2.png

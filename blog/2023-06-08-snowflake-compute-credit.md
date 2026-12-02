@@ -7,6 +7,8 @@ image: img/blog/snowflake-compute-credit/snowflake-compute-credits.jpg
 coverImage: img/blog/thumbnails/1.png
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: migration
+format: explainer
 authors: aytan
 banner_description: Understanding your consumption of Snowflake credits
 ---

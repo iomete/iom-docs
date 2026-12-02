@@ -5,6 +5,8 @@ description: "How DORA, the EU AI Act and data-residency rules are changing lake
 slug: why-2026-enterprises-move-saas-to-selfhosted-lakehouses
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: architecture
+format: explainer
 hide_table_of_contents: true
 date: 01/17/2026
 coverImage: img/blog/thumbnails/1.png

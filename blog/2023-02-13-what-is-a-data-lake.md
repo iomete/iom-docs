@@ -6,6 +6,8 @@ image: img/blog/2023-02-13-data-lake/benefits-of-data-lake.png
 coverImage: img/blog/thumbnails/2.png
 hide_table_of_contents: true
 tags2: [Company]
+topic: architecture
+format: explainer
 authors: aytan
 banner_description: Learn the benefits of data lakes and how to implement them in your organization [2023]
 ---

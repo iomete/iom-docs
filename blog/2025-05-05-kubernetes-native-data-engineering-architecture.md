@@ -2,6 +2,10 @@
 title: Kubernetes-Native Deployment in Data Engineering
 description: Master Kubernetes-native deployment for scalable data pipelines. Learn tools, architecture, best practices & DevOps patterns for modern data engineering.
 tags2: [Educational, Technical]
+topic: kubernetes
+format: explainer
+series: kubernetes-native
+series_order: 1
 slug: kubernetes-native-data-engineering-architecture
 coverImage: img/blog/thumbnails/1.png
 date: 05/05/2025

@@ -5,6 +5,8 @@ slug: databricks-alternatives
 authors: aytan
 hide_table_of_contents: false
 tags2: [Educational, Company]
+topic: migration
+format: explainer
 coverImage: img/blog/thumbnails/1.png
 date: "03/10/2026"
 last_update:

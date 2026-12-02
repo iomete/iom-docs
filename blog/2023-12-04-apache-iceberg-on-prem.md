@@ -4,6 +4,8 @@ description: Explore the benefits of Apache Iceberg's table format for on-premis
 slug: iceberg-onprem
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: iceberg
+format: explainer
 authors: fuad
 banner_description: cloud-native table format in on premise
 coverImage: img/blog/thumbnails/3.png

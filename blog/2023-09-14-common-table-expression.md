@@ -4,6 +4,8 @@ description: Common Table Expressions (CTEs) are a powerful feature in SQL that 
 slug: common-table-expression
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: engine
+format: explainer
 authors: aytan
 banner_description: powerful feature in IOMETE SQL editor that allows you to define temporary result sets
 coverImage: img/blog/thumbnails/3.png

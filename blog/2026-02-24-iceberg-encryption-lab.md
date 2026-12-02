@@ -4,6 +4,8 @@ description: "Explore SSE-S3, SSE-KMS, SSE-C, CSE, and key rotation in Apache Ic
 slug: "iceberg-encryption-lab"
 authors: "rocco"
 tags2: ["Security", "Technical"]
+topic: security
+format: guide
 coverImage: "img/blog/thumbnails/4.png"
 date: "02/24/2026"
 last_update:

@@ -2,6 +2,9 @@
 title: Key Tools in the Kubernetes-Native Data Stack
 description: Explore the essential tools for Kubernetes 
 tags2: [Educational, Technical]
+topic: kubernetes
+format: explainer
+series: kubernetes-native
 slug: kubernetes-native-data-tools
 coverImage: img/blog/thumbnails/3.png
 date: 06/30/2025

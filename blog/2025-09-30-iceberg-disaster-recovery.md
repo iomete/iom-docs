@@ -5,6 +5,8 @@ slug: iceberg-disaster-recovery
 authors: alokh
 hide_table_of_contents: true
 tags2: [Educational, Technical]
+topic: iceberg
+format: guide
 coverImage: img/blog/thumbnails/4.png
 last_update:
   date: 2026-06-07

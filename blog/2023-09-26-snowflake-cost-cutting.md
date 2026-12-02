@@ -4,6 +4,8 @@ description: Using Snowflake Compute Credit to save your cloud computing bills b
 slug: snowflake-cost-cutting
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: migration
+format: guide
 authors: aytan
 banner_description: How to cut your Snowflake bills
 coverImage: img/blog/thumbnails/1.png

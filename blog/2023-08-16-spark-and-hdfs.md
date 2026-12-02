@@ -5,6 +5,8 @@ description: In this blog post, we'll explore the relationship between Spark and
 slug: spark-and-hdfs
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: engine
+format: explainer
 authors: aytan
 banner_description: relationship between Spark and HDFS and discuss setting up your architecture
 coverImage: img/blog/thumbnails/0.png

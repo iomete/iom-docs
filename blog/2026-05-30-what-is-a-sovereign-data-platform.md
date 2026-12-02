@@ -4,6 +4,10 @@ description: "A sovereign data platform isn't a hosting option. It's three prope
 slug: "what-is-a-sovereign-data-platform"
 authors: "altay"
 tags2: ["Educational"]
+topic: sovereignty
+format: explainer
+series: data-sovereignty
+series_order: 1
 coverImage: "img/blog/thumbnails/1.png"
 date: "05/30/2026"
 last_update:

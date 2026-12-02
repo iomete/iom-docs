@@ -5,6 +5,8 @@ slug: evolution-of-data-architecture
 authors: vusal
 hide_table_of_contents: true
 tags2: [Educational]
+topic: architecture
+format: explainer
 coverImage: img/blog/2025-01-20-evolution-of-data-architecture/cover.png
 banner_description: Traditional data warehouses face limitations in today's enterprise environment
 last_update:

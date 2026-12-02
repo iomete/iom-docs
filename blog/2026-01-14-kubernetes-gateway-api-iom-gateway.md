@@ -6,6 +6,8 @@ slug: kubernetes-gateway-api-iom-gateway
 authors: tural
 hide_table_of_contents: true
 tags2: [kubernetes, gateway-api]
+topic: kubernetes
+format: engineering
 coverImage: img/blog/thumbnails/2.png
 date: 01/14/2026
 last_update:

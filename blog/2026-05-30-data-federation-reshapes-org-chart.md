@@ -4,6 +4,8 @@ description: "Physical centralization isn't logical unification. A federated lak
 slug: "data-federation-reshapes-org-chart"
 authors: "altay"
 tags2: ["Educational"]
+topic: architecture
+format: explainer
 coverImage: "img/blog/thumbnails/3.png"
 date: "05/30/2026"
 last_update:

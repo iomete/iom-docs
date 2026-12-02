@@ -4,6 +4,8 @@ description: A beginner-friendly look at Iceberg's consistency model, why immuta
 slug: apache-iceberg-acid-transactions-catalog
 authors: rocco
 tags2: [Educational, Technical]
+topic: iceberg
+format: deep-dive
 coverImage: img/blog/thumbnails/structure-2.png
 date: 12/16/2025
 last_update:

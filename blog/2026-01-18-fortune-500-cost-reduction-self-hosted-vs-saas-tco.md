@@ -4,6 +4,8 @@ description: SaaS data platforms like Snowflake and Databricks cost. Self-hosted
 slug: fortune-500-cost-reduction-self-hosted-vs-saas-tco
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: architecture
+format: explainer
 hide_table_of_contents: true
 date: 01/18/2026
 coverImage: img/blog/thumbnails/1.png

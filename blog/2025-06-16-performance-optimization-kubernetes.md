@@ -2,6 +2,9 @@
 title: Performance Optimization in Kubernetes
 description: Learn how to optimize Spark, Flink, and data workloads in Kubernetes using autoscaling, resource limits, node affinity, and execution tuning.
 tags2: [Educational, Technical]
+topic: kubernetes
+format: guide
+series: kubernetes-native
 slug: performance-optimization-kubernetes
 coverImage: img/blog/thumbnails/2.png
 date: 06/16/2025

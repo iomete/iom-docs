@@ -3,6 +3,9 @@ title: "Sovereign Data Platform: Run AI and ML on Your Private Cloud"
 description: "A sovereign data platform keeps AI and ML inside your private cloud. Here is what self-hosted sovereignty actually requires, and how to architect for it."
 slug: sovereign-data-platform-private-cloud-ai
 tags2: [Technical, Company]
+topic: sovereignty
+format: explainer
+series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
 coverImage: img/blog/thumbnails/0.png
