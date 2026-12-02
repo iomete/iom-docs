@@ -10,7 +10,9 @@ $tablet: 1000px;
 $phone: 640px;
 
 .Page {
-  --bl-bg: var(--base-50);
+  // The site's own page background (#__docusaurus), so the page blends in
+  // on screens wider than the 1440px content wrapper, in both themes.
+  --bl-bg: var(--primary--background);
   --bl-ink: var(--base-950);
   --bl-text: var(--base-700);
   --bl-line: var(--base-200);
@@ -48,7 +50,6 @@ $phone: 640px;
 }
 
 :global([data-theme="dark"]) .Page {
-  --bl-bg: var(--ifm-background-color);
   --bl-ink: var(--base-50);
   --bl-text: var(--base-300);
   --bl-line: var(--base-800);
