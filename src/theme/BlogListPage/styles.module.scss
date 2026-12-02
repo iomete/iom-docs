@@ -188,6 +188,10 @@ $phone: 640px;
   font-size: 18px;
   letter-spacing: -0.03em;
 }
+.BtnSm {
+  height: 32px;
+  padding: 0 9px;
+}
 .BtnSolid {
   background: var(--bl-solid);
   color: var(--bl-solid-ink) !important;
@@ -801,122 +805,117 @@ $phone: 640px;
   padding-bottom: 48px;
 }
 
+// One brand family per series: a tinted head, its border and its label ink.
 .fam-lake {
-  --s-wrap: var(--lake-100);
-  --s-head: var(--lake-900);
-  --s-soft: var(--lake-300);
-  --s-rule: var(--lake-700);
+  --s-tint: var(--lake-100);
+  --s-edge: var(--lake-300);
+  --s-ink: var(--lake-700);
+  --s-deep: var(--lake-900);
 }
 .fam-racing {
-  --s-wrap: var(--racing-100);
-  --s-head: var(--racing-900);
-  --s-soft: var(--racing-300);
-  --s-rule: var(--racing-700);
+  --s-tint: var(--racing-100);
+  --s-edge: var(--racing-300);
+  --s-ink: var(--racing-700);
+  --s-deep: var(--racing-900);
 }
 .fam-stone {
-  --s-wrap: var(--stone-100);
-  --s-head: var(--stone-900);
-  --s-soft: var(--stone-300);
-  --s-rule: var(--stone-700);
+  --s-tint: var(--stone-100);
+  --s-edge: var(--stone-300);
+  --s-ink: var(--stone-700);
+  --s-deep: var(--stone-900);
 }
 .fam-apricot {
-  --s-wrap: var(--apricot-100);
-  --s-head: var(--apricot-900);
-  --s-soft: var(--apricot-300);
-  --s-rule: var(--apricot-700);
+  --s-tint: var(--apricot-100);
+  --s-edge: var(--apricot-300);
+  --s-ink: var(--apricot-700);
+  --s-deep: var(--apricot-900);
 }
 .fam-reef {
-  --s-wrap: var(--reef-100);
-  --s-head: var(--reef-900);
-  --s-soft: var(--reef-300);
-  --s-rule: var(--reef-700);
+  --s-tint: var(--reef-100);
+  --s-edge: var(--reef-300);
+  --s-ink: var(--reef-700);
+  --s-deep: var(--reef-900);
 }
 .fam-geode {
-  --s-wrap: var(--geode-100);
-  --s-head: var(--geode-900);
-  --s-soft: var(--geode-300);
-  --s-rule: var(--geode-700);
+  --s-tint: var(--geode-100);
+  --s-edge: var(--geode-300);
+  --s-ink: var(--geode-700);
+  --s-deep: var(--geode-900);
 }
 
 .SeriesCard {
-  --s-ink: var(--s-rule);
-  --s-line: var(--s-soft);
-
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--s-edge);
   border-radius: 4px;
-  background: var(--s-wrap);
 }
+// Dark mode swaps the pale tint for the family's deepest shade.
 :global([data-theme="dark"]) .SeriesCard {
-  --s-wrap: #2a2a2a;
-  --s-ink: var(--s-soft);
-  --s-line: var(--base-800);
+  --s-tint: var(--s-deep);
+  --s-ink: var(--s-edge);
+  border-color: var(--bl-line);
 }
 .SeriesTop {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  border-radius: 4px;
-  background: var(--s-head);
-  color: var(--base-50);
-}
-.SeriesCount {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  color: var(--s-soft);
+  gap: 12px;
+  min-height: 168px;
+  padding: 24px;
+  background: var(--s-tint);
+  color: var(--s-ink);
 }
 .SeriesTitle {
   font-size: 28px;
   line-height: 1.285;
-  color: var(--base-50);
 }
 .SeriesSub {
-  margin: 16px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--s-rule);
+  margin-top: auto;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--base-50);
 }
 .SeriesList {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  padding: 0 16px;
-  border-radius: 4px;
-  background: var(--bl-bg);
+  padding: 8px 24px 24px;
 }
 .SeriesItem {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--s-line);
-  color: var(--s-ink) !important;
+  border-bottom: 1px solid var(--bl-line);
+  color: var(--bl-text) !important;
   text-decoration: none !important;
 
   &:hover .SeriesRead {
     text-decoration: underline;
   }
 }
+.SeriesItemMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
 .SeriesItemTitle {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.375;
+  color: var(--bl-ink);
 }
 .SeriesRead {
-  margin-top: 4px;
+  flex: none;
   font-size: 14px;
   font-weight: 500;
   color: var(--bl-ink);
 }
 .SeriesFoot {
   margin-top: auto;
-  padding: 16px 0;
+  padding-top: 16px;
 }
-
 /* ---------- Subscribe ---------- */
 
 .Subscribe {

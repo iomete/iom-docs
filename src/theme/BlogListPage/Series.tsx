@@ -33,18 +33,17 @@ export default function Series({ groups, blogRoot }: { groups: SeriesGroup[]; bl
           {groups.map((group) => (
             <article key={group.id} className={clsx(styles.SeriesCard, styles[`fam-${group.color}`])}>
               <div className={styles.SeriesTop}>
-                <p className={clsx(styles.Mono, styles.SeriesCount)}>
-                  <Mark className={styles.MarkFluoro} />
-                  Series · {group.posts.length} posts
-                </p>
+                <span className={styles.Mono}>Series · {group.posts.length} posts</span>
                 <h3 className={styles.SeriesTitle}>{group.title}</h3>
                 <p className={styles.SeriesSub}>{group.subtitle}</p>
               </div>
               <div className={styles.SeriesList}>
                 {group.posts.slice(0, SHOWN).map((post) => (
                   <Link key={post.href} to={post.href} className={styles.SeriesItem}>
-                    <span className={styles.Mono}>{post.date}</span>
-                    <span className={styles.SeriesItemTitle}>{post.title}</span>
+                    <span className={styles.SeriesItemMain}>
+                      <span className={styles.Mono}>{post.date}</span>
+                      <span className={styles.SeriesItemTitle}>{post.title}</span>
+                    </span>
                     <span className={styles.SeriesRead}>Read →</span>
                   </Link>
                 ))}
@@ -52,7 +51,7 @@ export default function Series({ groups, blogRoot }: { groups: SeriesGroup[]; bl
                   <div className={styles.SeriesFoot}>
                     <Link
                       to={`${blogRoot}?series=${group.id}`}
-                      className={clsx(styles.Btn, styles.BtnOutline, styles.BtnLg)}
+                      className={clsx(styles.Btn, styles.BtnOutline, styles.BtnSm)}
                     >
                       View all {group.posts.length} →
                     </Link>
