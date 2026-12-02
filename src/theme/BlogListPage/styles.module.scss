@@ -149,8 +149,8 @@ $phone: 640px;
 }
 
 .LedeText {
-  font-size: 18px;
-  line-height: 1.33;
+  font-size: 20px;
+  line-height: 1.35;
   letter-spacing: -0.03em;
 }
 
@@ -226,7 +226,8 @@ $phone: 640px;
 .Lede {
   justify-self: end;
   width: 100%;
-  max-width: 300px;
+  // Wide enough that the 20px lede keeps the line breaks it had at 18px.
+  max-width: 336px;
 
   @media (max-width: $tablet) {
     justify-self: start;
