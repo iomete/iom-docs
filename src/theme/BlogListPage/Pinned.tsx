@@ -16,7 +16,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /**
  * "Pinned by the team": one large post on stage, chosen from a rail of cover
  * tabs. The stage advances by itself every seven seconds, with the time left
- * shown as a progress bar on the current tab and in the header.
+ * shown as a progress bar along the bottom of the current tab.
  *
  * It only advances while it can be watched: not while the pointer is over
  * the section, not after the reader presses Pause, not while it is scrolled
@@ -111,19 +111,6 @@ export default function Pinned({ posts, labels }: { posts: Post[]; labels: Label
         </p>
         {count > 1 && (
           <div className={styles.PinnedNav}>
-            <span className={styles.Segments} aria-hidden="true">
-              {posts.map((pin, i) => (
-                <span key={pin.href} className={styles.Segment}>
-                  {i < current && <span className={styles.SegmentFull} />}
-                  {i === current &&
-                    (running ? (
-                      <span key={turn} className={styles.Progress} style={playState} />
-                    ) : (
-                      <span className={styles.SegmentFull} />
-                    ))}
-                </span>
-              ))}
-            </span>
             <span className={clsx(styles.Mono, styles.PinnedCount)}>
               {pad(current + 1)} / {pad(count)}
             </span>
@@ -212,18 +199,22 @@ export default function Pinned({ posts, labels }: { posts: Post[]; labels: Label
                 }}
                 onMouseLeave={() => clearTimeout(hoverTimer.current)}
               >
-                <span className={styles.TabCover}>
-                  <BlogCover
-                    cover={pin.cover}
-                    image={pin.image}
-                    fallbackKicker={labels.format[pin.format]}
-                  />
+                <span className={styles.TabThumb} aria-hidden="true">
+                  <span className={styles.TabThumbInner}>
+                    <BlogCover
+                      cover={pin.cover}
+                      image={pin.image}
+                      fallbackKicker={labels.format[pin.format]}
+                    />
+                  </span>
                 </span>
-                <span className={clsx(styles.Mono, styles.TabMeta)}>
-                  <span className={styles.TabNumber}>{pad(i + 1)}</span>
-                  <span>{labels.format[pin.format]}</span>
+                <span className={styles.TabText}>
+                  <span className={clsx(styles.Mono, styles.TabMeta)}>
+                    <span className={styles.TabNumber}>{pad(i + 1)}</span>
+                    <span>{labels.format[pin.format]}</span>
+                  </span>
+                  <span className={styles.TabTitle}>{pin.title}</span>
                 </span>
-                <span className={styles.TabTitle}>{pin.title}</span>
                 {on && running && (
                   <span className={styles.TabTrack}>
                     <span key={turn} className={styles.Progress} style={playState} />
