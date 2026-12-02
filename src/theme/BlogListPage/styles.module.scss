@@ -274,14 +274,13 @@ $phone: 640px;
 .Pinned {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 32px;
+  gap: 24px;
+  padding: 24px;
   border-radius: 4px;
   background: var(--bl-panel);
   color: var(--bl-panel-text);
 
   @media (max-width: $phone) {
-    gap: 24px;
     padding: 20px;
   }
 }
@@ -328,9 +327,11 @@ $phone: 640px;
 
 .Stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--bl-panel-line);
 
   @media (max-width: $tablet) {
     grid-template-columns: minmax(0, 1fr);
@@ -412,39 +413,15 @@ $phone: 640px;
     width: 100%;
   }
 }
-.Progress,
-.SegmentFull {
+.Progress {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   background: var(--bl-ink);
-}
-.Progress {
   animation: pinned-progress 7s linear forwards;
 }
-.SegmentFull {
-  width: 100%;
-}
 
-.Segments {
-  display: flex;
-  gap: 4px;
-  padding-right: 8px;
-
-  @media (max-width: $phone) {
-    display: none;
-  }
-}
-.Segment {
-  position: relative;
-  display: block;
-  width: 40px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--bl-panel-line);
-}
 .PauseBtn {
   width: auto;
   padding: 0 10px;
@@ -457,25 +434,23 @@ $phone: 640px;
 .Rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 
-  // Two across on tablets and phones: four full-width tabs under the stage
-  // would push the post list a long way down.
   @media (max-width: $tablet) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   @media (max-width: $phone) {
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 }
 .Tab {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 12px;
   overflow: hidden;
-  padding: 8px 8px 16px;
+  padding: 8px 8px 12px;
   border: 1px solid var(--bl-panel-line);
   border-radius: 4px;
   background: transparent;
@@ -485,10 +460,6 @@ $phone: 640px;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
-
-  @media (max-width: $phone) {
-    padding-top: 12px;
-  }
 
   &:hover .TabTitle {
     color: var(--bl-ink);
@@ -501,33 +472,51 @@ $phone: 640px;
   .TabTitle {
     color: var(--bl-ink);
   }
-  .TabCover {
+  .TabThumb {
     opacity: 1;
   }
 }
-.TabCover {
+// A 96x54 thumbnail of the post's cover: the cover is laid out 320px wide,
+// where its text is drawn at a readable size, then scaled down to fit.
+.TabThumb {
+  flex: none;
   display: block;
+  width: 96px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 2px;
   opacity: 0.6;
   transition: opacity 0.2s;
-
-  // Too small to read at two across on a phone; the tab keeps its text.
-  @media (max-width: $phone) {
-    display: none;
-  }
+}
+.TabThumbInner {
+  display: block;
+  width: 320px;
+  transform: scale(0.3);
+  transform-origin: 0 0;
+}
+.TabText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 2px;
 }
 .TabMeta {
   display: flex;
-  gap: 12px;
-  padding: 0 4px;
+  gap: 8px;
 }
 .TabNumber {
   color: var(--bl-ink);
 }
 .TabTitle {
-  padding: 0 4px;
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.375;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   transition: color 0.12s;
 }
 .TabTrack {
