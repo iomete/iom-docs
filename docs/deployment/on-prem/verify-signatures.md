@@ -94,15 +94,10 @@ curl -fsSL "https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-p
 
 ## Mirroring Images
 
-A signature is stored next to its image in the registry, so copying only the image leaves the signature behind. If you mirror IOMETE images into your own registry, either verify them before you copy them, or copy the signatures along with them:
-
-```shell title="Copy an image with its signature"
-cosign copy iomete.azurecr.io/iomete/iom-core:"$IOMETE_VERSION" \
-  registry.example.com/iomete/iom-core:"$IOMETE_VERSION"
-```
+A signature is stored next to its image in the registry, and copying an image into another registry often leaves the signature behind. If you mirror IOMETE images into your own registry, verify them against the IOMETE registry before you copy them. The digests in the image list stay the same after copying, so you can check that your mirror holds the exact images you verified.
 
 ## If a Check Fails
 
-- **`no signatures found`**: the image is from before 4.0.0 or is one of the images that carry their own version, the tag does not exist, or you are on cosign v2, which looks for signatures in an older place. Check with `cosign version`. In a mirror, the signature may not have been copied.
+- **`no signatures found`**: the image is from before 4.0.0 or is one of the images that carry their own version, the tag does not exist, or you are on cosign v2, which looks for signatures in an older place. Check with `cosign version`. In a mirror, the signature was probably not copied, so check the image in the IOMETE registry instead.
 - **`failed to fetch provenance`**: the chart repository has no signature file for that chart.
 - **A signature is found but does not verify**: the chart or image is not the one IOMETE published. Do not install it, and contact IOMETE support.
