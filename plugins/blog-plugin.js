@@ -164,6 +164,24 @@ async function blogPluginExtended(context, options) {
       const index = buildIndex(content.blogPosts, taxonomy, options.postsPerPage);
       const indexPath = await actions.createData(`blog-index-${options.id}.json`, index);
 
+      // The docs home page (src/pages/_hero_new/BlogPosts.tsx) shows the same
+      // pinned posts. Global data ships with every page, so it carries only
+      // those few, trimmed to what a card needs, never the whole index.
+      const formatLabel = Object.fromEntries(index.formats.map((f) => [f.id, f.label]));
+      actions.setGlobalData({
+        pinned: index.posts
+          .filter((p) => p.pinned != null)
+          .sort((a, b) => a.pinned - b.pinned)
+          .map((p) => ({
+            title: p.title,
+            href: p.href,
+            date: p.date,
+            format: formatLabel[p.format],
+            cover: p.cover,
+            image: p.image,
+          })),
+      });
+
       const addRoute = (route) => {
         const isListPage =
           route.component === options.blogListComponent && route.props?.metadata?.page != null;
