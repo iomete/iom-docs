@@ -43,6 +43,7 @@ const sidebars = {
       items: [
         "deployment/on-prem/install",
         "deployment/on-prem/verify-installation",
+        "deployment/on-prem/verify-signatures",
         "deployment/architecture-deployment",
         "deployment/storage-migration",
         {
