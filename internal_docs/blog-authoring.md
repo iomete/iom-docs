@@ -47,7 +47,7 @@ last_update:
 | `last_update` | yes | `date` (YYYY-MM-DD) and `author` (full name). Update both when you revise a post. |
 | `series` | no | A series id from the table below, when the post belongs to one. |
 | `series_order` | no | A whole number. Lower comes first in the series. Posts without one follow, oldest first. |
-| `pinned` | no | `1` to `4`: the slot in "Pinned by the team" on the blog index, which also orders "From the Blog" on the docs home page. Only the blog owners set this. Each slot holds one post, so move the old one out first. |
+| `pinned` | no | `1` to `4`: the slot in "Pinned by the team" on the blog index, Slots 1 to 3 also fill "From the Blog" on the docs home page. Only the blog owners set this. Each slot holds one post, so move the old one out first. |
 | `hide_table_of_contents` | no | `true` removes the "On this page" rail beside the post. Leave it `false` unless the post has no real sections. |
 | `keywords` | no | A short list for the meta keywords tag. |
 | `title_meta` | no | An exact `<title>` when it must differ from `title`. |
