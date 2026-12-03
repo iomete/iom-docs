@@ -26,7 +26,11 @@ The five tables on this page record platform activity, data access decisions and
 - The data plane's admin user has full access, to repair them.
 - Everyone else, including other admin roles and accounts behind dashboards or reports, can't read, change or drop them. No data security policy can grant that access.
 
-To let a dashboard or report read these tables, give its user one of the two roles above. Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before. Table maintenance doesn't run on these five tables.
+To let a dashboard or report read these tables, give its user one of the two roles above.
+
+`activity_monitoring_compute_cluster`, where activity monitoring archives every finished SQL query, is closed the same way from 4.2.0. Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before.
+
+Table maintenance doesn't run on the closed tables. IOMETE keeps the five tables on this page compacted and expires their snapshots itself.
 
 Before 4.2.0, these tables follow your data security policies, and the default policy lets every user read, change and drop them. If you created them by hand on an older version, add a data security policy that limits these five tables to the users who need them.
 
