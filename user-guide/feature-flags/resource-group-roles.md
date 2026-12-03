@@ -19,7 +19,7 @@ Lets administrators give people access to a resource group through [roles](../ia
 
 ### Minimum Compatible Version
 
-IOMETE `4.0.2` or later.
+IOMETE `4.1.0` or later. On `4.0.2`, the flag turns on an earlier version of this feature, where namespaces are set on domain roles, and the rest of this page doesn't apply.
 
 ### Deployment Setup Changes
 
@@ -56,10 +56,12 @@ Role assignments on resource groups and the namespaces of each group are stored,
 
 **Set the namespaces of every existing resource group before enabling.** Resource groups that existed before the flag have no namespaces. Until a domain owner sets them, nobody can create a resource in such a group or move a resource in it to another namespace, domain owners included. A domain created while the flag is on gets a default resource group with every namespace.
 
-Enabling the flag also removes access in two ways:
+Enabling the flag also removes access in four ways:
 
 - People who could deploy only because they had access to a namespace now need the create permission on a resource group that has that namespace.
 - People who create through the domain role can deploy only to the namespaces of the resource group they pick.
+- Namespaces listed on a domain role, set up on `4.0.2`, no longer give deploy access. Add those namespaces to resource groups instead.
+- A Spark job's run-as user, when it isn't the person creating or editing the job, needs the create permission on a resource group that has the job's namespace. A service account that only had access to the namespace can no longer be the run-as user: creating the job, or changing its run-as user or namespace, fails with `403`.
 
 Users see the change within a couple of minutes.
 
