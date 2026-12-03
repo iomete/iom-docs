@@ -38,19 +38,22 @@ function BlogPosts() {
         </Link>
       </div>
 
-      {/* A swipeable row on phones, so the covers do not push Community
-          a screen further down; a grid from the sm breakpoint up. */}
-      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+      {/* Three across only from xl: below that (the docs sidebar narrows the
+          page at 997px) the cards get too narrow for an inset cover, so they
+          sit in a swipeable row at a fixed width instead. */}
+      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 xl:grid xl:grid-cols-3 xl:overflow-visible xl:pb-0">
         {posts.map((post) => (
           <Link
             key={post.href}
             to={post.href}
-            className="group flex flex-col shrink-0 w-[78%] sm:w-auto snap-start border border-solid border-[var(--border-primary)] hover:border-[var(--border-secondary)] dark:bg-[var(--base-950--80)] rounded-[3px] overflow-hidden text-inherit hover:no-underline"
+            className="group flex flex-col gap-4 p-4 shrink-0 w-[min(78%,280px)] xl:w-auto snap-start border border-solid border-[var(--border-primary)] hover:border-[var(--border-secondary)] dark:bg-[var(--base-950--80)] rounded-[3px] text-inherit hover:no-underline"
           >
-            {/* Edge to edge: three across leaves each cover ~250px, and an
-                inset would shrink it until captions break mid-word. */}
+            {/* Inset by the card's padding, as on the blog index, so the cover
+                lines up with the text and its border does not double the
+                card's. Three across still leaves each cover ~230px; much
+                narrower and captions start breaking mid-word. */}
             <BlogCover cover={post.cover} image={post.image} fallbackKicker={post.format} />
-            <div className="p-4 flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               <p className="mb-0 text-xs leading-4 text-[var(--base-500)]">
                 {post.format} · {post.date}
               </p>
