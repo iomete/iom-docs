@@ -168,7 +168,7 @@ The tradeoff is maturity. These are newer products with less production history 
 
 ### Ryft
 
-[Ryft](https://www.ryft.io/) is a dedicated Iceberg table management platform focused on the full maintenance lifecycle: compaction, snapshot expiry, orphan cleanup, manifest optimization, and data reordering based on observed query patterns.
+[Ryft](https://docs.ryft.io/) is a dedicated Iceberg table management platform focused on the full maintenance lifecycle: compaction, snapshot expiry, orphan cleanup, manifest optimization, and data reordering based on observed query patterns.
 
 The important idea is that maintenance is not just schedule-based.
 
@@ -250,5 +250,5 @@ We will go deeper into the engineering behind that system in our next post.
 - [Starburst Enterprise Data Maintenance](https://docs.starburst.io/latest/data-engineering/data-maintenance.html): self-hosted scheduled maintenance with cron expressions
 
 #### Engine-Agnostic Platforms
-- [Ryft](https://www.ryft.io/): workload-aware Iceberg table management platform
+- [Ryft](https://docs.ryft.io/): workload-aware Iceberg table management platform
 - [LakeOps](https://lakeops.dev/): data lake control plane with Rust-based compaction engine
