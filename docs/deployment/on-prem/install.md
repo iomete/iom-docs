@@ -267,7 +267,8 @@ kubectl apply --server-side --force-conflicts -f "chart-$IOMETE_VERSION"/iomete-
 Each Spark compute, Spark job and event stream in a private domain carries a token that proves which domain it belongs to. Workloads from other domains can't reach its catalogs or computes. After upgrading from 4.1.0 or earlier:
 
 1. Make sure every namespace a private domain uses runs Spark on the [restricted Spark identities](#restricted-spark-identities).
-2. Restart the private domains' compute clusters and event streams. Until they restart, they have no token and can't read their catalogs. Spark jobs pick up a token on their next run.
+2. Move the private domains' Spark computes and Spark jobs to Spark `3.5.9-v2`, `4.2.1-v2` or a later version of the same line, and replace their Doris computes with Spark computes. Older images and Doris are [refused in a private domain](/user-guide/compute-clusters/troubleshooting#start-refused-in-a-private-domain), so the restart below would fail.
+3. Restart the private domains' compute clusters and event streams. Until they restart, they have no token and can't read their catalogs. Spark jobs pick up a token on their next run.
 
 Upgrade every service before you start event streams in a private domain. Until the upgrade finishes, an event stream in a private domain may fail to start.
 
