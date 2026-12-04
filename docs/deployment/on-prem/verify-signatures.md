@@ -14,9 +14,7 @@ This is optional. Installing IOMETE works the same whether you check signatures 
 | What | Signed with | Signed from version |
 | -- | -- | -- |
 | Helm charts | GPG, as a Helm provenance file | 3.0.0 |
-| Container images tagged with the IOMETE version | [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) | 4.0.0 |
-
-Images that carry their own version, such as the Spark images, `iom-catalog-sync` and the marketplace job images, are not signed yet.
+| Container images, including Spark and the marketplace jobs | [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) | 4.0.0 |
 
 ## Getting the Public Keys
 
@@ -82,6 +80,6 @@ A signature is stored next to its image in the registry, and copying an image in
 
 ## If a Check Fails
 
-- **`no signatures found`**: the image is from before 4.0.0 or is one of the images that carry their own version, the tag does not exist, or you are on cosign v2, which looks for signatures in an older place. Check with `cosign version`. In a mirror, the signature was probably not copied, so check the image in the IOMETE registry instead.
+- **`no signatures found`**: the image is from before 4.0.0, the tag does not exist, or you are on cosign v2, which looks for signatures in an older place. Check with `cosign version`. In a mirror, the signature was probably not copied, so check the image in the IOMETE registry instead.
 - **`failed to fetch provenance`**: the chart repository has no signature file for that chart.
 - **A signature is found but does not verify**: the chart or image is not the one IOMETE published. Do not install it, and contact IOMETE support.
