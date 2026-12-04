@@ -89,6 +89,8 @@ Set the chart version you are installing. Every `helm` command below uses it, so
 export IOMETE_VERSION="<chart-version>"   # for example 3.19.1
 ```
 
+IOMETE signs its charts and images. To check them before you install, see [Verifying Signatures](./verify-signatures.md).
+
 ### Prepare Your Values File
 
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/iomete)](https://artifacthub.io/packages/search?repo=iomete)
