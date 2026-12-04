@@ -25,6 +25,17 @@ curl -fsSLO https://iomete.com/resources/keys/iomete-enterprise.gpg
 curl -fsSLO https://iomete.com/resources/keys/iomete-cosign.pub
 ```
 
+Check that both files downloaded intact:
+
+```shell title="Check the key files"
+sha256sum -c <<'EOF'
+53066faf0939dd8f6ec97c49554d740229dd431345f8d93d331d5b00de07abaa  iomete-enterprise.gpg
+daefdf1daaa5af0cf26bf0342d06ff59067bcbe27beae453af876d2310055383  iomete-cosign.pub
+EOF
+```
+
+Each line should end in `OK`. On macOS, use `shasum -a 256 -c` in place of `sha256sum -c`.
+
 `iomete-enterprise.gpg` is the chart key, in the binary keyring format that Helm reads. Its fingerprint is:
 
 ```
