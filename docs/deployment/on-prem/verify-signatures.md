@@ -76,29 +76,6 @@ A valid image prints the checks that passed, followed by the signature details. 
 
 If your registry needs credentials, run `cosign login <registry>` or `docker login <registry>` first.
 
-### Checking Every Image in a Version
-
-Each version's image list is published in the [iomete-deployment](https://github.com/iomete/iomete-deployment/tree/main/on-prem/helm/docker-images) repository. Each line names an image by tag and digest, so this checks the exact images IOMETE released. It works for 4.0.0 and later, and keeps only the images tagged with the IOMETE version, which are the signed ones:
-
-```shell title="Verify every signed image in a version"
-curl -fsSL "https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-prem/helm/docker-images/${IOMETE_VERSION}/images.list" > images.list
-grep -F ":${IOMETE_VERSION}@" images.list > signed-images.list
-total=$(grep -c . signed-images.list)
-failed=0
-while read -r image; do
-  if cosign verify --key iomete-cosign.pub --insecure-ignore-tlog "$image" >/dev/null 2>&1; then
-    echo "OK      $image"
-  else
-    echo "FAILED  $image"
-    failed=$((failed + 1))
-  fi
-done < signed-images.list
-echo "Checked $total images, $failed failed"
-[ "$total" -gt 0 ] && [ "$failed" -eq 0 ]
-```
-
-The last line makes the command fail when any image fails, so you can use it in a script. If it checked 0 images, `IOMETE_VERSION` is not set or the version is older than 4.0.0. To see why an image failed, run the single-image command above for it.
-
 ## Mirroring Images
 
 A signature is stored next to its image in the registry, and copying an image into another registry often leaves the signature behind. If you mirror IOMETE images into your own registry, verify them against the IOMETE registry before you copy them. Tools that copy an image as it is, such as `skopeo copy --all` or `crane copy`, keep its digest, so you can check that your mirror holds the exact images you verified. `docker pull` followed by `docker push` keeps only one platform and changes the digest.
