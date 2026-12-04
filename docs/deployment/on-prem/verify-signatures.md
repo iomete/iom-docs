@@ -16,6 +16,14 @@ This is optional. Installing IOMETE works the same whether you check signatures 
 | Helm charts | GPG, as a Helm provenance file | 3.0.0 |
 | Container images, including Spark and the marketplace jobs | [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) | 4.0.0 |
 
+The commands on this page use the version you install. Set it first:
+
+```shell title="Set the IOMETE version"
+export IOMETE_VERSION="<chart-version>"   # for example 4.0.3
+```
+
+From 4.1.0, IOMETE charts and images come from the license-gated registry `iometerelease.azurecr.io`, so log in to it with the pull token from your license first. Earlier versions come from ChartMuseum and `iomete.azurecr.io`.
+
 ## Getting the Public Keys
 
 Download both keys:
@@ -55,9 +63,16 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgZIa4vg2pNyydrfLtfVQvy+kqzaf
 
 ## Verifying a Helm Chart
 
-Add `--verify` and the keyring to `helm pull`:
+Add `--verify` and the keyring to `helm pull`. For 4.1.0 and later:
 
-```shell title="Verify the data plane chart"
+```shell title="Verify the data plane chart, 4.1.0 and later"
+helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
+  --version "$IOMETE_VERSION" --verify --keyring iomete-enterprise.gpg
+```
+
+For earlier versions, from ChartMuseum:
+
+```shell title="Verify the data plane chart, before 4.1.0"
 helm pull iomete/iomete-data-plane-enterprise --version "$IOMETE_VERSION" \
   --verify --keyring iomete-enterprise.gpg
 ```
@@ -74,11 +89,11 @@ The same flags work on `helm install` and `helm upgrade`, which then refuse to i
 
 ## Verifying a Container Image
 
-You need cosign v3 or newer. Check one image:
+You need cosign v3 or newer. Check one image, using the registry for your version (`iometerelease.azurecr.io` from 4.1.0, `iomete.azurecr.io` before):
 
 ```shell title="Verify one image"
 cosign verify --key iomete-cosign.pub --insecure-ignore-tlog \
-  iomete.azurecr.io/iomete/iom-core:"$IOMETE_VERSION"
+  iometerelease.azurecr.io/iomete/iom-core:"$IOMETE_VERSION"
 ```
 
 A valid image prints the checks that passed, followed by the signature details. The warning about `--insecure-ignore-tlog` is expected: IOMETE signs with its own key and does not publish to the public Sigstore log. The signature is still checked against the key.
