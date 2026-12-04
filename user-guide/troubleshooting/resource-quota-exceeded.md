@@ -18,9 +18,11 @@ A [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) i
 - **Pods**: `pods`, the number of pods that can exist at once.
 - **Storage**: `requests.storage` and `persistentvolumeclaims`.
 
-Every IOMETE workload runs as pods in a namespace: a compute cluster has a driver pod plus executor pods, a Spark job run has a driver plus executors, and a Jupyter container has its own pod. Each pod's CPU, memory, and volumes count against the namespace's quota for as long as the pod exists.
+Every IOMETE workload runs as pods in a namespace: a compute cluster has a driver pod plus executor pods, a Spark job run has a driver plus executors, and a Jupyter container has its own pod. Each pod's CPU and memory count against the namespace's quota for as long as the pod exists.
 
-Kubernetes checks the quota only when a pod is created. If the new pod would push the namespace over any limit, Kubernetes rejects it. Pods that are already running keep running.
+Storage quota works differently. It's charged to persistent volume claims (PVCs), not pods. A PVC keeps counting against `requests.storage` and `persistentvolumeclaims` until the PVC itself is deleted, even after the pods that used it stop.
+
+Kubernetes checks the quota only when a pod or PVC is created. If the new object would push the namespace over any limit, Kubernetes rejects it. Pods that are already running keep running.
 
 IOMETE doesn't create or change quotas. It reads them from the data plane and shows usage on the **Home** page under **Namespace quotas**. For how to read that view, see [Namespace Quotas](../namespace-quotas.md).
 
@@ -33,7 +35,7 @@ You've likely hit the quota when you see one or more of these:
 | **Home** → **Namespace quotas** | The namespace or one of its workload-type rows shows **Exhausted**, or utilization at or above 100%. |
 | Create or configure form | The namespace dropdown shows a red **over** value, or the form rejects your settings with **Resource quota exceeded. Please adjust your configuration.** |
 | Compute cluster | The cluster stays in **Starting** and then moves to **Failed**, or stays **Active** with fewer executors than configured. |
-| Spark job run | The run stays **Enqueued**. With the [Job Orchestrator](../spark-jobs/job-orchestrator.md), the job details show which resource blocks it. |
+| Spark job run | With the [Job Orchestrator](../spark-jobs/job-orchestrator.md) enabled, the run stays **Enqueued** and the job details show which resource blocks it. Without it, runs never show **Enqueued**; check the run's **Kubernetes events** tab for an `exceeded quota` message instead. |
 | **Kubernetes events** tab | A message containing `exceeded quota`, for example `pods "..." is forbidden: exceeded quota: team-a-quota, requested: requests.cpu=4, used: requests.cpu=38, limited: requests.cpu=40`. |
 
 :::tip Quota or Capacity?
@@ -54,7 +56,7 @@ Compute clusters are usually the largest consumers, because their driver keeps r
 
 1. Open **Compute** and filter the list to the affected namespace.
 2. For each **Active** cluster, ask:
-   - Is anyone still connected or running queries? Check the **Connections** tab.
+   - Is anyone still running queries? Open the **Spark UI** to see active and recent queries, and confirm with the cluster's users before stopping it. The **Connections** tab only shows connection snippets, not live activity.
    - Is the cluster a leftover from testing, a demo, or a finished project?
    - Is it larger than it needs to be? A cluster with a high maximum executor count can hold a large share of the quota when it scales up.
 3. Terminate clusters that aren't needed: click **Terminate**, then **Yes, terminate it**. The cluster's configuration is kept, so you can start it again later. See [Terminating a Cluster](../compute-clusters/managing-clusters.md#terminating-a-cluster).
@@ -67,7 +69,7 @@ Clusters in **Failed** state may still hold pods. Terminate them too if you don'
 
 1. In the left sidebar, under **Applications**, open **Job Templates** and check the jobs that deploy to the affected namespace.
 2. On each job's **Applications** tab, look for runs that are running much longer than usual, are stuck, or were started by mistake. Abort them from the run's three-dot menu with **Abort app**, then **Yes, abort it**.
-3. Review **streaming jobs**. They run until stopped, so a forgotten streaming job holds its quota indefinitely. Abort any you no longer need. See [Streaming Jobs](../spark-jobs/streaming-jobs.md).
+3. Review **streaming jobs** under **Applications** > **Streaming Jobs**. They run until stopped, so a forgotten streaming job holds its quota indefinitely. Abort any you no longer need. See [Streaming Jobs](../spark-jobs/streaming-jobs.md).
 4. Review scheduled jobs:
    - **Suspend** jobs whose scheduled runs are no longer needed.
    - Check the **Concurrency** setting. **Allow** lets runs overlap, so a slow job can stack up several concurrent runs. **Forbid** or **Replace** prevents that.
@@ -77,8 +79,8 @@ Clusters in **Failed** state may still hold pods. Terminate them too if you don'
 
 ### Step 4: Review Other Resources
 
-- **Jupyter containers**: open **Jupyter Containers** under **Engine**, filter to the namespace, and terminate containers that are **Active** but not in use. Data on an attached persistent volume is kept. Without a volume, unsaved work is lost, so check with the owner first. See [Terminating a Container](../notebook/manage-containers.mdx#terminating-a-container).
-- **Persistent volume claims**: if the exhausted resource is storage or `persistentvolumeclaims`, delete Jupyter containers you no longer need. A container's On Demand PVC persists, and counts against the quota, even while the container is stopped; deleting the container deletes the PVC and its data. See [PVC Lifecycle](../notebook/manage-containers.mdx#pvc-lifecycle) and [Volumes](../volumes.md).
+- **Jupyter containers**: open **Jupyter Containers** under **Engine**, filter to the namespace, and terminate containers that are **Active** but not in use. Data on an attached persistent volume is kept. Without a volume, every file in the container is lost on termination, including saved notebooks, so check with the owner and back up local files first. See [Terminating a Container](../notebook/manage-containers.mdx#terminating-a-container).
+- **Persistent volume claims**: if the exhausted resource is storage or `persistentvolumeclaims`, stopping pods won't help, because storage quota is charged to PVCs. Delete Jupyter containers you no longer need. A container's On Demand PVC persists, and counts against the quota, even while the container is stopped; deleting the container deletes the PVC and its data. See [PVC Lifecycle](../notebook/manage-containers.mdx#pvc-lifecycle) and [Volumes](../volumes.md).
 - **Other workloads in the namespace**: anything else your team deploys into the namespace outside IOMETE also counts against the quota. Ask your administrator to check with `kubectl describe resourcequota -n <namespace>` and `kubectl get pods -n <namespace>`.
 
 If you don't own a workload you think should be stopped, contact its owner before terminating it. The owner of the workload's resource bundle is the person to ask. See [Find the Cluster's Owner](../compute-clusters/troubleshooting.md#find-the-clusters-owner).
