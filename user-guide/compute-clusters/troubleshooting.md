@@ -3,8 +3,8 @@ title: Troubleshooting Compute Cluster Failures
 description: Diagnose a failing compute cluster using the Logs and Kubernetes events tabs, decode common failure reasons, and find the cluster's owner to escalate.
 sidebar_label: Troubleshooting
 last_update:
-  date: 05/21/2026
-  author: Soltan Garayev
+  date: 12/04/2026
+  author: Maksym Kryvchun
 ---
 
 import Img from '@site/src/components/Img';
@@ -73,6 +73,15 @@ Most cluster failures map to one of these event reasons:
 | `Evicted` | The node ran out of a resource (memory, disk) and Kubernetes reclaimed the pod. | Read the eviction `Message` for the specific resource, then resize the executor or move to a larger node type. |
 
 If the reason isn't in this table, the `Message` column is your next stop; it usually quotes the underlying Kubernetes or Spark error verbatim.
+
+## Start Refused in a Private Domain
+
+A private domain only runs workloads that can prove which domain they belong to. The platform refuses the others when you create, update or start them, and when a Spark job deploys:
+
+| Message | Fix |
+|---|---|
+| `A Doris compute runs as the shared platform account, so it can't run in a private domain.` | Use a Spark compute. Doris computes can't run in a private domain. |
+| `Spark image <tag> can't prove its private domain to the platform. Use Spark 3.5.9-v2, 4.2.1-v2 or a later version of the same line.` | Pick Spark `3.5.9-v2` or later on 3.5, or `4.2.1-v2` or later on 4.2. Spark 4.1 and custom tags aren't supported in a private domain. |
 
 ## What the Platform Tried Before You Saw `Failed`
 

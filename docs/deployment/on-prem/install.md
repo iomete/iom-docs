@@ -3,7 +3,7 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 11/20/2026
+  date: 12/04/2026
   author: Maksym Kryvchun
 ---
 
@@ -226,6 +226,8 @@ A namespace switches to them once both accounts exist there. New runs pick them 
 
 With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
 
+Private domains need these identities. A private domain's Spark computes and jobs are refused in a namespace that doesn't have both accounts.
+
 ##### Applying the Admission Policy Yourself
 
 When Helm can't create cluster-wide admission policies, set `serviceAccount.sparkPodPolicy: false` and have an administrator apply the policy before installing, so Spark drivers are never unrestricted. Run it with the same values file you install with:
@@ -259,6 +261,15 @@ kubectl apply --server-side --force-conflicts -f "chart-$IOMETE_VERSION"/iomete-
 ```
 
 `--force-conflicts` lets `kubectl` take over the fields Helm set when it created the CRDs. Without it, `kubectl` refuses the change.
+
+#### Upgrading With Private Domains
+
+Each Spark compute, Spark job and event stream in a private domain carries a token that proves which domain it belongs to. Workloads from other domains can't reach its catalogs or computes. After upgrading from 4.1.0 or earlier:
+
+1. Make sure every namespace a private domain uses runs Spark on the [restricted Spark identities](#restricted-spark-identities).
+2. Restart the private domains' compute clusters and event streams. Until they restart, they have no token and can't read their catalogs. Spark jobs pick up a token on their next run.
+
+Upgrade every service before you start event streams in a private domain. Until the upgrade finishes, an event stream in a private domain may fail to start.
 
 #### Installing 3.19.0 or Earlier
 
