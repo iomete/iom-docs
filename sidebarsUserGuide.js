@@ -323,6 +323,7 @@ const sidebars = {
       items: [
         "troubleshooting/troubleshooting-lakehouse-oom",
         "troubleshooting/sql-query-errors",
+        "troubleshooting/resource-quota-exceeded",
       ],
     },
   ],
