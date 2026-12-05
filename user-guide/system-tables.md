@@ -2,19 +2,22 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 10/30/2026
-  author: Maksym Kryvchun
+  date: 11/29/2026
+  author: Tural
 ---
 
 IOMETE system tables live in the `spark_catalog.iomete_system_db` database. These tables give you a SQL-queryable view into key platform activity, including audit events, data access decisions, and Iceberg read/write metrics. All tables are automatically populated by the IOMETE Event Stream pipeline, so you can analyze platform behavior directly using SQL.
 
-Setup only takes a few steps. Once the system tables are available, you can query them like any other Iceberg table.
+Most system tables need no setup: the platform creates them and they fill in on their own. Only the two Iceberg report tables are yours to create. Once a table exists, you can query it like any other Iceberg table.
 
 :::info Before you begin
-System tables aren't created automatically. You set them up once, then they fill in on their own. Two things need to be in place before a table starts collecting data:
+Automatic table creation and the `system-tables` access policy come with IOMETE 4.1.0. On versions before 4.1.0, nothing is created for you: run the `CREATE TABLE` statement below for every table you want, and every user can query them.
 
-1. **Create the table.** Run the `CREATE TABLE` statement for each table you want (provided below). If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed, so nothing breaks while you get set up.
-2. **Enable the table's feature flag.** Each table starts receiving data once its producer feature flag is on (see the summary below).
+On 4.1.0 and later:
+
+- **Created for you.** The platform creates `platform_event_logs` and `query_archive` always, and `data_access_audit` while the `dataAccessAudit` flag is on. They appear within minutes of startup, and the platform retries every 5 minutes until the catalog is reachable. If a table already exists, for example one you created by hand, the platform only adds the columns it's missing. Nothing is altered or dropped.
+- **Created by you.** The platform doesn't create `iceberg_commit_report` or `iceberg_scan_report`. Run their `CREATE TABLE` statements (below) once, as the data plane admin or a user in the `system-tables` policy's exception. Until a table exists, its events are dropped and the services that send them log errors. Your queries, commits, and data access still succeed.
+- **Restricted to the admin.** Only the data plane admin can query system tables until you grant others access. See [Accessing System Tables](#accessing-system-tables).
 :::
 
 ## Enabling System Tables
@@ -23,13 +26,13 @@ Knowing which flag controls which table saves you from guessing during setup. Th
 
 | System table | Feature flag | Default | Notes |
 | --- | --- | --- | --- |
-| `platform_event_logs` | _none_ | Always on | Populated once the table exists. |
-| `data_access_audit` | `dataAccessAudit` | Enabled | Also writes to Ranger's own S3 audit store (see below). |
-| `iceberg_commit_report` | `icebergMetrics` | Enabled | A single flag covers both Iceberg report tables. |
-| `iceberg_scan_report` | `icebergMetrics` | Enabled | A single flag covers both Iceberg report tables. |
-| `query_archive` | `sqlEditorV2` | Disabled | A rollout flag, set in the admin panel rather than Helm values. |
+| `platform_event_logs` | _none_ | Always on | Created automatically. |
+| `data_access_audit` | `dataAccessAudit` | Enabled | Created automatically while the flag is on. Also writes to Ranger's own S3 audit store (see below). |
+| `iceberg_commit_report` | `icebergMetrics` | Enabled | You create this table. A single flag covers both Iceberg report tables. |
+| `iceberg_scan_report` | `icebergMetrics` | Enabled | You create this table. A single flag covers both Iceberg report tables. |
+| `query_archive` | `sqlEditorV2` | Disabled | Created automatically. A rollout flag, set in the admin panel rather than Helm values. |
 
-A table that exists but has its feature flag off just stays empty until you enable it. No errors, no surprises.
+A table that exists but has its feature flag off just stays empty until you enable it. No errors, no surprises. If you turn `dataAccessAudit` on later, the platform creates `data_access_audit` within 5 minutes.
 
 You set these flags in your data plane Helm chart's `values.yaml`, under the `features` block. Each flag follows the `features.<flag>.enabled` notation:
 
@@ -43,6 +46,33 @@ features:
 
 Apply the change with a `helm upgrade` to roll it out.
 
+If you don't plan to create the Iceberg report tables, set `icebergMetrics.enabled: false` so their reports aren't sent at all.
+
+## Accessing System Tables
+
+System tables hold audit data, so starting with IOMETE 4.1.0 they aren't open to every user. A built-in [data security policy](./data-security/access-policy.mdx) named `system-tables` denies all users all access to `spark_catalog.iomete_system_db`, covering every table and column in it. The one exception is the data plane admin: the user set as `adminUser.username` in your Helm values, in lowercase.
+
+- **Added once per install.** The platform adds the policy on a fresh install of 4.1.0 or later, or on the first start after you upgrade to 4.1.0.
+- **Yours to change.** Manage it in **Data Security** like any other policy: add users or groups to its exception (an audit team's group, for example), disable it, or delete it. Your edits stick, and the platform doesn't recreate a policy you deleted. The exception only lifts the deny; it doesn't grant access on its own. On a standard install, the built-in `default` policy already allows every user on `spark_catalog`, so adding someone to the exception is enough. If you've narrowed or removed that policy, also give them an allow rule (`select`, for example) on `iomete_system_db`.
+- **The admin stays exempt.** On every start, the platform puts the current data plane admin back in the exception if they're missing, so renaming the admin in your Helm values doesn't lock the new name out. It never removes anyone from the exception.
+- **The platform's writers aren't affected.** Events keep flowing into the tables whatever the policy says.
+
+The policy covers the whole database, so any other tables in `iomete_system_db`, such as the query, Spark job, and maintenance archives, are admin-only too.
+
+:::warning After upgrading
+Users other than the data plane admin who queried these tables directly, from the SQL Editor, a BI tool, or scheduled SQL, are denied once you upgrade to 4.1.0. Add them, or a group they belong to, to the `system-tables` policy's exception.
+:::
+
+### The Audit Page
+
+The **Audit** page in the admin console reads `data_access_audit` itself, after checking that you have the [**Data Security and Audit Manager**](./iam/admin-roles.md) role. Audit managers don't need to be in the policy's exception just to use that page.
+
+### Database Explorer
+
+With `arrowFlightForDbExplorer` on (the default), the [Database Explorer](./sql-editor/database-explorer.md) lists `iomete_system_db` and its tables to users the `system-tables` policy lets read them. Other users don't see it.
+
+The database isn't registered in the Hive metastore. So with `arrowFlightForDbExplorer` off, the Database Explorer doesn't list it, and neither does `SHOW DATABASES` in Spark. You can still query its tables by their full name.
+
 ---
 
 ## platform_event_logs
@@ -50,8 +80,10 @@ Apply the change with a `helm upgrade` to roll it out.
 The `platform_event_logs` table stores all platform audit events. This includes user actions, service operations, and other platform-level activities.
 
 :::note Enablement
-This is the easiest one: no feature flag needed. Just create the table, and it populates automatically.
+This is the easiest one: no feature flag needed. The platform creates the table, and it populates automatically.
 :::
+
+For reference, this is the schema the platform creates on 4.1.0 and later. On earlier versions, run it to create the table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.platform_event_logs (
@@ -81,7 +113,7 @@ WHERE user_id = '<user id>' AND token_masked = 'iomt_ABC…XYZ'
 ORDER BY occurred_at DESC;
 ```
 
-If you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
+If you created this table before these columns existed, the platform adds them on its next start (4.1.0 and later). On earlier versions, add them yourself. Until you do, events are still recorded, just without the token:
 
 ```sql
 ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
@@ -96,7 +128,7 @@ ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
 The `data_access_audit` table stores data access audit events. This includes all data access attempts, policy evaluations, and access control decisions.
 
 :::note Enablement
-Enable the `dataAccessAudit` feature flag, and remember to create the table first so no events are dropped. Good to know: even before you set this table up, your audit data isn't lost. Ranger always writes a copy to its own audit store in object storage, partitioned by day as ORC files:
+Enable the `dataAccessAudit` feature flag (on by default), and the platform creates the table within minutes. Good to know: even while this table is missing, your audit data isn't lost. Ranger always writes a copy to its own audit store in object storage, partitioned by day as ORC files:
 
 ```
 s3a://<your-bucket>/ranger/audit/day=yyyyMMdd/<hostname>-audit-data.orc
@@ -104,6 +136,8 @@ s3a://<your-bucket>/ranger/audit/day=yyyyMMdd/<hostname>-audit-data.orc
 
 Once this table is in place, you get those same audit events in a convenient, SQL-queryable form alongside that Ranger store.
 :::
+
+For reference, this is the schema the platform creates on 4.1.0 and later. On earlier versions, run it to create the table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
@@ -150,7 +184,7 @@ PARTITIONED BY (days(__ts__), __write_id__);
 The `iceberg_commit_report` table captures detailed metrics for every Iceberg table commit operation. This includes information about data and delete file changes, record counts, and file sizes. It is useful for monitoring write activity, tracking table growth, and diagnosing commit performance.
 
 :::note Enablement
-The `icebergMetrics` feature flag controls this table, and it's enabled by default. So once you create the table, commit metrics start flowing right away. The same flag also powers `iceberg_scan_report`.
+The platform doesn't create this table, so run the statement below once, as the data plane admin or a user in the `system-tables` policy's exception. Until the table exists, commit reports are dropped. The `icebergMetrics` feature flag controls this table, and it's enabled by default, so commit metrics start flowing as soon as you create it. The same flag also powers `iceberg_scan_report`; turn it off if you don't want either report.
 :::
 
 ```sql
@@ -197,7 +231,7 @@ PARTITIONED BY (days(__ts__), __write_id__);
 The `iceberg_scan_report` table captures detailed metrics for every Iceberg table scan operation. This includes information about planning duration, manifest and file scanning statistics, and filter expressions. It is useful for monitoring read performance, identifying inefficient queries, and optimizing table layouts.
 
 :::note Enablement
-The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default). Create the table, and scan metrics populate automatically.
+The platform doesn't create this table either, so run the statement below once, as the data plane admin or a user in the `system-tables` policy's exception. Until the table exists, scan reports are dropped. The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default), so scan metrics populate as soon as you create it.
 :::
 
 ```sql
@@ -240,8 +274,10 @@ The `query_archive` table keeps the long-term history of queries run from the SQ
 :::note Enablement
 Unlike the other system tables, `sqlEditorV2` is a rollout flag you set in the admin panel under **Administration → Feature Flags**, not in your Helm values.
 
-The SQL Editor itself works with or without this table — only archival needs it. Until the table exists, the hourly archival job fails and logs an error, and queries stay in the platform database rather than being lost. They are archived on the next run after you create it.
+The platform creates this table whether or not the flag is on, so archival works from its first run.
 :::
+
+For reference, this is the schema the platform creates on 4.1.0 and later. On earlier versions, run it to create the table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.query_archive (
