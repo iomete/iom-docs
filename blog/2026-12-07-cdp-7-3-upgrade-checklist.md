@@ -53,14 +53,6 @@ So the first task is a precise inventory:
 
 A cluster that is one service pack short of a bridge version adds a full upgrade cycle to your plan. Find that out in week one.
 
-## Upgrade Cloudera Manager Before the Runtime
-
-Cloudera Manager must be at a version that supports your target runtime. Cloudera Manager 7.13.2 is the minimum for Runtime 7.3.2, and later service packs need later Cloudera Manager releases, per [Cloudera Manager version information](https://docs.cloudera.com/cloudera-manager/7.13.2/cloudera-manager-installation/topics/cdpdc-cm-version-information.html).
-
-One public case shows why this step comes first. A team upgraded a test cluster from 7.1.9 to 7.3.2 while still on Cloudera Manager 7.11.3. [Atlas would not start](https://community.cloudera.com/q-a-19/atlas-fails-to-start-after-upgrade-cdh-7-1-9-7-3-2-0-ga-119898): its JVM command still carried CMS garbage collector flags that JDK 17 rejects (May 2026). Configuration overrides did not help. Moving to Cloudera Manager 7.13 fixed it.
-
-Check the host prerequisites for the Cloudera Manager version too. Cloudera Manager 7.13.2 needs Python 3.11 on all hosts, and 7.13.2 SP1 accepts Python 3.11 or 3.12.
-
 ## Move Every Host to JDK 17 First
 
 From Runtime 7.3.2 and Cloudera Manager 7.13.2, JDK 17 is mandatory. Cloudera advises you to move to a JDK 17 compatible release, install JDK 17, and only then upgrade, per its [JDK upgrade path guide](https://docs.cloudera.com/cdp-private-cloud-upgrade/latest/upgrade-cdp/topics/ug_jdk8-cdp.html). Version 7.3.2 drops JDK 8 and JDK 11 entirely.
@@ -72,6 +64,14 @@ Plan for three things that a JDK change touches:
 3. **JVM options.** Old flags such as `-XX:+UseConcMarkSweepGC` fail on JDK 17. Search your safety valves and scripts for them.
 
 If you start from 7.1.9 or 7.3.1 with Cloudera Manager 7.11.3 CHF7 or later, you can switch to JDK 17 before the runtime upgrade. That gives you a clean point to test custom code with a known rollback.
+
+## Upgrade Cloudera Manager Before the Runtime
+
+Cloudera Manager 7.13.2 runs only on JDK 17, so finish the JDK move above before you upgrade it. Then bring Cloudera Manager to a version that supports your target runtime. Cloudera Manager 7.13.2 is the minimum for Runtime 7.3.2, and later service packs need later Cloudera Manager releases, per [Cloudera Manager version information](https://docs.cloudera.com/cloudera-manager/7.13.2/cloudera-manager-installation/topics/cdpdc-cm-version-information.html).
+
+One public case shows why Cloudera Manager goes before the runtime. A team upgraded a test cluster from 7.1.9 to 7.3.2 while still on Cloudera Manager 7.11.3. [Atlas would not start](https://community.cloudera.com/q-a-19/atlas-fails-to-start-after-upgrade-cdh-7-1-9-7-3-2-0-ga-119898): its JVM command still carried CMS garbage collector flags that JDK 17 rejects (May 2026). Configuration overrides did not help. Moving to Cloudera Manager 7.13 fixed it.
+
+Check the host prerequisites for the Cloudera Manager version too. Cloudera Manager 7.13.2 needs Python 3.11 on all hosts, and 7.13.2 SP1 accepts Python 3.11 or 3.12.
 
 ## Plan for the Two-Week Release Rhythm
 

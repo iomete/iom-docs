@@ -110,7 +110,7 @@ Here is what that means in practice:
 
 - **Open formats.** Tables are [Apache Iceberg](/resources/blog/cheat-sheet-for-apache-iceberg) behind an Iceberg REST catalog. Compute is Apache Spark; new clusters default to Spark 4.2.1 in IOMETE 4.1.0.
 - **Access control that moves with the data.** [Data Security](/resources/user-guide/data-security/overview) covers access policies, column masking, row filters and tag-based policies. Check Access shows which policy decided a result. Sign-in uses LDAP, SAML or OIDC.
-- **Audit you can query.** Every allowed or denied query is stored as an Iceberg table.
+- **Audit you can query.** Once an administrator [creates the `data_access_audit` system table](/resources/user-guide/system-tables), every allowed or denied query is stored as an Iceberg table.
 - **Several sites, one console.** Since IOMETE 4.0, one control plane manages several data planes, each in its own Kubernetes cluster.
 - **Alerts out of the box.** Spark jobs and computes send [webhook notifications](/resources/user-guide/webhook-notifications) to Slack, Microsoft Teams, PagerDuty or your own endpoint.
 

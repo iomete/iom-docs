@@ -111,6 +111,8 @@ WHERE EXISTS (
 
 This left exactly the two latest rows and touched only the two partitions that held old rows.
 
+This works when `modified_at` is never null and unique per customer. If two rows can share the latest timestamp, add a tie-breaker column, such as a version number or ingest ID, to the comparison.
+
 **To load an incremental batch, merge it:**
 
 ```sql
@@ -127,7 +129,7 @@ History stayed intact, and a rerun of the same batch updates rows instead of add
 SET spark.sql.sources.partitionOverwriteMode = dynamic;
 ```
 
-For a DataFrame write, the `partitionOverwriteMode` write option takes precedence over the session setting.
+For a DataFrame write, use `df.writeTo("lake.db.orders").overwritePartitions()`, which is always dynamic. Iceberg ignores Spark's `partitionOverwriteMode` write option: in our Spark 3.5.7 test, `.option("partitionOverwriteMode", "dynamic")` still deleted the 180 older rows. Iceberg reads its own `overwrite-mode` option instead.
 
 ## Check the Snapshot Before You Trust the Result
 
@@ -176,8 +178,8 @@ Set the mode per compute cluster or per job in its Spark configuration, so every
   },
   {
     "question": "How do I set the partition overwrite mode in Spark?",
-    "answer": "Set spark.sql.sources.partitionOverwriteMode to dynamic or static in the session, the job configuration, or as the partitionOverwriteMode option on a DataFrame write, which takes precedence. Pin it in the job so a changed default can't alter results. In IOMETE, a compute cluster or Spark job accepts it as a standard Spark config property.",
-    "answerContent": "Set spark.sql.sources.partitionOverwriteMode to dynamic or static in the session, the job configuration, or as the partitionOverwriteMode option on a DataFrame write, which takes precedence. Pin it in the job so a changed default can't alter results. In IOMETE, a compute cluster or Spark job accepts it as a standard Spark config property."
+    "answer": "Set spark.sql.sources.partitionOverwriteMode to dynamic or static in the session or the job configuration. For DataFrame writes to Iceberg, use writeTo(table).overwritePartitions(), which is always dynamic; Iceberg ignores Spark's partitionOverwriteMode write option and reads its own overwrite-mode option. Pin it in the job so a changed default can't alter results. In IOMETE, a compute cluster or Spark job accepts it as a standard Spark config property.",
+    "answerContent": "Set spark.sql.sources.partitionOverwriteMode to dynamic or static in the session or the job configuration. For DataFrame writes to Iceberg, use writeTo(table).overwritePartitions(), which is always dynamic; Iceberg ignores Spark's partitionOverwriteMode write option and reads its own overwrite-mode option. Pin it in the job so a changed default can't alter results. In IOMETE, a compute cluster or Spark job accepts it as a standard Spark config property."
   },
   {
     "question": "Does dbt insert_overwrite replace the whole table on Iceberg?",
