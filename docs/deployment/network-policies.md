@@ -54,7 +54,7 @@ It leaves out Jupyter Container pods. Kubernetes combines policies by allowing a
 
 Use the `NotIn` selector below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so keep `podSelector: {}` instead.
 
-It also leaves out the platform's own pods, which carry your Helm release name in `app.kubernetes.io/instance`. The [Control Plane Policy](#control-plane-policy) protects those, and this policy would cancel it by letting Spark namespaces reach them. Keep that rule only when the Control Plane Policy is on. Without it, the platform's pods match no policy and become fully open.
+It also leaves out the platform's own pods, so it doesn't cancel the [Control Plane Policy](#control-plane-policy). Remove that rule if the Control Plane Policy is off.
 
 ```yaml title="iomete-ingress-egress.yaml"
 apiVersion: networking.k8s.io/v1
@@ -71,7 +71,7 @@ spec:
       - key: app.kubernetes.io/instance
         operator: NotIn
         values:
-          - data-plane # your Helm release name; drop this rule if the Control Plane Policy is off
+          - data-plane # your Helm release name
   ingress:
     - from:
         - namespaceSelector:
@@ -251,7 +251,7 @@ If Spark jobs fail after you turn this on, it is almost always a private address
 
 This policy restricts who can reach the platform's own pods. They accept traffic only from each other, your ingress controller, monitoring, and the Kubernetes API's webhook calls. User workloads can reach only the gateway, the metastore and the lakehouse agent.
 
-It has its own switch and is off by default, even when the workloads policy is on.
+It has its own switch and is off by default, even when the workloads policy is on:
 
 ```yaml title="values.yaml"
 networkPolicies:
@@ -260,8 +260,6 @@ networkPolicies:
 ```
 
 **One thing to check first.** If your ingress controller runs in a namespace that is not listed under `ingressNamespaces`, the console and API become unreachable. Add that namespace before you turn this on.
-
-If you applied the [`iomete-ingress-egress` policy](#iomete-namespaces-communication-policy), re-apply its current version after you turn this on, or it cancels this one.
 
 | Setting | Use it to |
 |---|---|
