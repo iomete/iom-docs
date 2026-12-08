@@ -254,6 +254,7 @@ serviceAccount:
 - Restart pods started before the upgrade; they can keep the credentials they already have.
 - If someone other than Helm created the Spark identities, they must remove the cloud annotations themselves. IOMETE refuses private domain workloads in a namespace whose Spark identities still carry a cloud identity.
 - If you remove a namespace from the list, let its Spark jobs finish first.
+- If an administrator creates the service accounts or applies the admission policy, have them [re-apply](#option-2-have-an-administrator-create-them) what they manage before every upgrade that changes the list. Otherwise newly listed namespaces can keep the cloud identity or miss the admission policy's token check.
 
 Leave a private domain's namespaces out of the cloud role's trust. The role trusts the Spark identities by name, so removing the annotations alone doesn't stop a pod from requesting a token for it. On EKS and Azure, the admission policy refuses executor pods in a listed namespace that request a service account token. On GKE, the trust is the only guard. For example, on EKS, list the trust policy's namespaces one by one instead of using a wildcard that matches a private one.
 
@@ -277,7 +278,7 @@ helm template data-plane iomete/iomete-data-plane-enterprise \
 kubectl apply -f spark-pod-policy.yaml
 ```
 
-Repeat it after you add a namespace or change `namespaces`.
+Repeat it after you add a namespace or change `namespaces` or `serviceAccount.privateDomainNamespaces`.
 
 #### Upgrading the CRDs
 
