@@ -2,20 +2,291 @@
 title: Installing the IOMETE Operator in an Air-Gapped Cluster
 sidebar_label: Air-Gapped Installation
 description: Mirror the IOMETE images to a registry inside your network and install the IOMETE Operator in an air-gapped cluster.
-unlisted: true
 last_update:
   date: 12/08/2026
   author: Abhishek Pathania
 ---
 
+In an air-gapped cluster, the nodes can't reach `iomete.azurecr.io`, so they pull the IOMETE images from a registry inside your network instead. You copy the images of an operator release into that registry, install the operator from it and point the data plane at it. Everything else works as described in [Install](./install.md).
+
+This page covers IOMETE Operator 1.0.x on Kubernetes and Red Hat OpenShift. You need:
+
+- A container registry inside your network that every cluster node can pull from. If its certificate comes from a private CA, the nodes must trust that CA.
+- A host that can reach `iomete.azurecr.io`, with `skopeo` installed. Every image on this page pulls anonymously, so this host needs no IOMETE credentials.
+- On OpenShift, also the `oc-mirror` plugin v2 and your Red Hat pull secret, which `oc-mirror` needs to read the `certified-operators` catalog from `registry.redhat.io`.
+
+The examples use `registry.example.com/iomete` as the mirror prefix, the path under which the IOMETE images live in your registry. Replace it with your own registry host and path.
+
 ## What to Mirror
+
+Each operator release bundles one chart version, and that chart decides which images the data plane runs. The [iomete-deployment](https://github.com/iomete/iomete-deployment/tree/main/on-prem/helm/docker-images) repository publishes an `images.list` for each chart version, with every image pinned by tag and digest:
+
+| Operator | Chart | Image list |
+| -- | -- | -- |
+| 1.0.0 | 4.0.3 | [`on-prem/helm/docker-images/4.0.3/images.list`](https://github.com/iomete/iomete-deployment/blob/main/on-prem/helm/docker-images/4.0.3/images.list) |
+
+Mirror every image in the list. It holds the IOMETE services, Jupyter and the marketplace job versions that the chart release points to. Then add these images, which the list leaves out:
+
+| Image | Why you need it |
+| -- | -- |
+| `iomete.azurecr.io/iomete/spark:4.2.1-v1` and `iomete.azurecr.io/iomete/spark-py:4.2.1-v1` | The operator sets `4.2.1-v1` as the default Spark version |
+| `iomete.azurecr.io/iomete/spark:3.5.9-v1` and `iomete.azurecr.io/iomete/spark-py:3.5.9-v1` | The operator adds `3.5.9-v1` as an additional Spark version |
+| `iomete.azurecr.io/iomete/iom-connect-rest-client:1.2.4` | Chart 4.0.3 runs the Spark Connect REST client by default |
+| `iomete.azurecr.io/iomete/iomete-operator:v1.0.0` | The operator itself, on Kubernetes only. `install.yaml` references it by the digest `sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f`. On OpenShift, `oc-mirror` copies it with the catalog |
+
+Mirror the images of a release before you install or upgrade to it. Pods whose image is missing from the mirror stay in `ImagePullBackOff`.
+
+### Finding the Versions for Another Release
+
+The chart version and the Spark versions an operator release uses are inside its image. On the host that reaches `iomete.azurecr.io`, print them with Podman or Docker:
+
+```shell
+podman run --rm --entrypoint grep iomete.azurecr.io/iomete/iomete-operator:v<operator-version> \
+  -h -E '^version:|SparkVersion' /opt/helm/helm-charts/dataplane/Chart.yaml /opt/helm/watches.yaml
+```
+
+For operator 1.0.0, the output is:
+
+```text
+version: 4.0.3
+    docker.defaultSparkVersion: "4.2.1-v1"
+    docker.additionalSparkVersions: "{3.5.9-v1}"
+```
+
+Mirror `spark` and `spark-py` for each Spark version it prints that the chart's `images.list` doesn't already contain. The Spark Connect REST client version is `services.sparkConnect.restClient.imageVersion` in `/opt/helm/helm-charts/dataplane/values.yaml` in the same image.
 
 ## Mirroring the Images
 
+`skopeo copy` copies an image from registry to registry with its digest unchanged, so each image in your mirror is byte for byte the one IOMETE released. The steps below run on the host that reaches `iomete.azurecr.io` and need `bash`.
+
+1. **Build the list of images.** Download the chart's list and append the images it leaves out:
+
+   ```shell
+   curl -fsSL -o iomete-images.list \
+     https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-prem/helm/docker-images/4.0.3/images.list
+
+   cat >> iomete-images.list <<'EOF'
+   iomete.azurecr.io/iomete/spark:4.2.1-v1
+   iomete.azurecr.io/iomete/spark-py:4.2.1-v1
+   iomete.azurecr.io/iomete/spark:3.5.9-v1
+   iomete.azurecr.io/iomete/spark-py:3.5.9-v1
+   iomete.azurecr.io/iomete/iom-connect-rest-client:1.2.4
+   iomete.azurecr.io/iomete/iomete-operator:v1.0.0@sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f
+   EOF
+   ```
+
+   On OpenShift, you can leave out the last line, because `oc-mirror` copies the operator image.
+
+2. **Log in to your registry:**
+
+   ```shell
+   skopeo login registry.example.com
+   ```
+
+3. **Copy the images.** `copy_image` takes a line of the list and a target. It copies the image by its digest when the line has one, and writes it under the same name and tag below the target:
+
+   ```shell
+   export MIRROR=registry.example.com/iomete
+
+   copy_image() {
+     local ref=${1%@*} src=${1%@*}
+     if [[ $1 == *@* ]]; then src="${ref%:*}@${1#*@}"; fi
+     skopeo copy --all --preserve-digests "docker://$src" "$2/${ref##*/}"
+   }
+
+   while read -r image; do copy_image "$image" "docker://$MIRROR"; done < iomete-images.list
+   ```
+
+   `--all` copies every architecture of an image, and `--preserve-digests` makes `skopeo` fail instead of writing an image whose digest differs. The Spark images are several gigabytes each, so the first run takes a while.
+
+4. **Check the result.** The digest of a mirrored image matches the one in the list, for example `iom-core`:
+
+   ```shell
+   skopeo inspect --override-os linux --format '{{.Digest}}' docker://$MIRROR/iom-core:4.0.3
+   ```
+
+   The output is `sha256:2daededfea6f68c0a2da69f004700a52fda3728f330ee48d76a0aeed147fd8bb`, the digest of `iom-core` in `images.list`.
+
+### Mirroring Through a Transfer Disk
+
+If no host reaches both `iomete.azurecr.io` and your registry, copy the images to a disk first and from there to the registry. On the connected host, with `copy_image` defined as above, write one OCI layout directory per image to the disk:
+
+```shell
+while read -r image; do copy_image "$image" oci:/mnt/transfer; done < iomete-images.list
+```
+
+Move the disk and `iomete-images.list` to a host inside your network, log in to your registry there, and copy each image into it:
+
+```shell
+export MIRROR=registry.example.com/iomete
+
+while read -r image; do
+  ref=${image%@*}
+  skopeo copy --all --preserve-digests "oci:/mnt/transfer/${ref##*/}" "docker://$MIRROR/${ref##*/}"
+done < iomete-images.list
+```
+
 ## Pointing IOMETE at the Mirror
+
+The chart builds every data plane image reference as `<docker.repo>/<name>:<tag>`, which is why the mirror keeps each image's name and tag under one prefix. Set `spec.docker.repo` in the `IometeDataPlaneEnterprise` resource to that prefix, and list the Secret that holds your registry credentials under `spec.docker.imagePullSecrets`:
+
+```yaml
+spec:
+  docker:
+    repo: registry.example.com/iomete
+    imagePullSecrets:
+      - name: iomete-registry
+```
+
+The chart adds these Secrets to the service accounts that the IOMETE services and Spark pods run under, but it doesn't copy Secrets between namespaces. Create the Secret in the namespace of the resource and in every namespace listed under `spec.namespaces`:
+
+```shell
+kubectl create secret docker-registry iomete-registry --namespace iomete-system \
+  --docker-server=registry.example.com --docker-username='<username>' --docker-password='<password>'
+```
+
+If your registry allows anonymous pulls, leave out `imagePullSecrets` and the Secret. On OpenShift, the cluster-wide pull secret you set in the next section already covers these pulls. For the rest of the resource, see [Configuration](./configuration.md).
 
 ## OpenShift
 
+On OpenShift, `oc-mirror` copies the operator catalog, the operator bundle and the operator image, and generates the resources that point the cluster at them. Mirror the data plane images with `skopeo` as shown above.
+
+1. **Describe what to mirror.** Create an image set configuration for the `iomete-operator` package. Set the catalog tag to your cluster's OpenShift version, and pin the operator version whose data plane images you mirrored, so the cluster can't install a release whose images are missing:
+
+   ```yaml title="imageset-config.yaml"
+   kind: ImageSetConfiguration
+   apiVersion: mirror.openshift.io/v2alpha1
+   mirror:
+     operators:
+       - catalog: registry.redhat.io/redhat/certified-operator-index:v4.22
+         packages:
+           - name: iomete-operator
+             channels:
+               - name: stable
+                 minVersion: 1.0.0
+                 maxVersion: 1.0.0
+   ```
+
+2. **Mirror the operator.** Make your Red Hat pull secret and your registry credentials available to `oc-mirror`, as described in [Red Hat's oc-mirror plugin v2 guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/disconnected_environments/about-installing-oc-mirror-v2). Then, from a host that reaches both `registry.redhat.io` and your registry, run:
+
+   ```shell
+   oc mirror -c imageset-config.yaml --workspace file://oc-mirror-workspace docker://registry.example.com --v2
+   ```
+
+   If no host reaches both, mirror to disk with `oc mirror -c imageset-config.yaml file://oc-mirror-workspace --v2`, move the directory inside, and run `oc mirror -c imageset-config.yaml --from file://oc-mirror-workspace docker://registry.example.com --v2` there.
+
+3. **Add your registry credentials to the cluster-wide pull secret.** Every node uses this secret for every image pull, including the operator catalog and the operator image. Skip this step if your registry allows anonymous pulls:
+
+   ```shell
+   oc get secret/pull-secret --namespace openshift-config \
+     --template='{{index .data ".dockerconfigjson" | base64decode}}' > pull-secret.json
+   oc registry login --registry=registry.example.com \
+     --auth-basic='<username>:<password>' --to=pull-secret.json
+   oc set data secret/pull-secret --namespace openshift-config \
+     --from-file=.dockerconfigjson=pull-secret.json
+   ```
+
+   The update rolls out to every node, which can take a few minutes.
+
+4. **Point the cluster at the mirror.** Turn off the default catalog sources, which can't reach the internet, then apply what `oc-mirror` generated: an `ImageDigestMirrorSet` (IDMS) that redirects pulls from `iomete.azurecr.io` to your registry, and a `CatalogSource` for the mirrored catalog:
+
+   ```shell
+   oc patch OperatorHub cluster --type json \
+     --patch '[{"op": "add", "path": "/spec/disableAllDefaultSources", "value": true}]'
+   oc apply -f oc-mirror-workspace/working-dir/cluster-resources/
+   ```
+
+   Note the name of the new catalog source:
+
+   ```shell
+   oc get catalogsource --namespace openshift-marketplace
+   ```
+
+5. **Install the operator** as in [Deploying IOMETE on Red Hat OpenShift](../openshift.md), but from the mirrored catalog. Set `source` in the Subscription to the catalog source name from the previous step:
+
+   ```yaml
+   apiVersion: operators.coreos.com/v1alpha1
+   kind: Subscription
+   metadata:
+     name: iomete-operator
+     namespace: openshift-operators
+   spec:
+     channel: stable
+     name: iomete-operator
+     source: <catalog-source-name>
+     sourceNamespace: openshift-marketplace
+   ```
+
+   The install is done when `oc get csv --namespace openshift-operators` reports `Succeeded` for `iomete-operator.v1.0.0`.
+
+6. **Create the data plane** with `spec.docker.repo` set as shown in [Pointing IOMETE at the Mirror](#pointing-iomete-at-the-mirror).
+
+:::warning The IDMS Doesn't Cover the Data Plane
+An IDMS redirects only pulls by digest. The operator image is referenced by digest, so the IDMS reaches it, but the chart references the data plane images by tag. Without `spec.docker.repo`, those pulls still go to `iomete.azurecr.io` and fail.
+:::
+
 ## Kubernetes
 
+On Kubernetes, you install the operator from the release's `install.yaml` as usual, with its image replaced by your mirrored copy. Kustomize does that without editing the file.
+
+1. **Download `install.yaml`** on the connected host and move it to a host inside your network that has `kubectl` access to the cluster:
+
+   ```shell
+   curl -fsSL -o install.yaml \
+     https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/1.0.0/install.yaml
+   ```
+
+2. **Create the operator namespace and the pull Secret.** The operator runs in `iomete-operator-system`. Skip the Secret if your registry allows anonymous pulls:
+
+   ```shell
+   kubectl create namespace iomete-operator-system --save-config
+   kubectl create secret docker-registry iomete-registry --namespace iomete-operator-system \
+     --docker-server=registry.example.com --docker-username='<username>' --docker-password='<password>'
+   ```
+
+3. **Override the operator image.** Create a `kustomization.yaml` next to `install.yaml`. It keeps the image digest from `install.yaml`, changes only the registry, and gives the operator's service account the pull Secret. Leave out the `patches` block if you skipped the Secret:
+
+   ```yaml title="kustomization.yaml"
+   apiVersion: kustomize.config.k8s.io/v1beta1
+   kind: Kustomization
+   resources:
+     - install.yaml
+   images:
+     - name: iomete.azurecr.io/iomete/iomete-operator
+       newName: registry.example.com/iomete/iomete-operator
+   patches:
+     - target:
+         kind: ServiceAccount
+         name: iomete-operator-controller-manager
+       patch: |-
+         - op: add
+           path: /imagePullSecrets
+           value:
+             - name: iomete-registry
+   ```
+
+4. **Install the operator** and wait for it to start:
+
+   ```shell
+   kubectl apply -k .
+   kubectl rollout status deployment/iomete-operator-controller-manager --namespace iomete-operator-system
+   ```
+
+   Check that the operator runs from your registry:
+
+   ```shell
+   kubectl get deployment iomete-operator-controller-manager --namespace iomete-operator-system \
+     --output=jsonpath='{.spec.template.spec.containers[0].image}'
+   ```
+
+   The output is `registry.example.com/iomete/iomete-operator@sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f`.
+
+5. **Create the data plane** as in [Install](./install.md), with `spec.docker.repo` and `spec.docker.imagePullSecrets` set as shown in [Pointing IOMETE at the Mirror](#pointing-iomete-at-the-mirror).
+
 ## Images You Choose
+
+The lists above cover what an operator release runs out of the box. Images you add yourself are yours to mirror, under the same prefix with the same name and tag, for example with `copy_image`:
+
+- **Other Spark versions.** For each version you add under `spec.docker.additionalSparkVersions`, mirror both `spark:<version>` and `spark-py:<version>`.
+- **Other marketplace job versions.** The list holds the versions the chart release points to. Mirror any other version you run.
+- **Your own images**, such as custom Spark job images. Push them to your registry and reference them by their full name there.
