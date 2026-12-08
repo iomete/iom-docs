@@ -1,0 +1,48 @@
+---
+title: IOMETE Operator
+sidebar_label: Overview
+description: The IOMETE Operator installs and manages the IOMETE data plane on Kubernetes and Red Hat OpenShift from a single custom resource.
+last_update:
+  date: 12/08/2026
+  author: Abhishek Pathania
+---
+
+The IOMETE Operator installs the IOMETE data plane and keeps it running on Kubernetes and Red Hat OpenShift. You describe the data plane in one `IometeDataPlaneEnterprise` custom resource, and the operator installs it and keeps it matching that resource, so you don't run Helm commands yourself.
+
+## How the Operator Works
+
+The `spec` of an `IometeDataPlaneEnterprise` resource takes the values of the `iomete-data-plane-enterprise` Helm chart, the same values you would otherwise put in a Helm values file. The full list is on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). When you create or change the resource, the operator installs or upgrades the chart with those values. If someone edits or deletes an object the operator created, the operator puts back what the resource defines.
+
+Each operator version bundles exactly one chart version, so the operator version you install decides which IOMETE version runs. Operator 1.0.0 bundles chart 4.0.3. Upgrading the operator to a release with a newer chart upgrades every data plane it manages, while editing the custom resource changes chart values but never selects a newer chart.
+
+## Supported Platforms
+
+| Platform | Supported versions |
+| -- | -- |
+| Kubernetes | 1.31 and later |
+| Red Hat OpenShift Container Platform | 4.18 and later, validated on 4.22 |
+
+Air-gapped clusters are supported on both platforms by mirroring the IOMETE images to a registry inside your network.
+
+The data plane also needs a PostgreSQL database, supported object storage and enough cluster capacity. See [Prerequisites](./prerequisites.md) for sizing.
+
+## Installing the Operator
+
+You install the operator in one of two ways, depending on your platform. Both need cluster-admin access, because the operator adds a cluster-wide custom resource definition and watches `IometeDataPlaneEnterprise` resources in every namespace.
+
+| Platform | Install from | Operator runs in |
+| -- | -- | -- |
+| Kubernetes | The `install.yaml` published for each release in [iomete-artifacts](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator). For 1.0.0: `https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/1.0.0/install.yaml` | `iomete-operator-system` |
+| Red Hat OpenShift | The OpenShift software catalog (OperatorHub), catalog source `certified-operators`, channel `stable`. See [Deploying IOMETE on Red Hat OpenShift](../openshift.md) | `openshift-operators` |
+
+To install the chart with Helm and manage upgrades yourself instead, follow the [On-Premises Deployment Guide](../on-prem/install.md).
+
+## Pages in This Section
+
+| Page | What it covers |
+| -- | -- |
+| [Prerequisites](./prerequisites.md) | Cluster sizing, PostgreSQL, object storage and namespaces to prepare before you install |
+| [Install](./install.md) | Installing the operator on Kubernetes or OpenShift, verifying the installation, reaching the console and removing the operator |
+| [Configuration](./configuration.md) | How the custom resource maps to chart values, keeping credentials in Secrets and a complete example |
+| [Air-Gapped Installation](./air-gapped.md) | Mirroring the images and pointing IOMETE at your registry |
+| [Operations](./operations.md) | Checking health, upgrading, rolling back and uninstalling |

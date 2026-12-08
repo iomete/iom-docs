@@ -48,6 +48,19 @@ const sidebars = {
         "deployment/storage-migration",
         {
           type: "category",
+          label: "IOMETE Operator",
+          collapsed: true,
+          items: [
+            "deployment/operator/index",
+            "deployment/operator/prerequisites",
+            "deployment/operator/install",
+            "deployment/operator/configuration",
+            "deployment/operator/air-gapped",
+            "deployment/operator/operations",
+          ],
+        },
+        {
+          type: "category",
           label: "Release Notes",
           collapsed: false,
           items: [
