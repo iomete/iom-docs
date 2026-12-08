@@ -5,6 +5,8 @@ keywords: [Apache Iceberg catalog, Iceberg REST catalog, external Spark]
 slug: iomete-iceberg-rest-catalog-interoperability
 authors: fuad
 tags2: [Technical, Educational]
+topic: iceberg
+format: guide
 coverImage: img/blog/thumbnails/lightLake.png
 date: 11/26/2026
 hide_table_of_contents: false

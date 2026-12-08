@@ -5,6 +5,8 @@ keywords: [Kubernetes-native lakehouse, OpenShift, Spark Operator]
 slug: kubernetes-lakehouse-component-ownership
 authors: fuad
 tags2: [Technical, Educational]
+topic: kubernetes
+format: guide
 coverImage: img/blog/thumbnails/lightStone.png
 date: 11/26/2026
 hide_table_of_contents: false

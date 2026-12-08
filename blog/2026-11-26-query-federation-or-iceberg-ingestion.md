@@ -5,6 +5,8 @@ keywords: [query federation, Iceberg ingestion, cross-catalog joins]
 slug: query-federation-or-iceberg-ingestion
 authors: fuad
 tags2: [Technical, Educational]
+topic: architecture
+format: guide
 coverImage: img/blog/thumbnails/lightRacing.png
 date: 11/26/2026
 hide_table_of_contents: false
