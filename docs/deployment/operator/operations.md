@@ -212,7 +212,7 @@ Remove the data planes while the operator is still running, because the operator
 
 ### Saving the Encryption Key
 
-The `iom-secret-encryption-key` Secret holds the key that encrypts the secrets IOMETE stores in PostgreSQL, and the database keeps them after the uninstall. Uninstalling keeps this Secret too, but deleting the namespace or the Secret loses the key, and without it a new installation can't read the secrets already in the database. Before you delete a data plane, save a copy of the key with [`yq`](https://github.com/mikefarah/yq) and keep the file somewhere safe, outside the cluster:
+The `iom-secret-encryption-key` Secret holds the key that encrypts the secrets IOMETE stores in PostgreSQL, and the database keeps them after the uninstall. The Secret survives the uninstall, as listed in [What Uninstalling Keeps](#what-uninstalling-keeps), but deleting the namespace or the Secret loses the key, and without it a new installation can't read the secrets already in the database. Before you delete a data plane, save a copy of the key with [`yq`](https://github.com/mikefarah/yq) and keep the file somewhere safe, outside the cluster:
 
 ```shell
 kubectl get secret iom-secret-encryption-key --namespace iomete-system --output yaml \
@@ -262,12 +262,7 @@ oc get csv --namespace openshift-operators
 oc delete csv iomete-operator.v<version> --namespace openshift-operators
 ```
 
-OLM removes the operator Deployment and its pods, but leaves the `IometeDataPlaneEnterprise` CRD and the `iomete-operator-metrics-reader` ClusterRole. Once no data plane is left, delete them:
-
-```shell
-oc delete crd iometedataplaneenterprises.charts.iomete.com
-oc delete clusterrole iomete-operator-metrics-reader
-```
+OLM removes the operator Deployment and its pods, but leaves two cluster-wide objects behind. See [On OpenShift](#on-openshift) under What Uninstalling Keeps for how to remove them.
 
 ### If a Data Plane Is Stuck Deleting
 
@@ -289,7 +284,7 @@ Deleting a data plane leaves some objects in its namespace, several of them on p
 | Secrets and ConfigMaps that IOMETE creates at runtime, such as the `hadoop-config`, `metastore-site` and `iomete-jwt-signing` Secrets and the `spark-config` ConfigMap | They aren't part of the Helm release | Delete them |
 | `data-volume-iom-event-stream-<n>` PersistentVolumeClaims, one per event stream replica | Kubernetes keeps the volume claims of a deleted StatefulSet | Delete them |
 | `spark-operator-webhook-certs` Secret | The chart marks it `helm.sh/resource-policy: keep` | Delete it |
-| `iom-secret-encryption-key` Secret | Same keep marker | Keep it to reinstall against the same database. See [Saving the Encryption Key](#saving-the-encryption-key) |
+| `iom-secret-encryption-key` Secret | The chart and the data plane's init job mark it `helm.sh/resource-policy: keep` | Keep it to reinstall against the same database. See [Saving the Encryption Key](#saving-the-encryption-key) |
 | `iomete-plane-trust-secret` Secret | Same keep marker | Keep it to stay trusted by the planes connected to this one |
 | `iom-socket-system-token` and `iom-typesense-api-key` Secrets | Same keep marker | Keep or delete them. The reinstall generates new ones when they're missing |
 
@@ -302,4 +297,13 @@ The Spark and Doris CRDs carry the same keep marker, so they stay on the cluster
 ```shell
 kubectl delete crd sparkapplications.sparkoperator.k8s.io scheduledsparkapplications.sparkoperator.k8s.io \
   dorisclusters.doris.selectdb.com
+```
+
+### On OpenShift
+
+Uninstalling the operator through OLM leaves the `IometeDataPlaneEnterprise` CRD and the `iomete-operator-metrics-reader` ClusterRole on the cluster. Deleting the CRD deletes every `IometeDataPlaneEnterprise` resource still on the cluster, so delete both only once no data plane is left:
+
+```shell
+oc delete crd iometedataplaneenterprises.charts.iomete.com
+oc delete clusterrole iomete-operator-metrics-reader
 ```
