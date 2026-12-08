@@ -54,6 +54,8 @@ It leaves out Jupyter Container pods. Kubernetes combines policies by allowing a
 
 Use the `NotIn` selector below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so keep `podSelector: {}` instead.
 
+With the [Control Plane Policy](#control-plane-policy) on, also exclude the platform's pods, as shown [there](#if-you-applied-iomete-ingress-egress), every time you apply this file.
+
 ```yaml title="iomete-ingress-egress.yaml"
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -245,7 +247,7 @@ If Spark jobs fail after you turn this on, it is almost always a private address
 
 This policy restricts who can reach the platform's own pods. They accept traffic only from each other, your ingress controller, monitoring, and the Kubernetes API's webhook calls. User workloads can reach only the gateway, the metastore and the lakehouse agent.
 
-It has its own switch and is off by default, even when the workloads policy is on. Installs with private domains turned on (`features.privateDomains.enabled: true`) must turn it on, or the upgrade stops with an error. The policy keeps user workloads away from the shared Spark Connect, which can read every private domain's catalogs.
+It has its own switch and is off by default, even when the workloads policy is on. Installs with private domains turned on (`features.privateDomains.enabled: true`) must turn it on, or the upgrade stops with an error. The policy keeps user workloads away from the shared Spark Connect, which can read every private domain's catalogs, as long as no other policy opens the platform's pods again (see [below](#if-you-applied-iomete-ingress-egress)).
 
 ```yaml title="values.yaml"
 networkPolicies:
@@ -253,10 +255,11 @@ networkPolicies:
     enabled: true
 ```
 
-**Two things to check first.**
+**One thing to check first.** If your ingress controller runs in a namespace that is not listed under `ingressNamespaces`, the console and API become unreachable. Add that namespace before you turn this on.
 
-- If your ingress controller runs in a namespace that is not listed under `ingressNamespaces`, the console and API become unreachable. Add that namespace before you turn this on.
-- If you applied the [`iomete-ingress-egress` policy](#iomete-namespaces-communication-policy), it cancels this one, because it lets every IOMETE namespace, Spark namespaces included, reach the platform's pods. Add the Helm release name to its `podSelector` so it skips the platform's pods:
+#### If you applied `iomete-ingress-egress`
+
+The [`iomete-ingress-egress` policy](#iomete-namespaces-communication-policy) cancels this one, because it lets every IOMETE namespace, Spark namespaces included, reach the platform's pods. The Helm upgrade can't detect it. After the upgrade that turns this policy on, add your Helm release name to its `podSelector` so it skips the platform's pods, and re-apply it:
 
 ```yaml title="iomete-ingress-egress.yaml"
 spec:
@@ -272,7 +275,7 @@ spec:
           - data-plane # your Helm release name
 ```
 
-Keep any other values already in the `iomete.com/appType` list, and only make this change once this policy is on. Without it, the platform's pods match no policy and become fully open.
+Keep any other values already in the `iomete.com/appType` list, and keep the release name there whenever you re-apply the policy later. Don't make this change while this policy is off, or the platform's pods match no policy and become fully open.
 
 | Setting | Use it to |
 |---|---|
