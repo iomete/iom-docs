@@ -3,7 +3,7 @@ title: Deploying IOMETE on Red Hat OpenShift
 sidebar_label: Red Hat OpenShift
 description: Install IOMETE Data Plane Enterprise on Red Hat OpenShift 4.18 and later, validated on 4.22, with the IOMETE Operator or Helm.
 last_update:
-  date: 11/25/2026
+  date: 12/08/2026
   author: Abhishek Pathania
 ---
 
@@ -60,72 +60,11 @@ The operator installs the data plane from a single custom resource, and Operator
 
    Each operator release bundles a new chart version, so an operator update also upgrades the data plane. For production, set the update approval to **Manual** (`installPlanApproval: Manual` in the Subscription) and approve each update, including the first install, after reading the release notes.
 
-2. **Create a project and credentials.** The data plane reads its database and storage passwords from Secrets in its own project:
+2. **Create the data plane.** Follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`, and you can create the project with `oc new-project iomete-system` instead of `kubectl create namespace`.
 
-   ```shell
-   oc new-project iomete-system
-   oc create secret generic iomete-db-credentials --namespace iomete-system \
-     --from-literal=password='<database-user-password>'
-   oc create secret generic iomete-db-admin-credentials --namespace iomete-system \
-     --from-literal=password='<database-admin-password>'
-   oc create secret generic iomete-s3-credentials --namespace iomete-system \
-     --from-literal=secret-key='<storage-secret-key>'
-   ```
+3. **Verify the installation.** Check the custom resource, the Helm release and the pods as described in [Verifying the Installation](./operator/install.md#verifying-the-installation).
 
-3. **Create the data plane.** The `spec` of an `IometeDataPlaneEnterprise` resource takes the values of the `iomete-data-plane-enterprise` Helm chart ([Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise)). Operator 1.0.0 bundles chart 4.0.3. Start from this minimal resource:
-
-   ```yaml title="data-plane.yaml"
-   apiVersion: charts.iomete.com/v1
-   kind: IometeDataPlaneEnterprise
-   metadata:
-     name: iomete
-     namespace: iomete-system
-   spec:
-     name: iomete-data-plane
-     adminUser:
-       username: admin
-       email: admin@example.com
-       firstName: Admin
-       lastName: User
-       temporaryPassword: "<temporary-password>"
-     database:
-       type: postgresql
-       host: <postgresql-host>
-       port: "5432"
-       user: <database-user>
-       passwordSecret:
-         name: iomete-db-credentials
-         key: password
-       prefix: iomete_
-       adminCredentials:
-         user: <database-admin-user>
-         passwordSecret:
-           name: iomete-db-admin-credentials
-           key: password
-     storage:
-       type: s3_compatible
-       bucketName: <bucket>
-       s3CompatibleSettings:
-         endpoint: <s3-endpoint-url>
-         accessKey: <storage-access-key>
-         secretKeySecret:
-           name: iomete-s3-credentials
-           key: secret-key
-   ```
-
-   Use fully qualified hostnames for the database and the storage endpoint, such as `postgresql.iomete-system.svc.cluster.local`, and give the endpoint as a URL with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. This storage block fits S3-compatible storage (`s3_compatible`) and Dell ECS (`dell_ecs`). For AWS S3, Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). Then apply the resource:
-
-   ```shell
-   oc apply -f data-plane.yaml
-   ```
-
-4. **Verify the installation.** Check the pods until every one is `Running` or `Completed`. A few pods can restart once while the services they depend on start:
-
-   ```shell
-   oc get pods --namespace iomete-system
-   ```
-
-Once the pods are up, give users access with a Route, as shown in [Accessing the Console](#accessing-the-console).
+Once the pods are up, give users access with a Route, as shown in [Accessing the Console](#accessing-the-console). To remove the operator later, see [Removing the Operator](./operator/install.md#removing-the-operator).
 
 ## Installing with Helm
 
