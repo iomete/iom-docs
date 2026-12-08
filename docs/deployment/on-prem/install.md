@@ -205,7 +205,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
      create: false
    ```
 
-Helm doesn't update resources an administrator created. Repeat step 1 after you [add a namespace](../connect-namespace.md) or change `namespaces`, `docker.imagePullSecrets`, `serviceAccount.annotations`, `serviceAccount.restrictSparkJobs`, `serviceAccount.privateDomainNamespaces` or `serviceAccount.sparkPodPolicy`, and apply CRD changes as described in [Upgrading the CRDs](#upgrading-the-crds) when you upgrade to a new chart version.
+Helm doesn't update resources an administrator created. Repeat step 1 after you [add a namespace](../connect-namespace.md) or change `namespaces`, `docker.imagePullSecrets`, `serviceAccount.annotations`, `serviceAccount.restrictSparkJobs` or `serviceAccount.sparkPodPolicy`, and apply CRD changes as described in [Upgrading the CRDs](#upgrading-the-crds) when you upgrade to a new chart version.
 
 :::tip Mixing both options
 You can combine the two options. For example, let Helm create the service account and have an administrator create the CRDs and the webhook. Set each switch to `true` only for what Helm creates.
@@ -224,40 +224,16 @@ A namespace switches to them once both accounts exist there. New runs pick them 
 | -- | -- | -- |
 | `serviceAccount.restrictSparkJobs` | `auto` | `auto` creates the identities unless `serviceAccount.annotations` is set. `true` always creates them, `false` never does. |
 | `serviceAccount.sparkPodPolicy` | `true` | Creates the admission policy. Set it to `false` only when an administrator applies the policy. |
-| `serviceAccount.privateDomainNamespaces` | `[]` | Namespaces assigned to private domains. See [Private Domains](#private-domains). |
 | `serviceAccount.sparkEventsReader` | `true` | Lets Spark jobs read events in every IOMETE namespace. Only the Kubernetes event collector job needs it, so set it to `false` if you don't run that job. |
 
-With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace except [private domain](#private-domains) ones, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
+With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
 
 ##### Private Domains
 
-A private domain's pods must not reach cloud credentials or the Kubernetes API.
+A private domain is a domain managed entirely by its own owners. Its members, groups, catalogs, data security rules and data stay inside it. Its notebooks and event streams can't reach cloud credentials or the Kubernetes API.
 
-- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
-- Spark jobs run as the restricted Spark identities, without `serviceAccount.annotations`.
-
-List the private domain's namespaces under `serviceAccount.privateDomainNamespaces` and run the Helm upgrade right before you assign them to the domain:
-
-```yaml title="example-data-plane-values.yaml"
-namespaces:
-  - spark-resources
-  - finance
-
-serviceAccount:
-  privateDomainNamespaces:
-    - finance
-```
-
-- From that upgrade on, Spark jobs in a listed namespace run without the cloud role, so list a namespace only once no other Spark work there needs it.
-- The chart creates the Spark identities in a listed namespace even while `restrictSparkJobs: auto` waits for the cloud role to trust them.
-- Each entry must be the release namespace or one under `namespaces`. The list needs `restrictSparkJobs` `auto` or `true`, and Kubernetes 1.32 or later unless an administrator [applies the admission policy](#applying-the-admission-policy-yourself). Otherwise the install fails.
-- Restart pods started before the upgrade; they can keep the credentials they already have.
-- If someone other than Helm created the Spark identities, they must remove the cloud annotations themselves. IOMETE doesn't check these annotations yet, so an annotated Spark identity keeps the cloud role.
-- If you assign a namespace to a private domain without listing it, its Spark identities keep the cloud identity. List the namespace before you assign it.
-- If you remove a namespace from the list, let its Spark jobs finish first.
-- If an administrator creates the service accounts or applies the admission policy, have them [re-apply](#option-2-have-an-administrator-create-them) what they manage before every upgrade that changes the list. Otherwise newly listed namespaces can keep the cloud identity or miss the admission policy's token check.
-
-Leave a private domain's namespaces out of the cloud role's trust. The role trusts the Spark identities by name, so removing the annotations alone doesn't stop a pod from requesting a token for it. On EKS and Azure, the admission policy refuses executor pods in a listed namespace that request a service account token, or that mount an inline CSI or ephemeral volume, whose driver could request one for them. It can't refuse a persistent volume claim on such a driver's storage class, because Spark uses claims. On GKE, the trust is the only guard. For example, on EKS, list the trust policy's namespaces one by one instead of using a wildcard that matches a private one.
+- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity, and the cloud role must never trust it. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
+- Spark jobs run as in any other domain, with the cloud identity from `serviceAccount.annotations`.
 
 On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
 
@@ -279,7 +255,7 @@ helm template data-plane iomete/iomete-data-plane-enterprise \
 kubectl apply -f spark-pod-policy.yaml
 ```
 
-Repeat it after you add a namespace or change `namespaces` or `serviceAccount.privateDomainNamespaces`.
+Repeat it after you add a namespace or change `namespaces`.
 
 #### Upgrading the CRDs
 

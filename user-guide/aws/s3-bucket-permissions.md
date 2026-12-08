@@ -28,7 +28,7 @@ serviceAccount:
     eks.amazonaws.com/role-arn: arn:aws:iam::<account-id>:role/<lakehouse-role>
 ```
 
-To use the [restricted Spark identities](/deployment/on-prem/install#restricted-spark-identities), also trust `spark-driver-service-account` and `spark-executor-service-account` in every IOMETE namespace except [private domain](/deployment/on-prem/install#private-domains) ones, then set `serviceAccount.restrictSparkJobs: true`.
+To use the [restricted Spark identities](/deployment/on-prem/install#restricted-spark-identities), also trust `spark-driver-service-account` and `spark-executor-service-account` in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`.
 :::
 
 :::note Running IOMETE outside AWS?
