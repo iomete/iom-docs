@@ -3,7 +3,7 @@ title: Kubernetes Network Policies
 sidebar_label: Network Policies
 description: Learn how to configure network policies for IOMETE services in a Kubernetes cluster.
 last_update:
-  date: 10/23/2026
+  date: 12/08/2026
   author: Maksym Kryvchun
 ---
 
@@ -245,7 +245,7 @@ If Spark jobs fail after you turn this on, it is almost always a private address
 
 This policy restricts who can reach the platform's own pods. They accept traffic only from each other, your ingress controller, monitoring, and the Kubernetes API's webhook calls. User workloads can reach only the gateway, the metastore and the lakehouse agent.
 
-It has its own switch and is off by default, even when the workloads policy is on:
+It has its own switch and is off by default, even when the workloads policy is on. Installs with private domains turned on (`features.privateDomains.enabled: true`) must turn it on, or the upgrade stops with an error. The policy keeps user workloads away from the shared Spark Connect, which can read every private domain's catalogs.
 
 ```yaml title="values.yaml"
 networkPolicies:
@@ -253,7 +253,26 @@ networkPolicies:
     enabled: true
 ```
 
-**One thing to check first.** If your ingress controller runs in a namespace that is not listed under `ingressNamespaces`, the console and API become unreachable. Add that namespace before you turn this on.
+**Two things to check first.**
+
+- If your ingress controller runs in a namespace that is not listed under `ingressNamespaces`, the console and API become unreachable. Add that namespace before you turn this on.
+- If you applied the [`iomete-ingress-egress` policy](#iomete-namespaces-communication-policy), it cancels this one, because it lets every IOMETE namespace, Spark namespaces included, reach the platform's pods. Add the Helm release name to its `podSelector` so it skips the platform's pods:
+
+```yaml title="iomete-ingress-egress.yaml"
+spec:
+  podSelector:
+    matchExpressions:
+      - key: iomete.com/appType
+        operator: NotIn
+        values:
+          - jupyterContainer
+      - key: app.kubernetes.io/instance
+        operator: NotIn
+        values:
+          - data-plane # your Helm release name
+```
+
+Keep any other values already in the `iomete.com/appType` list, and only make this change once this policy is on. Without it, the platform's pods match no policy and become fully open.
 
 | Setting | Use it to |
 |---|---|
