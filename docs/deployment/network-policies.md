@@ -3,7 +3,7 @@ title: Kubernetes Network Policies
 sidebar_label: Network Policies
 description: Learn how to configure network policies for IOMETE services in a Kubernetes cluster.
 last_update:
-  date: 10/23/2026
+  date: 12/08/2026
   author: Maksym Kryvchun
 ---
 
@@ -52,7 +52,9 @@ This policy ensures that all IOMETE control plane and data plane services can co
 
 It leaves out Jupyter Container pods. Kubernetes combines policies by allowing anything any of them allows, so a policy that selects every pod would cancel out the [Jupyter Containers policy](#jupyter-containers-policy).
 
-Use the `NotIn` selector below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so keep `podSelector: {}` instead.
+Keep the `jupyterContainer` expression below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so remove that expression and keep the release name one.
+
+It also skips the platform's own pods, which the [Control Plane Policy](#control-plane-policy) covers, so turn that on first. Platform pods then accept only that policy's sources, not every managed namespace, so add any other client to its `extraIngress`.
 
 ```yaml title="iomete-ingress-egress.yaml"
 apiVersion: networking.k8s.io/v1
@@ -66,6 +68,10 @@ spec:
         operator: NotIn
         values:
           - jupyterContainer
+      - key: app.kubernetes.io/instance
+        operator: NotIn
+        values:
+          - <helm-release-name> # find it with: helm list -n <namespace>
   ingress:
     - from:
         - namespaceSelector:
@@ -98,7 +104,7 @@ With it:
 - Notebooks can reach DNS, your ingress controller and the internet over IPv4 and IPv6.
 - Apart from DNS, your ingress controller and any `extraEgress` entries, notebooks can't reach private, link-local (cloud metadata) or carrier-grade NAT addresses.
 
-If you applied `iomete-ingress-egress` before, it may still select every pod and cancel this policy. Re-apply the [updated version](#iomete-namespaces-communication-policy) and check its `podSelector` uses `NotIn jupyterContainer`:
+If you applied `iomete-ingress-egress` before, it may still select every pod and cancel this policy. Turn on the [Control Plane Policy](#control-plane-policy) first, then re-apply the [updated version](#iomete-namespaces-communication-policy) and check its `podSelector` uses `NotIn jupyterContainer`:
 
 ```bash
 kubectl get networkpolicy iomete-ingress-egress -n <namespace> -o yaml
