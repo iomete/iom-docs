@@ -3,8 +3,8 @@ title: IOMETE Spark Release Notes
 sidebar_label: Spark
 description: Release notes for IOMETE Spark images. Learn about new features, improvements, security updates, and bug fixes in each Spark image release.
 last_update:
-  date: 11/20/2026
-  author: Shafi Rasulov
+  date: 12/08/2026
+  author: Abhishek Pathania
 ---
 
 import Mailer from '@site/src/components/Mailer';
@@ -41,6 +41,7 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
   <BreakingChanges>
     - **ClickHouse Spark Connector No Longer Bundled**: The connector bundles its own Scala library, which could crash the driver. The ClickHouse JDBC driver is still included, so JDBC access to ClickHouse works.
     - **Lower Arrow Flight Session Limit**: The default per-user limit (`spark.arrow.flight.auth.max.sessions.per.user`) is lowered from 10000 to 1000. At the limit, the user's least recently used idle session is closed to admit a new connection.
+    - **Replacing a Table Requires Drop**: `REPLACE TABLE`, `CREATE OR REPLACE TABLE`, `REPLACE TABLE AS SELECT`, `saveAsTable` in overwrite mode and `writeTo(...).createOrReplace()` now need the `Drop` permission on the target table as well as `Create`, even when the table doesn't exist yet.
   </BreakingChanges>
 
   <NewFeatures>
@@ -53,8 +54,19 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     - **AWS SDK 2.57**: Upgraded from 2.29. Jobs that bundle their own AWS SDK should move to a compatible version.
     - **GCS Connector 4.0**: Upgraded from 2.2.
     - **Compressed Arrow Fetch Results**: Large query results over Arrow Fetch are stored ZSTD-compressed, so they use less storage and load faster. Clients still receive plain Arrow data. Set `spark.iomete.arrow.flight.sql.arrowFetch.compression.codec=none` to turn it off.
+    - **Classic S3A Reader by Default**: Compute clusters and the Spark History Server keep reading S3 with Hadoop's classic S3A reader instead of the newer analytics reader, whose in-memory block cache can run the history server out of memory. Set `spark.hadoop.fs.s3a.input.stream.type=analytics` to opt in. Spark jobs with their own entrypoint use Hadoop's default, the analytics reader.
+    - **Spark History Server Restarts**: After a restart, an app opened before the history server has listed it reopens from its stored UI instead of being replayed from its event log again.
     - **Security Updates**: Bundled dependencies are updated, fixing most known security vulnerabilities in the image.
   </Improvements>
+
+  <BugFixes>
+    - **SQL Server Linked Servers over Arrow Flight ODBC**: Catalog names no longer show as squares, and expanding Tables works, in a SQL Server linked server that connects through the IOMETE Arrow Flight ODBC driver. The server now reports unlimited name and statement lengths as 0, the ODBC and JDBC value for no limit.
+    - **JDBC Catalog Connection Errors**: When a JDBC catalog can't connect, the error shows the database's reason after "Failed to connect" again, with passwords and connection strings redacted.
+    - **Cancelling a Finishing Query**: A query that finishes as you cancel it keeps its result and shows as completed instead of cancelled.
+    - **Spark History Server Errors for Arrow Flight Apps**: The jobs page, REST API and Arrow tab of an app that served Arrow Flight queries no longer return an error in the Spark History Server.
+    - **Spark History Server Out of Memory**: Event logs with very long lines, or several large event logs opened at once, no longer run the history server out of memory, because listing skips the lines it doesn't need and event logs are replayed one at a time.
+    - **Stale Spark History UIs**: An app UI first opened while the app was running is rebuilt when its rolling event log gets new parts, instead of staying as it was when first opened.
+  </BugFixes>
 </Release>
 
 <Release name="Spark" version="3.5.9-v1" date="November 20, 2026">
@@ -66,6 +78,7 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     - **Hive Metastore Required for Hive Tables**: The built-in local metastore has been removed. Jobs that use the IOMETE catalog or a remote Hive metastore are unaffected.
     - **Snowflake Connector 3.x**: Its optional Parquet-based write mode is not available.
     - **Lower Arrow Flight Session Limit**: The default per-user limit (`spark.arrow.flight.auth.max.sessions.per.user`) is lowered from 10000 to 1000. At the limit, the user's least recently used idle session is closed to admit a new connection.
+    - **Replacing an Iceberg Table Requires Drop**: `REPLACE TABLE`, `CREATE OR REPLACE TABLE`, `REPLACE TABLE AS SELECT`, `saveAsTable` in overwrite mode and `writeTo(...).createOrReplace()` on Iceberg tables now need the `Drop` permission on the target table as well as `Create`, even when the table doesn't exist yet.
   </BreakingChanges>
 
   <NewFeatures>
@@ -81,8 +94,13 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     - **Arrow Flight Streaming to Slow Clients**: A client that reads slowly, such as a Tableau extract, no longer makes the driver run out of memory. Cancelling the query also ends its transfer.
     - **Flight SQL Column Sizes**: Column metadata now reports standard column sizes for numbers, dates and timestamps.
     - **JSON Parse Errors**: Error messages from JSON parsing no longer include the parsed text, so data stays out of error messages and logs. The line and column of the error are still shown.
+    - **Classic S3A Reader by Default**: Compute clusters and the Spark History Server keep reading S3 with Hadoop's classic S3A reader instead of the newer analytics reader, whose in-memory block cache can run the history server out of memory. Set `spark.hadoop.fs.s3a.input.stream.type=analytics` to opt in. Spark jobs with their own entrypoint use Hadoop's default, the analytics reader.
     - **Security Updates**: Bundled dependencies are updated, fixing most known security vulnerabilities in the image.
   </Improvements>
+
+  <BugFixes>
+    - **SQL Server Linked Servers over Arrow Flight ODBC**: Catalog names no longer show as squares, and expanding Tables works, in a SQL Server linked server that connects through the IOMETE Arrow Flight ODBC driver. The server now reports unlimited name and statement lengths as 0, the ODBC and JDBC value for no limit.
+  </BugFixes>
 </Release>
 
 <Release name="Spark" version="4.1.3-v3" date="November 9, 2026">
