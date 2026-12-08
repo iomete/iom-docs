@@ -54,7 +54,7 @@ It leaves out Jupyter Container pods. Kubernetes combines policies by allowing a
 
 Use the `NotIn` selector below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so keep `podSelector: {}` instead.
 
-It also leaves out the platform's own pods, so it doesn't cancel the [Control Plane Policy](#control-plane-policy). Remove that rule if the Control Plane Policy is off.
+It also skips the platform's own pods, which the [Control Plane Policy](#control-plane-policy) covers, so turn that on first.
 
 ```yaml title="iomete-ingress-egress.yaml"
 apiVersion: networking.k8s.io/v1
