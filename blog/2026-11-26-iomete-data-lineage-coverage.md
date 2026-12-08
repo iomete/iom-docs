@@ -5,6 +5,8 @@ keywords: [data lineage in IOMETE, column-level lineage, Spark lineage]
 slug: iomete-data-lineage-coverage
 authors: fuad
 tags2: [Technical, Educational]
+topic: architecture
+format: guide
 coverImage: img/blog/thumbnails/lightGeode.png
 date: 11/26/2026
 hide_table_of_contents: false
