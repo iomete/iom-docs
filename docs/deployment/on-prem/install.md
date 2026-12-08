@@ -233,7 +233,7 @@ With workload identity (EKS, GKE or Azure), have the cloud role trust both accou
 
 A private domain's pods must not reach cloud credentials or the Kubernetes API.
 
-- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity. The chart creates it in every IOMETE namespace. Without it, IOMETE refuses to start notebooks and event streams in a private domain.
+- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
 - Spark jobs run as the restricted Spark identities, without `serviceAccount.annotations`.
 
 List the private domain's namespaces under `serviceAccount.privateDomainNamespaces` and run the Helm upgrade right before you assign them to the domain:
@@ -257,7 +257,7 @@ serviceAccount:
 - If you remove a namespace from the list, let its Spark jobs finish first.
 - If an administrator creates the service accounts or applies the admission policy, have them [re-apply](#option-2-have-an-administrator-create-them) what they manage before every upgrade that changes the list. Otherwise newly listed namespaces can keep the cloud identity or miss the admission policy's token check.
 
-Leave a private domain's namespaces out of the cloud role's trust. The role trusts the Spark identities by name, so removing the annotations alone doesn't stop a pod from requesting a token for it. On EKS and Azure, the admission policy refuses executor pods in a listed namespace that request a service account token. On GKE, the trust is the only guard. For example, on EKS, list the trust policy's namespaces one by one instead of using a wildcard that matches a private one.
+Leave a private domain's namespaces out of the cloud role's trust. The role trusts the Spark identities by name, so removing the annotations alone doesn't stop a pod from requesting a token for it. On EKS and Azure, the admission policy refuses executor pods in a listed namespace that request a service account token, or that mount an inline CSI or ephemeral volume, whose driver could request one for them. It can't refuse a persistent volume claim on such a driver's storage class, because Spark uses claims. On GKE, the trust is the only guard. For example, on EKS, list the trust policy's namespaces one by one instead of using a wildcard that matches a private one.
 
 On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
 
