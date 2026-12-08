@@ -44,7 +44,7 @@ namespaces:
 
 ### Create the Service Account and Role
 
-The new namespace needs `lakehouse-service-account` with its Role and RoleBinding. The same steps create the [restricted Spark identities](./on-prem/install.md#restricted-spark-identities) there. With workload identity, have the cloud role trust them in the new namespace before you upgrade.
+The new namespace needs `lakehouse-service-account` with its Role and RoleBinding. The same steps create the [restricted Spark identities](./on-prem/install.md#restricted-spark-identities) and `iomete-workload-service-account` there. With workload identity, have the cloud role trust them in the new namespace before you upgrade. If the namespace is for a [private domain](./on-prem/install.md#private-domains), add it to `serviceAccount.privateDomainNamespaces` instead and leave it out of the cloud role's trust.
 
 - **If `serviceAccount.create` is `true` in `values.yaml`**, skip this step. The Helm upgrade below creates them.
 - **If it is `false`**, have a Kubernetes administrator re-create the file from step 1 of [Option 2 in the install guide](./on-prem/install.md#option-2-have-an-administrator-create-them) and apply it before you upgrade. The file covers every namespace listed in `values.yaml`, so it includes the new one.

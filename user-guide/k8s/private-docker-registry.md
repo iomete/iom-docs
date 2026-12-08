@@ -70,7 +70,7 @@ kubectl patch serviceaccount \
   -p '{"imagePullSecrets": [{"name": "iomete-image-pull-secret"}]}'
 ```
 
-Run the same command for every Spark namespace, replacing `iomete-system` with the namespace name. Patch `spark-driver-service-account` and `spark-executor-service-account` too, if they exist.
+Run the same command for every Spark namespace, replacing `iomete-system` with the namespace name. Patch `spark-driver-service-account`, `spark-executor-service-account` and `iomete-workload-service-account` too, if they exist.
 
 :::note
 You can use a different name for the secret. Use the same name in `values.yaml` or in the patch command.
