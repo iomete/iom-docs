@@ -252,7 +252,8 @@ serviceAccount:
 - The chart creates the Spark identities in a listed namespace even while `restrictSparkJobs: auto` waits for the cloud role to trust them.
 - Each entry must be the release namespace or one under `namespaces`. The list needs `restrictSparkJobs` `auto` or `true`, and Kubernetes 1.32 or later unless an administrator [applies the admission policy](#applying-the-admission-policy-yourself). Otherwise the install fails.
 - Restart pods started before the upgrade; they can keep the credentials they already have.
-- If someone other than Helm created the Spark identities, they must remove the cloud annotations themselves. IOMETE refuses private domain workloads in a namespace whose Spark identities still carry a cloud identity.
+- If someone other than Helm created the Spark identities, they must remove the cloud annotations themselves. IOMETE doesn't check these annotations yet, so an annotated Spark identity keeps the cloud role.
+- If you assign a namespace to a private domain without listing it, its Spark identities keep the cloud identity. List the namespace before you assign it.
 - If you remove a namespace from the list, let its Spark jobs finish first.
 - If an administrator creates the service accounts or applies the admission policy, have them [re-apply](#option-2-have-an-administrator-create-them) what they manage before every upgrade that changes the list. Otherwise newly listed namespaces can keep the cloud identity or miss the admission policy's token check.
 
