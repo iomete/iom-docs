@@ -52,7 +52,7 @@ This policy ensures that all IOMETE control plane and data plane services can co
 
 It leaves out Jupyter Container pods. Kubernetes combines policies by allowing anything any of them allows, so a policy that selects every pod would cancel out the [Jupyter Containers policy](#jupyter-containers-policy).
 
-Use the `NotIn` selector below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so keep `podSelector: {}` instead.
+Keep the `jupyterContainer` expression below only when the Jupyter Containers policy is installed. Without it, notebooks match no policy and become fully open, so remove that expression and keep the release name one.
 
 It also skips the platform's own pods, which the [Control Plane Policy](#control-plane-policy) covers, so turn that on first.
 
