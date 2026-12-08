@@ -247,7 +247,7 @@ If Spark jobs fail after you turn this on, it is almost always a private address
 
 This policy restricts who can reach the platform's own pods. They accept traffic only from each other, your ingress controller, monitoring, and the Kubernetes API's webhook calls. User workloads can reach only the gateway, the metastore and the lakehouse agent.
 
-It has its own switch and is off by default, even when the workloads policy is on. Installs with private domains turned on (`features.privateDomains.enabled: true`) must turn it on, or the upgrade stops with an error. The policy keeps user workloads away from the shared Spark Connect, which can read every private domain's catalogs, as long as no other policy opens the platform's pods again (see [below](#if-you-applied-iomete-ingress-egress)).
+It has its own switch and is off by default, even when the workloads policy is on. It only protects the platform's pods if no other policy opens them again (see [below](#if-you-applied-iomete-ingress-egress)).
 
 ```yaml title="values.yaml"
 networkPolicies:
