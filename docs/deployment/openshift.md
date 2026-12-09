@@ -27,7 +27,7 @@ IOMETE supports these versions on OpenShift:
 
 ## Prerequisites
 
-- An OpenShift 4.18 or later cluster, and `oc` logged in to it. The IOMETE services request about 13 vCPU and 24 GiB of memory in the data plane project; see [Prerequisites](./operator/prerequisites.md#cluster-sizing) for the breakdown. OpenShift's own workloads, lakehouses, Spark jobs and notebooks need capacity on top of that.
+- An OpenShift 4.18 or later cluster, and `oc` logged in to it. The IOMETE services request ~14 vCPU and ~24 GiB of memory in the data plane project; see [Prerequisites](./operator/prerequisites.md#cluster-sizing) for the breakdown. OpenShift's own workloads, lakehouses, Spark jobs and notebooks need capacity on top of that.
 - Cluster-admin access.
 - A PostgreSQL database and supported object storage, both reachable from the cluster.
 

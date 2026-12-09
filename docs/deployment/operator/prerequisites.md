@@ -21,9 +21,9 @@ The operator runs on Kubernetes and Red Hat OpenShift. See [Supported Platforms]
 
 ## Cluster Sizing
 
-With the defaults of chart 4.0.3, which operator 1.0.0 bundles, the IOMETE services request about **13 vCPU and 24 GiB of memory** in the data plane namespace. The figure is the same on Kubernetes and OpenShift, because the chart sets the same requests on both. Each namespace you list in `spec.namespaces` adds about 1.2 vCPU and 1.2 GiB for its `prefect-worker` and `spark-proxy-server`.
+With the defaults of chart 4.0.3, which operator 1.0.0 bundles, the IOMETE services request **~14 vCPU and ~24 GiB of memory** in the data plane namespace. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
 
-That is only the platform. Spark jobs, lakehouses and notebooks need capacity on top of it, and on OpenShift so do the cluster's own workloads. Pods that don't fit stay `Pending` with `Insufficient cpu` or `Insufficient memory`, and the installation doesn't complete.
+These figures cover only the IOMETE services. Spark jobs, lakehouses and notebooks need capacity on top of them, and on OpenShift so do the cluster's own workloads. Pods that don't fit stay `Pending` with `Insufficient cpu` or `Insufficient memory`, and the installation doesn't complete.
 
 A few services request most of the CPU:
 
@@ -35,11 +35,11 @@ A few services request most of the CPU:
 | `iom-maintenance` | 1 vCPU |
 | `iom-event-stream-proxy`, only with `features.eventStream.enabled: true` | 1 vCPU, autoscales to 4 replicas |
 
-Turning on event streams adds `iom-event-stream-proxy`, which takes the data plane namespace to about 14 vCPU and 25 GiB before it scales out.
+Turning on event streams adds `iom-event-stream-proxy`, which takes the data plane namespace to ~14 vCPU and ~26 GiB before it scales out.
 
 ### Sizing a Small or Evaluation Cluster
 
-On a small or evaluation cluster, lower those requests in the custom resource `spec`. These values bring the data plane namespace down to about 6 vCPU and 15 GiB:
+On a small or evaluation cluster, lower those requests in the custom resource `spec`. These values bring the data plane namespace down to ~6 vCPU and ~16 GiB:
 
 ```yaml title="Lower requests for a small cluster"
 spec:

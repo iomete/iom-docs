@@ -24,7 +24,7 @@ Each operator version bundles exactly one chart version, so the operator version
 
 Air-gapped clusters are supported on both platforms by mirroring the IOMETE images to a registry inside your network.
 
-The data plane also needs a PostgreSQL database, supported object storage and enough cluster capacity. See [Prerequisites](./prerequisites.md) for sizing.
+The data plane also needs a PostgreSQL database, supported object storage and enough cluster capacity: the IOMETE services alone request ~14 vCPU and ~24 GiB of memory. See [Prerequisites](./prerequisites.md#cluster-sizing) for sizing.
 
 ## Installing the Operator
 
