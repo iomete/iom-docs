@@ -3,7 +3,7 @@ title: IOMETE Operator
 sidebar_label: Overview
 description: The IOMETE Operator installs and manages the IOMETE data plane on Kubernetes and Red Hat OpenShift from a single custom resource.
 last_update:
-  date: 12/08/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -13,7 +13,17 @@ The IOMETE Operator installs the IOMETE data plane and keeps it running on Kuber
 
 The `spec` of an `IometeDataPlaneEnterprise` resource takes the values of the `iomete-data-plane-enterprise` Helm chart, the same values you would otherwise put in a Helm values file. The full list is on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). When you create or change the resource, the operator installs or upgrades the chart with those values. If someone edits or deletes an object the operator created, the operator puts back what the resource defines.
 
-Each operator version bundles exactly one chart version, so the operator version you install decides which IOMETE version runs. Operator 1.0.0 bundles chart 4.0.3. Upgrading the operator to a release with a newer chart upgrades every data plane it manages, while editing the custom resource changes chart values but never selects a newer chart.
+Each operator version bundles exactly one chart version, so the operator version you install decides which IOMETE version runs. Upgrading the operator to a release with a newer chart upgrades every data plane it manages, while editing the custom resource changes chart values but never selects a newer chart.
+
+### Versions in Each Operator Release
+
+Each operator release bundles one chart version and fixes the Spark versions that compute clusters and Spark jobs run:
+
+| Operator | Chart | Default Spark version | Additional Spark versions |
+| -- | -- | -- | -- |
+| 1.0.0 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
+
+The [release notes](../on-prem/release-notes/index.md) are organized by chart version. For a release that isn't in the table yet, print its versions from the operator image, as described in [Finding the Versions for Another Release](./air-gapped.md#finding-the-versions-for-another-release).
 
 ## Supported Platforms
 
@@ -35,7 +45,7 @@ You install the operator in one of two ways, depending on your platform. Both ne
 | Kubernetes | The `install.yaml` published for each release in [iomete-artifacts](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator). For 1.0.0: `https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/1.0.0/install.yaml` | `iomete-operator-system` |
 | Red Hat OpenShift | The OpenShift software catalog (OperatorHub), catalog source `certified-operators`, channel `stable`. See [Deploying IOMETE on Red Hat OpenShift](../openshift.md) | `openshift-operators` |
 
-To install the chart with Helm and manage upgrades yourself instead, follow the [On-Premises Deployment Guide](../on-prem/install.md).
+To install the chart with Helm and manage upgrades yourself instead, follow the [On-Premises Deployment Guide](../on-prem/install.md). These pages don't cover moving an existing Helm installation to the operator, so keep managing such an installation with Helm.
 
 ## Pages in This Section
 
