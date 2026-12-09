@@ -3,7 +3,7 @@ title: Install Data-Plane to Kubernetes Namespace
 sidebar_label: Install Data-Plane (Namespace)
 description: Learn how to install and connect a new Data-Plane to IOMETE Control-Plane.
 last_update:
-  date: 11/20/2026
+  date: 12/09/2026
   author: Maksym Kryvchun
 ---
 
@@ -42,6 +42,10 @@ namespaces:
   - data-plane-ns
 ```
 
+### Create the Image Pull Secret
+
+From 4.1.0, create the IOMETE image pull secret in the new namespace, as in step 2 of [Log In to the IOMETE Registry](./on-prem/install.md#log-in-to-the-iomete-registry), with `-n data-plane-ns`. Pods in the namespace can't pull IOMETE images without it. Do the same for any other secret under `docker.imagePullSecrets` in `values.yaml`.
+
 ### Create the Service Account and Role
 
 The new namespace needs `lakehouse-service-account` with its Role and RoleBinding. The same steps create the [restricted Spark identities](./on-prem/install.md#restricted-spark-identities) there, plus `iomete-workload-service-account`, which needs no cloud trust. With workload identity, have the cloud role trust the Spark identities in the new namespace before you upgrade.
@@ -70,12 +74,14 @@ If the webhook was created with `gencerts.sh`, skip this step. The `iomete.com/m
 Use the chart version you already run, so the upgrade doesn't move you to a newer release:
 
 ```shell showLineNumbers
-export IOMETE_VERSION="<chart-version>"   # the version you installed, for example 3.19.1
+export IOMETE_VERSION="<chart-version>"   # the version you installed, for example 4.1.0
 
-helm upgrade --install -n iomete-system data-plane iomete/iomete-data-plane-enterprise \
+helm upgrade --install -n iomete-system data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   -f values.yaml
 ```
+
+For versions before 4.1.0, use `iomete/iomete-data-plane-enterprise` as the chart.
 
 ### Installing 3.19.0 or Earlier
 
