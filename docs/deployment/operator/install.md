@@ -78,10 +78,9 @@ On Red Hat OpenShift, you install the operator from the software catalog (Operat
 
 You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec` takes the values of the `iomete-data-plane-enterprise` Helm chart, listed on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) (operator 1.0.0 bundles chart 4.0.3). The minimal resource below installs a data plane in the `iomete-system` namespace. For a complete example and the values the operator sets for you, see [Configuration](./configuration.md).
 
-1. **Create the namespace and the credential Secrets.** Anyone who can read the custom resource can read the values in it, so keep passwords and keys in Secrets in the data plane namespace and reference them from the resource:
+1. **Create the credential Secrets** in the data plane namespace you created in [Namespaces](./prerequisites.md#namespaces). Anyone who can read the custom resource can read the values in it, so keep passwords and keys in Secrets and reference them from the resource:
 
    ```shell
-   kubectl create namespace iomete-system
    kubectl create secret generic iomete-db-credentials --namespace iomete-system \
      --from-literal=password='<database-user-password>'
    kubectl create secret generic iomete-db-admin-credentials --namespace iomete-system \
@@ -90,7 +89,7 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
      --from-literal=secret-key='<storage-secret-key>'
    ```
 
-   The admin credentials create the IOMETE databases, and the services use the user credentials at runtime. The operator doesn't create namespaces, so also create every namespace you list in `spec.namespaces`.
+   The admin credentials create the IOMETE databases, and the services use the user credentials at runtime. `iomete-s3-credentials` is only for S3-compatible storage with access keys, so skip it for Amazon S3 with an IAM role.
 
 2. **Write the custom resource.** Save this as `data-plane.yaml`:
 
@@ -160,7 +159,13 @@ The commands below use the `iomete` resource in `iomete-system`, so replace both
      --output=jsonpath='{range .status.conditions[*]}{.type}={.status}: {.message}{"\n"}{end}'
    ```
 
-   `Deployed=True` means Helm installed the release. If `ReleaseFailed` is `True`, its message holds the Helm error. For the events and the operator's view, run `kubectl describe iometedataplaneenterprise iomete --namespace iomete-system` and read the operator log.
+   `Deployed=True` means Helm installed the release. If `ReleaseFailed` is `True`, its message holds the Helm error. When that message says `job iomete-data-plane-init failed`, the cause is in the job's log:
+
+   ```shell
+   kubectl logs job/iomete-data-plane-init --namespace iomete-system
+   ```
+
+   Fix the custom resource and apply it again. You don't need to delete anything first, because the operator retries the install by itself. For the events and the operator's view, run `kubectl describe iometedataplaneenterprise iomete --namespace iomete-system` and read the operator log.
 
 2. **Check the Helm release:**
 
@@ -168,7 +173,7 @@ The commands below use the `iomete` resource in `iomete-system`, so replace both
    helm list --namespace iomete-system
    ```
 
-   The `iomete` release shows the status `deployed`. A new install moves to revision 2 right after the first, which is expected.
+   The `iomete` release shows the status `deployed`. A first install usually moves to revision 2 within two minutes, which is expected. While that upgrade runs, the release is `pending-upgrade` and `helm list` doesn't show it; `helm list --all --namespace iomete-system` does. A reinstall that reuses the Secrets a previous install left can stay at revision 1.
 
 3. **Check the pods.** `deployed` means Helm finished, not that the workloads are healthy. Wait for every pod that hasn't completed:
 
@@ -178,15 +183,25 @@ The commands below use the `iomete` resource in `iomete-system`, so replace both
      --namespace iomete-system --timeout=10m
    ```
 
-   If the wait times out, the pods it names aren't ready and the installation is incomplete. A few pods can restart once while the services they depend on start. Look at all of them, not only the `iom-*` services: the data plane also runs `iomete-lakehouse-agent`, `metastore`, `prefect-server`, `prefect-worker-*`, `spark-history`, `spark-operator*`, `spark-proxy-server-*`, `typesense`, and an `iomete-data-plane-init` job that must reach `Completed`. Pods that stay `Pending` with `Insufficient cpu` or `Insufficient memory` mean the cluster is too small; see [Prerequisites](./prerequisites.md).
+   Run the same two commands with `--namespace <spark-namespace>` for every namespace in `spec.namespaces`, where `prefect-worker-<namespace>` and `spark-proxy-server-<namespace>` run. If a wait times out, the pods it names aren't ready and the installation is incomplete. A few pods can restart once while the services they depend on start. Look at all of them, not only the `iom-*` services: the data plane also runs `iomete-lakehouse-agent`, `metastore`, `prefect-server`, `prefect-worker-*`, `spark-history`, `spark-operator*`, `spark-proxy-server-*`, `typesense`, and an `iomete-data-plane-init` job that must reach `Completed`. Pods that stay `Pending` with `Insufficient cpu` or `Insufficient memory` mean the cluster is too small; see [Prerequisites](./prerequisites.md).
 
 ## Accessing the Console
 
 The chart creates no Ingress, Route or Istio VirtualService, so nobody outside the cluster can reach the console until you expose it. Users reach the console, the REST API and JDBC clients through the `iom-gateway` Service in the data plane namespace, on port 80, named `http`. Point your ingress at that Service and terminate HTTPS there.
 
-The entry point must serve HTTPS, because the chart's `ingress.httpsEnabled` value, `true` by default, makes the gateway build redirect and sign-in callback URLs with `https` and port 443. Serve the console over plain HTTP only if you also set `ingress.httpsEnabled: false` in the custom resource `spec`. Otherwise sign-in sends the browser to HTTPS URLs that nothing serves.
+The entry point must serve HTTPS, because the chart's `ingress.httpsEnabled` value, `true` by default, makes the gateway build redirect and sign-in callback URLs with `https` and port 443. To serve the console over plain HTTP on any hostname other than `localhost`, also set `ingress.httpsEnabled: false` in the custom resource `spec`. Otherwise sign-in sends the browser to HTTPS URLs that nothing serves.
 
 On OpenShift, create a Route instead, as described in [Accessing the Console](../openshift.md#accessing-the-console) on the OpenShift page.
+
+### Trying the Console Without an Ingress
+
+To check a new installation before you set up an ingress, forward a local port to the gateway:
+
+```shell
+kubectl port-forward svc/iom-gateway 8080:80 --namespace iomete-system
+```
+
+Then open `http://localhost:8080`. When the host is `localhost` or `127.0.0.1`, the gateway builds its URLs from the request, so this works over plain HTTP without changing `ingress.httpsEnabled`. Use it only for testing, because the forward stops when you close the command or the gateway pod restarts.
 
 ### Using Istio
 

@@ -60,7 +60,7 @@ The operator installs the data plane from a single custom resource, and Operator
 
    Each operator release bundles a new chart version, so an operator update also upgrades the data plane. For production, set the update approval to **Manual** (`installPlanApproval: Manual` in the Subscription) and approve each update, including the first install, after reading the release notes.
 
-2. **Create the data plane.** Follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`, and you can create the project with `oc new-project iomete-system` instead of `kubectl create namespace`.
+2. **Create the data plane.** Follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`. Create the data plane project first with `oc new-project iomete-system`, as described in [Namespaces](./operator/prerequisites.md#namespaces).
 
 3. **Verify the installation.** Check the custom resource, the Helm release and the pods as described in [Verifying the Installation](./operator/install.md#verifying-the-installation).
 
