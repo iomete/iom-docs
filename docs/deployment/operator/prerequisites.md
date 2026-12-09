@@ -90,7 +90,7 @@ You need:
 - **A database user for the IOMETE services,** set in `database.user`.
 - **Admin credentials,** set in `database.adminCredentials`. With them, IOMETE creates the databases and users it needs, and every database name starts with `database.prefix`.
 - **A fully qualified hostname,** such as `postgresql.iomete-system.svc.cluster.local` for a database inside the cluster. Spark jobs in other namespaces resolve the host from their own namespace, where a short name fails.
-- **The database's CA in the Java truststore** if you connect over TLS (`database.ssl.enabled: true`). See [Custom Java Truststore](../truststore.md).
+- **The database's CA in the Java truststore and in a PEM bundle** if you connect over TLS (`database.ssl.enabled: true`). Services that don't run on Java read the PEM bundle. See [Keeping Credentials in Secrets](./configuration.md#keeping-credentials-in-secrets) and [Custom Java Truststore](../truststore.md).
 
 Keep both passwords in Secrets, as [Keeping Credentials in Secrets](./configuration.md#keeping-credentials-in-secrets) describes.
 
@@ -111,7 +111,7 @@ Before you create the data plane:
 - **Give the endpoint as a fully qualified URL** with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. A short host such as `minio` resolves only inside its own namespace, and Spark jobs in the other namespaces fail with `UnknownHostException`.
 - **Add the storage CA to the Java truststore** if the endpoint uses a certificate from a private CA. See [Custom Java Truststore](../truststore.md).
 
-For Amazon S3 with IAM-based access, leave out the access keys and annotate the service account with the IAM role instead (`serviceAccount.annotations`). The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.
+For Amazon S3, also set `cloud.provider: aws` and `cloud.region` to the bucket's region. Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for AWS S3 storage` and the install stops. For IAM-based access, leave out the access keys and annotate the service account with the IAM role instead (`serviceAccount.annotations`). The role must trust `lakehouse-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, and `iomete-data-plane-init` in the data plane namespace, which the init job runs as. [Complete Example](./configuration.md#complete-example) shows these values. The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.
 
 ## Namespaces
 

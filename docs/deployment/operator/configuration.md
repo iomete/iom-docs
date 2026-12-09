@@ -53,7 +53,7 @@ Create the credentials as Secrets and reference them from the `spec`:
 | Private registry credentials | `docker.imagePullSecrets` |
 | Java truststore with your CA certificates | `javaTrustStore.secretName` |
 
-The [complete example](#complete-example) uses the Secrets below. Create them in the data plane namespace before you apply it. To build `truststore.jks`, follow [Custom Java Truststore](../truststore.md).
+The [complete example](#complete-example) uses the Secrets below. Create them in the data plane namespace before you apply it. To build `truststore.jks` and the PEM bundle `ca.crt`, follow [Custom Java Truststore](../truststore.md). Both hold the public root CAs plus your private CAs, such as your database's CA.
 
 ```shell
 kubectl create secret generic iomete-db-credentials --namespace iomete-system \
@@ -65,7 +65,7 @@ kubectl create secret generic iomete-s3-credentials --namespace iomete-system \
 kubectl create secret docker-registry iomete-registry --namespace iomete-system \
   --docker-server=iomete.azurecr.io --docker-username='<username>' --docker-password='<password>'
 kubectl create secret generic java-truststore --namespace iomete-system \
-  --from-file=truststore.jks=<truststore-path>
+  --from-file=truststore.jks=<truststore-path> --from-file=ca.crt=<ca-bundle-path>
 ```
 
 On OpenShift, `oc` accepts the same commands.
@@ -145,6 +145,7 @@ spec:
     enabled: true
     secretName: java-truststore
     fileName: truststore.jks
+    caCertFileName: ca.crt
     password: "<truststore-password>"
   namespaces:
     - <spark-namespace>
@@ -160,8 +161,23 @@ Replace:
 
 Adapt it to your environment:
 
-- `mode: verify-full` needs PostgreSQL with TLS and a server certificate that the truststore trusts. For a database without TLS, set `ssl.enabled: false`.
-- The storage block fits S3-compatible storage. For Amazon S3, Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
+- `mode: verify-full` needs PostgreSQL with TLS and a server certificate that both `truststore.jks` and `ca.crt` trust. Services that don't run on Java, such as `iom-socket`, can't read `truststore.jks` and read the `ca.crt` that `javaTrustStore.caCertFileName` names instead. Without it, `iom-socket` restarts in a loop with `self-signed certificate in certificate chain` when the server certificate comes from a CA outside the public root CAs, such as a private CA or the Amazon RDS CA. For a database without TLS, set `ssl.enabled: false`.
+- The storage block fits S3-compatible storage. For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. `aws_s3` requires the `cloud` values, as [Object Storage](./prerequisites.md#object-storage) explains. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
+
+  ```yaml
+  spec:
+    storage:
+      type: aws_s3
+      bucketName: <bucket>
+    cloud:
+      provider: aws
+      region: <bucket-region>
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: <iam-role-arn>
+  ```
+
+  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 - Remove `docker.imagePullSecrets` if your registry allows anonymous pulls, and set `docker.repo` if you pull from a mirror.
 - For high availability, set replicas, autoscaling and resources per service under `services`, and dedicate nodes with `controlPlaneNodeSelector` and `dataPlaneNodeSelector`. The chart reference lists these values.
 
