@@ -13,7 +13,7 @@ This page covers IOMETE Operator 1.0.x on Kubernetes and Red Hat OpenShift. You 
 
 - A container registry inside your network that every cluster node can pull from. If its certificate comes from a private CA, the nodes must trust that CA.
 - A host that can reach `iomete.azurecr.io`, with `skopeo` installed. Every image on this page pulls anonymously, so this host needs no IOMETE credentials.
-- On OpenShift, also the `oc-mirror` plugin v2 and your Red Hat pull secret, which `oc-mirror` needs to read the `certified-operators` catalog from `registry.redhat.io`.
+- On OpenShift, also a Linux host with the `oc-mirror` plugin v2, which Red Hat publishes for Linux only, and your Red Hat pull secret, which `oc-mirror` needs to read the `certified-operators` catalog from `registry.redhat.io`.
 
 The examples use `registry.example.com/iomete` as the mirror prefix, the path under which the IOMETE images live in your registry. Replace it with your own registry host and path.
 
@@ -83,6 +83,19 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    skopeo login registry.example.com
    ```
 
+   Some registries, such as Amazon ECR, don't create a repository on the first push, so create one for each image name under your prefix first. For ECR, log in with a token instead of a password, then create the repositories:
+
+   ```shell
+   aws ecr get-login-password --region <region> \
+     | skopeo login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com
+
+   sed -E 's/@.*//; s/:[^:/]*$//; s|.*/||' iomete-images.list | sort -u | while read -r name; do
+     aws ecr create-repository --region <region> --repository-name "iomete/$name"
+   done
+   ```
+
+   Replace `<region>` and `<account>` with your registry's AWS region and account ID, and `iomete` with the path of your mirror prefix.
+
 3. **Copy the images.** `copy_image` takes a line of the list and a target. It copies the image by its digest when the line has one, and writes it under the same name and tag below the target:
 
    ```shell
@@ -97,7 +110,7 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    while read -r image; do copy_image "$image" "docker://$MIRROR"; done < iomete-images.list
    ```
 
-   `--all` copies every architecture of an image, and `--preserve-digests` makes `skopeo` fail instead of writing an image whose digest differs. The Spark images are several gigabytes each, so the first run takes a while.
+   `--all` copies every architecture of an image, and `--preserve-digests` makes `skopeo` fail instead of writing an image whose digest differs. For operator 1.0.0 the images add up to about 35 GB, most of it Spark, so run the copy from a host with a fast link to your registry.
 
 4. **Check the result.** The digest of a mirrored image matches the one in the list, for example `iom-core`:
 
@@ -145,7 +158,7 @@ kubectl create secret docker-registry iomete-registry --namespace iomete-system 
   --docker-server=registry.example.com --docker-username='<username>' --docker-password='<password>'
 ```
 
-If your registry allows anonymous pulls, leave out `imagePullSecrets` and the Secret. On OpenShift, the cluster-wide pull secret you set in the next section already covers these pulls. For the rest of the resource, see [Configuration](./configuration.md).
+If your registry allows anonymous pulls, leave out `imagePullSecrets` and the Secret. On Amazon EKS with ECR in the same account, the nodes pull with their IAM role when it can read the repositories, so you can leave them out as well. An ECR token in a pull Secret expires after 12 hours, so don't rely on one. On OpenShift, the cluster-wide pull secret you set in the next section already covers these pulls. For the rest of the resource, see [Configuration](./configuration.md).
 
 ## OpenShift
 
@@ -188,7 +201,7 @@ On OpenShift, `oc-mirror` copies the operator catalog, the operator bundle and t
 
    The update rolls out to every node, which can take a few minutes.
 
-4. **Point the cluster at the mirror.** Turn off the default catalog sources, which can't reach the internet, then apply what `oc-mirror` generated: an `ImageDigestMirrorSet` (IDMS) that redirects pulls from `iomete.azurecr.io` to your registry, and a `CatalogSource` for the mirrored catalog:
+4. **Point the cluster at the mirror.** Turn off the default catalog sources, which can't reach the internet, then apply what `oc-mirror` generated: an `ImageDigestMirrorSet` (IDMS) that redirects pulls from `iomete.azurecr.io` and `registry.connect.redhat.com` to your registry, a `CatalogSource` for the mirrored catalog and a `ClusterCatalog`, which only the newer OLM v1 uses:
 
    ```shell
    oc patch OperatorHub cluster --type json \
@@ -196,7 +209,7 @@ On OpenShift, `oc-mirror` copies the operator catalog, the operator bundle and t
    oc apply -f oc-mirror-workspace/working-dir/cluster-resources/
    ```
 
-   Note the name of the new catalog source:
+   Note the name of the new catalog source, such as `cs-certified-operator-index-v4-22` for the `v4.22` catalog in your image set configuration:
 
    ```shell
    oc get catalogsource --namespace openshift-marketplace
