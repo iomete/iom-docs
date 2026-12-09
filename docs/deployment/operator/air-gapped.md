@@ -297,7 +297,7 @@ On Kubernetes, you install the operator from the release's `install.yaml` as usu
 
 ## Upgrading an Air-Gapped Installation
 
-An upgrade or a rollback in an air-gapped cluster follows [Upgrading the Operator](./operations.md#upgrading-the-operator) and [Rolling Back](./operations.md#rolling-back) in Operations, with three differences: the images of the target release must be in your mirror first, the operator comes from your mirror, and the Spark Operator CRDs come from the connected host.
+An upgrade in an air-gapped cluster follows [Upgrading the Operator](./operations.md#upgrading-the-operator) in Operations, with three differences: the images of the target release must be in your mirror first, the operator comes from your mirror, and the Spark Operator CRDs come from the connected host.
 
 1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Build its list as in [Mirroring the Images](#mirroring-the-images), with that chart's `images.list` and that release's extra images, and copy them. Leave the images of the release you run in the mirror, so that you can roll back to it.
 2. **Apply changed CRDs from the connected host.** If the release notes say the Spark Operator CRDs changed, run the `helm pull` command from [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds) on the connected host, move the `chart-<chart-version>` directory inside your network, and run the `kubectl apply` command there.
@@ -327,8 +327,6 @@ Don't apply the published `install.yaml` directly. It points the operator at `io
    ```
 
 4. **Approve the update** as described in [Upgrading on OpenShift](./operations.md#upgrading-on-openshift). The catalog source keeps its name while the catalog tag stays the same, so the Subscription needs no change.
-
-OLM has no rollback, as [Rolling Back on OpenShift](./operations.md#rolling-back-on-openshift) explains. To install an earlier version again, its bundle must be in the mirrored catalog, so keep `minVersion` at or below that version.
 
 ## Images You Choose
 

@@ -1,13 +1,13 @@
 ---
 title: Operating the IOMETE Operator
 sidebar_label: Operations
-description: Check the health of the IOMETE Operator and its data planes, upgrade, roll back and uninstall.
+description: Check the health of the IOMETE Operator and its data planes, upgrade and uninstall.
 last_update:
   date: 12/09/2026
   author: Abhishek Pathania
 ---
 
-This page covers running the IOMETE Operator once it's installed: checking that it's healthy, upgrading it, rolling back and removing it. The commands use `kubectl` and the `iomete-system` data plane namespace, so replace that with your own namespace. On OpenShift, `oc` takes the same arguments, and the operator runs in `openshift-operators` instead of `iomete-operator-system`.
+This page covers running the IOMETE Operator once it's installed: checking that it's healthy, upgrading it and removing it. The commands use `kubectl` and the `iomete-system` data plane namespace, so replace that with your own namespace. On OpenShift, `oc` takes the same arguments, and the operator runs in `openshift-operators` instead of `iomete-operator-system`.
 
 ## Checking Health
 
@@ -103,7 +103,7 @@ Each operator release bundles exactly one chart version, so upgrading the operat
 Before you upgrade:
 
 1. **Read the release notes.** Find the chart version the new operator release bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
-2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and [rolling back](#rolling-back) past that needs a backup taken before the upgrade.
+2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and going back to the previous version after that needs a backup taken before the upgrade.
 3. **Apply changed CRDs.** If the release notes say the Spark Operator CRDs changed, apply them first, as described in [Upgrading the Spark Operator CRDs](#upgrading-the-spark-operator-crds).
 
 ### Upgrading on Kubernetes
@@ -158,58 +158,6 @@ kubectl apply --server-side --force-conflicts \
 ```
 
 Replace `<chart-version>` with the chart version the new operator release bundles, from [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). In an air-gapped cluster, run `helm pull` on a connected host, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation). The CRD files are too large for a client-side apply, so the apply has to be server-side. `--force-conflicts` lets `kubectl` take over the fields the operator set when it created the CRDs, and without it `kubectl` refuses the change. CRDs are cluster-wide, so this updates them for every data plane on the cluster.
-
-## Rolling Back
-
-When the previous release bundles an older chart, rolling back the operator also rolls back every data plane it manages, because the older operator installs its own bundled chart. The database is what limits a rollback. IOMETE services refuse to start when the database holds migrations from a newer version than their images, so if the newer version migrated the database, the older services fail until you restore the backup you took before the upgrade. Anything written after that backup is lost. To check, read the logs of a service that doesn't start, such as `iom-core`:
-
-```shell
-kubectl logs deployment/iom-core --namespace iomete-system
-```
-
-If you'd rather keep the data written since the upgrade, stay on the newer release and contact IOMETE support for a fix.
-
-In an air-gapped cluster, the images of the release you roll back to must still be in your mirror, and on Kubernetes you apply its `install.yaml` through Kustomize, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation).
-
-### Rolling Back on Kubernetes
-
-Apply the `install.yaml` of the release you ran before:
-
-```shell
-export OPERATOR_VERSION="<previous-version>"
-
-kubectl apply -f "https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/${OPERATOR_VERSION}/install.yaml"
-```
-
-The older operator then Helm-upgrades every data plane to its own chart. Two things stay as the newer release left them: CRDs you applied for the newer chart, and any object that only the newer `install.yaml` created, because `kubectl apply` doesn't delete objects missing from the file.
-
-### Rolling Back on OpenShift
-
-OLM has no rollback and doesn't support downgrading an installed operator. It only moves forward, and a fix ships as a newer version. Manual approval is your protection here: nothing reaches the cluster until you approve it, so approve an update only after reading its release notes, in a maintenance window, with a fresh database backup.
-
-If an approved update causes problems, contact IOMETE support, and approve the fixed release the same way once it's in the catalog.
-
-To run the previous version again, remove the operator and install that version, ideally with IOMETE support:
-
-1. Uninstall the operator as described in [Removing the Operator on OpenShift](#removing-the-operator-on-openshift), but don't delete any data plane and don't delete the CRD. OLM leaves the CRD and the custom resources in place, and the data planes keep running without an operator.
-2. Create the Subscription again with `startingCSV` set to the previous version and `installPlanApproval: Manual`:
-
-   ```yaml
-   apiVersion: operators.coreos.com/v1alpha1
-   kind: Subscription
-   metadata:
-     name: iomete-operator
-     namespace: openshift-operators
-   spec:
-     channel: stable
-     name: iomete-operator
-     source: certified-operators
-     sourceNamespace: openshift-marketplace
-     installPlanApproval: Manual
-     startingCSV: iomete-operator.v<previous-version>
-   ```
-
-3. Approve its InstallPlan. OLM installs the previous version and keeps it there until you approve a newer one, and the operator Helm-upgrades every data plane to its own chart.
 
 ## Uninstalling
 
@@ -267,7 +215,7 @@ Removing the operator with `install.yaml` deletes the `IometeDataPlaneEnterprise
 
 ### Removing the Operator on OpenShift
 
-In the web console, open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator** and select **Uninstall Operator** from the **Actions** list. If the dialog offers to delete all operand instances, leave it unchecked. It deletes every data plane, and [Rolling Back on OpenShift](#rolling-back-on-openshift) keeps them running. To use the CLI instead, delete the Subscription and the ClusterServiceVersion:
+In the web console, open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator** and select **Uninstall Operator** from the **Actions** list. If the dialog offers to delete all operand instances, leave it unchecked. It deletes every data plane. To use the CLI instead, delete the Subscription and the ClusterServiceVersion:
 
 ```shell
 oc delete subscription iomete-operator --namespace openshift-operators

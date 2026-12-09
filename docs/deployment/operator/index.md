@@ -55,4 +55,4 @@ To install the chart with Helm and manage upgrades yourself instead, follow the 
 | [Install](./install.md) | Installing the operator on Kubernetes or OpenShift, verifying the installation, reaching the console and removing the operator |
 | [Configuration](./configuration.md) | How the custom resource maps to chart values, keeping credentials in Secrets and a complete example |
 | [Air-Gapped Installation](./air-gapped.md) | Mirroring the images and pointing IOMETE at your registry |
-| [Operations](./operations.md) | Checking health, upgrading, rolling back and uninstalling |
+| [Operations](./operations.md) | Checking health, upgrading and uninstalling |
