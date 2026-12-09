@@ -3,8 +3,8 @@ title: Custom Java Truststore
 sidebar_label: Custom Java Truststore
 description: Create and use a `truststore.jks` file with custom CA certificates to prevent certificate errors when accessing known websites.
 last_update:
-  date: 04/28/2024
-  author: Vusal Dadalov
+  date: 12/09/2026
+  author: Abhishek Pathania
 ---
 **Creating and Using `truststore.jks` with Custom CA Certificates**
 
@@ -40,7 +40,7 @@ keytool -import -alias your_ca -keystore truststore.jks \
 `keytool -import` reads only the first certificate in a file. A CA bundle with several certificates, such as an Amazon RDS regional bundle, needs one import per certificate, so split it first:
 
 ```bash
-awk '/BEGIN CERTIFICATE/ {n++} {print > ("your_ca-" n ".pem")}' your_ca.pem
+awk '/BEGIN CERTIFICATE/ {n++} n {print > ("your_ca-" n ".pem")}' your_ca.pem
 for cert in your_ca-*.pem; do
   keytool -import -alias "${cert%.pem}" -keystore truststore.jks \
     -file "$cert" -storepass changeit -noprompt

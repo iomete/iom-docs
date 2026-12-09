@@ -3,7 +3,7 @@ title: Configuring a Data Plane with the IOMETE Operator
 sidebar_label: Configuration
 description: How the IometeDataPlaneEnterprise custom resource maps to chart values, which values the operator sets and how to keep credentials in Secrets.
 last_update:
-  date: 12/08/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -11,9 +11,9 @@ You configure a data plane through the `spec` of its `IometeDataPlaneEnterprise`
 
 ## How the Custom Resource Maps to Chart Values
 
-The `spec` is a Helm values file in YAML form. Every key under `spec` is the chart value at the same path, so `spec.database.host` sets `database.host`, and any value you leave out keeps the default of the chart the operator bundles. Operator 1.0.0 bundles chart 4.0.3.
+The `spec` is a Helm values file in YAML form. Every key under `spec` is the chart value at the same path, so `spec.database.host` sets `database.host`, and any value you leave out keeps the default of the chart the operator bundles. [Versions in Each Operator Release](./index.md#versions-in-each-operator-release) lists the chart version of each operator release.
 
-The full list of values, with their defaults and the chart README, is on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). Select the chart version your operator bundles, because values change between chart versions. To print the defaults of that version instead:
+The full list of values, with their defaults and the chart README, is on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). Select the chart version your operator bundles, because values change between chart versions. To print the defaults of that version instead, here chart 4.0.3 for operator 1.0.0:
 
 ```shell
 helm show values iomete-data-plane-enterprise --repo https://chartmuseum.iomete.com --version 4.0.3
@@ -23,7 +23,7 @@ The operator installs the chart as a Helm release in the namespace of the custom
 
 ## Values the Operator Always Sets
 
-The operator sets these values on every install and upgrade, on top of the `spec`:
+The operator sets these values on every install and upgrade, on top of the `spec`. The Spark versions shown are those of operator 1.0.0, and [Versions in Each Operator Release](./index.md#versions-in-each-operator-release) lists them for each release:
 
 | Value | Set by the operator | Chart default |
 | -- | -- | -- |
@@ -36,7 +36,7 @@ The operator sets these values on every install and upgrade, on top of the `spec
 The operator's values replace yours, so setting any of them in the `spec` has no effect. For you, that means:
 
 - **The chart creates its own service accounts, RBAC, Spark webhook and CRDs.** IOMETE services and Spark workloads can't start without them, so the steps the chart README describes for administrator-managed resources don't apply to operator installs.
-- **The Spark versions are fixed per operator release.** Compute clusters and Spark jobs run Spark 4.2.1-v1 by default, with 3.5.9-v1 also available. These are the Spark images that run as an arbitrary user ID, which OpenShift assigns to every pod. A later operator release can change them.
+- **The Spark versions are fixed per operator release.** Compute clusters and Spark jobs run the default and additional Spark versions listed for your release in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). These are the Spark images that run as an arbitrary user ID, which OpenShift assigns to every pod. A later operator release can change them.
 - **Leave `argocd` unset.** The chart rejects `argocd: true` together with `webhook.create: true`, so the install fails.
 
 ## Keeping Credentials in Secrets
@@ -63,18 +63,20 @@ kubectl create secret generic iomete-db-admin-credentials --namespace iomete-sys
 kubectl create secret generic iomete-s3-credentials --namespace iomete-system \
   --from-literal=secret-key='<storage-secret-key>'
 kubectl create secret docker-registry iomete-registry --namespace iomete-system \
-  --docker-server=iomete.azurecr.io --docker-username='<username>' --docker-password='<password>'
+  --docker-server=<registry-host> --docker-username='<username>' --docker-password='<password>'
 kubectl create secret generic java-truststore --namespace iomete-system \
   --from-file=truststore.jks=<truststore-path> --from-file=ca.crt=<ca-bundle-path>
 ```
 
 On OpenShift, `oc` accepts the same commands.
 
+IOMETE images pull anonymously from `iomete.azurecr.io`, so `iomete-registry` is only for a mirror or private registry that needs credentials, with `<registry-host>` set to its host. Skip it otherwise.
+
 The chart doesn't copy Secrets between namespaces, so also create `iomete-registry` and `java-truststore` in every namespace in `spec.namespaces`. Spark pods there use `iomete-registry` to pull images.
 
 Two values still go in the custom resource, because the chart can't read them from a Secret:
 
-- `adminUser.temporaryPassword`: the administrator must change it at first login, so it is valid only until then.
+- `adminUser.temporaryPassword`: it stays readable in the resource until the administrator changes the password in the console, as described in [Signing In for the First Time](./install.md#signing-in-for-the-first-time). IOMETE reads it only to create the administrator, so after that change it no longer signs anyone in.
 - `javaTrustStore.password`: it protects the truststore, which holds only public CA certificates.
 
 ### Secret Names the Chart Reserves
@@ -96,7 +98,7 @@ The chart creates Secrets of its own: `job-orchestrator-config` in every IOMETE 
 
 ## Complete Example
 
-This custom resource is a starting point for production. It keeps every credential in the Secrets from [Keeping Credentials in Secrets](#keeping-credentials-in-secrets), connects to PostgreSQL over TLS, pulls images with registry credentials and runs Spark workloads in one more namespace. Every value it leaves out keeps the chart default, including the service resources sized in [Cluster Sizing](./prerequisites.md#cluster-sizing).
+This custom resource is a starting point for production. It keeps every credential in the Secrets from [Keeping Credentials in Secrets](#keeping-credentials-in-secrets), connects to PostgreSQL over TLS, pulls images from a registry that needs credentials and runs Spark workloads in one more namespace. Every value it leaves out keeps the chart default, including the service resources sized in [Cluster Sizing](./prerequisites.md#cluster-sizing).
 
 ```yaml title="data-plane.yaml"
 apiVersion: charts.iomete.com/v1
@@ -153,7 +155,7 @@ spec:
 
 Replace:
 
-- `<admin-email>` and `<temporary-password>`: the first administrator's email and the password they change at first login.
+- `<admin-email>` and `<temporary-password>`: the first administrator's email and first password. Change the password in the console right after the first sign-in, as described in [Signing In for the First Time](./install.md#signing-in-for-the-first-time).
 - `<postgresql-host>`, `<database-user>` and `<database-admin-user>`: the fully qualified database host and the two database users from [PostgreSQL](./prerequisites.md#postgresql).
 - `<bucket>`, `<s3-endpoint-url>` and `<storage-access-key>`: the bucket you created, the storage endpoint as a fully qualified URL with scheme and port, and the access key that goes with the secret key in `iomete-s3-credentials`.
 - `<truststore-password>`: the password of `truststore.jks`.
@@ -177,8 +179,8 @@ Adapt it to your environment:
         eks.amazonaws.com/role-arn: <iam-role-arn>
   ```
 
-  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
-- Remove `docker.imagePullSecrets` if your registry allows anonymous pulls, and set `docker.repo` if you pull from a mirror.
+  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) and the `cloud` values in [Object Storage](./prerequisites.md#object-storage), which these storage types also need.
+- `docker.imagePullSecrets` is for a mirror or private registry that needs credentials. With the default registry, `iomete.azurecr.io`, images pull anonymously, so remove `docker.imagePullSecrets` and skip `iomete-registry`. For a mirror, also set `docker.repo`, as described in [Pointing IOMETE at the Mirror](./air-gapped.md#pointing-iomete-at-the-mirror).
 - For high availability, set replicas, autoscaling and resources per service under `services`, and dedicate nodes with `controlPlaneNodeSelector` and `dataPlaneNodeSelector`. The chart reference lists these values.
 
 Apply the resource. It sets `metadata.namespace`, so don't pass `--namespace`:
