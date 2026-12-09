@@ -339,7 +339,7 @@ helm upgrade --install -n iomete-system data-plane \
   -f example-data-plane-values.yaml
 ```
 
-Run the same command later to upgrade.
+Run the same command later to upgrade. When you upgrade from a version before 4.1.0, first [log in to the IOMETE registry](#log-in-to-the-iomete-registry), create the pull secret and add it to your values file, or pods fail with `ImagePullBackOff`.
 
 ### Configure ISTIO Ingress Gateway
 
