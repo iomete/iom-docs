@@ -12,7 +12,7 @@ In an air-gapped cluster, the nodes can't reach `iomete.azurecr.io`, so they pul
 This page covers IOMETE Operator 1.0.x on Kubernetes and Red Hat OpenShift. You need:
 
 - A container registry inside your network that every cluster node can pull from. If its certificate comes from a private CA, the nodes must trust that CA.
-- A host that can reach `iomete.azurecr.io`, with `skopeo` installed. Every image on this page pulls anonymously, so this host needs no IOMETE credentials.
+- A host that can reach `iomete.azurecr.io`, with `skopeo`, `git` and `make` installed. Every image on this page pulls anonymously, so this host needs no IOMETE credentials.
 - On OpenShift, also a Linux host with the `oc-mirror` plugin v2, which Red Hat publishes for Linux only, and your Red Hat pull secret, which `oc-mirror` needs to read the `certified-operators` catalog from `registry.redhat.io`.
 
 The examples use `registry.example.com/iomete` as the mirror prefix, the path under which the IOMETE images live in your registry. Replace it with your own registry host and path.
@@ -21,7 +21,7 @@ The examples use `registry.example.com/iomete` as the mirror prefix, the path un
 
 Each operator release bundles one chart version, and that chart decides which images the data plane runs. Find the chart version of your operator release in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). The [iomete-deployment](https://github.com/iomete/iomete-deployment/tree/main/on-prem/helm/docker-images) repository publishes an `images.list` for each chart version, at `on-prem/helm/docker-images/<chart-version>/images.list`, with every image pinned by tag and digest. For operator 1.0.0, that's [`4.0.3/images.list`](https://github.com/iomete/iomete-deployment/blob/main/on-prem/helm/docker-images/4.0.3/images.list).
 
-Mirror the images in the list. It holds the IOMETE services, Jupyter and the marketplace job versions that the chart release points to. It also holds the chart's own default Spark images, `spark` and `spark-py` `4.1.3-v3` and `spark` `3.5.7-v7` in chart 4.0.3, which an operator install never runs because the operator replaces those Spark versions. You can leave them out, which saves several gigabytes. For operator 1.0.0, add these images, which the list leaves out:
+Mirror the images in the list. It holds the IOMETE services, Jupyter and the marketplace job versions that the chart release points to. It also holds the chart's own default Spark images, `spark` and `spark-py` `4.1.3-v3` and `spark` `3.5.7-v7` in chart 4.0.3, which an operator install never runs because the operator replaces those Spark versions. The steps below copy them anyway, because they mirror the list as published. For operator 1.0.0, add these images, which the list leaves out:
 
 | Image | Why you need it |
 | -- | -- |
@@ -54,13 +54,13 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
 
 `skopeo copy` copies an image from registry to registry with its digest unchanged, so each image in your mirror is byte for byte the one IOMETE released. The steps below run on the host that reaches `iomete.azurecr.io` and need `bash`.
 
-1. **Build the list of images.** Download the chart's list and append the images it leaves out:
+1. **Get the image lists.** Clone the [iomete-deployment](https://github.com/iomete/iomete-deployment) repository, which holds the chart's `images.list` and a `Makefile` that copies it, and write the images the list leaves out to `extra-images.list`:
 
    ```shell
-   curl -fsSL -o iomete-images.list \
-     https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-prem/helm/docker-images/4.0.3/images.list
+   git clone --depth 1 https://github.com/iomete/iomete-deployment.git
+   cd iomete-deployment/on-prem/helm/docker-images
 
-   cat >> iomete-images.list <<'EOF'
+   cat > extra-images.list <<'EOF'
    iomete.azurecr.io/iomete/spark:4.2.1-v1
    iomete.azurecr.io/iomete/spark-py:4.2.1-v1
    iomete.azurecr.io/iomete/spark:3.5.9-v1
@@ -69,12 +69,7 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    EOF
    ```
 
-   On OpenShift, you can leave out the last line, because `oc-mirror` copies the operator image. To leave out the chart's own Spark images, which an operator install never runs, filter them from the list:
-
-   ```shell
-   grep -v -E '/spark(-py)?:(4\.1\.3-v3|3\.5\.7-v7)@' iomete-images.list > iomete-images.tmp \
-     && mv iomete-images.tmp iomete-images.list
-   ```
+   On OpenShift, you can leave out the last line, because `oc-mirror` copies the operator image.
 
 2. **Log in to your registry:**
 
@@ -88,17 +83,19 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    aws ecr get-login-password --region <region> \
      | skopeo login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com
 
-   sed -E 's/@.*//; s/:[^:/]*$//; s|.*/||' iomete-images.list | sort -u | while read -r name; do
+   sed -E 's/@.*//; s/:[^:/]*$//; s|.*/||' 4.0.3/images.list extra-images.list | sort -u | while read -r name; do
      aws ecr create-repository --region <region> --repository-name "iomete/$name" || true
    done
    ```
 
    Replace `<region>` and `<account>` with your registry's AWS region and account ID, and `iomete` with the path of your mirror prefix. `|| true` lets the loop carry on past repositories that already exist, such as on a rerun for a new release.
 
-3. **Copy the images.** `copy_image` takes a line of the list and a target. It copies the image by its digest when the line has one, and writes it under the same name and tag below the target:
+3. **Copy the images.** The `Makefile` copies every image in `4.0.3/images.list` by its digest. Its [readme](https://github.com/iomete/iomete-deployment/blob/main/on-prem/helm/docker-images/readme.md) explains `DRY_RUN=1`, which prints the copy commands without running them, and `COPY_FLAGS`, for example for a registry with a self-signed certificate. `copy_image` copies the extra images the same way: it takes a line of a list and a target, copies the image by its digest when the line has one, and writes it under the same name and tag below the target:
 
    ```shell
    export MIRROR=registry.example.com/iomete
+
+   make VERSION=4.0.3 TARGET_REPO="$MIRROR"
 
    copy_image() {
      local ref=${1%@*} src=${1%@*}
@@ -106,7 +103,7 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
      skopeo copy --all --preserve-digests "docker://$src" "$2/${ref##*/}"
    }
 
-   while read -r image; do copy_image "$image" "docker://$MIRROR"; done < iomete-images.list
+   while read -r image; do copy_image "$image" "docker://$MIRROR"; done < extra-images.list
    ```
 
    `--all` copies every architecture of an image, and `--preserve-digests` makes `skopeo` fail instead of writing an image whose digest differs. For operator 1.0.0 the images add up to about 35 GB, most of it Spark, so run the copy from a host with a fast link to your registry.
@@ -117,13 +114,15 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    skopeo inspect --override-os linux --format '{{.Digest}}' docker://$MIRROR/iom-core:4.0.3
    ```
 
-   The output is `sha256:2daededfea6f68c0a2da69f004700a52fda3728f330ee48d76a0aeed147fd8bb`, the digest of `iom-core` in `images.list`.
+   The output is `sha256:2daededfea6f68c0a2da69f004700a52fda3728f330ee48d76a0aeed147fd8bb`, the digest of `iom-core` in `4.0.3/images.list`.
 
 ### Mirroring Through a Transfer Disk
 
-If no host reaches both `iomete.azurecr.io` and your registry, copy the images to a disk first and from there to the registry. On the connected host, with `copy_image` defined as above, write one OCI layout directory per image to the disk:
+If no host reaches both `iomete.azurecr.io` and your registry, copy the images to a disk first and from there to the registry. The `Makefile` copies only from registry to registry, so use `copy_image` for every image. On the connected host, with `copy_image` defined as above, combine the two lists and write one OCI layout directory per image to the disk:
 
 ```shell
+cat 4.0.3/images.list extra-images.list > iomete-images.list
+
 while read -r image; do copy_image "$image" oci:/mnt/transfer; done < iomete-images.list
 ```
 
@@ -299,7 +298,7 @@ On Kubernetes, you install the operator from the release's `install.yaml` as usu
 
 An upgrade in an air-gapped cluster follows [Upgrading the Operator](./operations.md#upgrading-the-operator) in Operations, with three differences: the images of the target release must be in your mirror first, the operator comes from your mirror, and the Spark Operator CRDs come from the connected host.
 
-1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Build its list as in [Mirroring the Images](#mirroring-the-images), with that chart's `images.list` and that release's extra images, and copy them. Leave the images of the release you run in the mirror, so that you can roll back to it.
+1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Run `git pull` in your clone of iomete-deployment, then copy the images as in [Mirroring the Images](#mirroring-the-images), with `VERSION` set to that chart version and that release's extra images in `extra-images.list`.
 2. **Apply changed CRDs from the connected host.** If the release notes say the Spark Operator CRDs changed, run the `helm pull` command from [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds) on the connected host, move the `chart-<chart-version>` directory inside your network, and run the `kubectl apply` command there.
 3. **Update the operator** as described below for your platform, then [verify each data plane](./install.md#verifying-the-installation).
 
