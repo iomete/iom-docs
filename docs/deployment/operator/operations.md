@@ -3,7 +3,7 @@ title: Operating the IOMETE Operator
 sidebar_label: Operations
 description: Check the health of the IOMETE Operator and its data planes, upgrade, roll back and uninstall.
 last_update:
-  date: 12/08/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -44,7 +44,8 @@ kubectl logs deployment/iomete-operator-controller-manager --namespace iomete-op
 If the operator keeps restarting, check why its container last stopped:
 
 ```shell
-kubectl describe pods --namespace iomete-operator-system --selector control-plane=controller-manager
+kubectl describe pods --namespace iomete-operator-system \
+  --selector control-plane=controller-manager,app.kubernetes.io/name=iomete-operator
 ```
 
 If `Last State` shows `OOMKilled`, raise its memory limit as described in [Runtime and Availability](#runtime-and-availability).
@@ -77,6 +78,8 @@ The operator pod requests 250m CPU and 64Mi memory and is limited to 1000m CPU a
 - **On OpenShift**, set them in `spec.config.resources` of the operator's Subscription.
 - **On Kubernetes**, download `install.yaml`, raise the limits of the `manager` container in the `iomete-operator-controller-manager` Deployment and apply your copy. Make the same change again in the `install.yaml` of every later upgrade.
 
+[Raising the Operator's Resource Limits](./install.md#raising-the-operators-resource-limits) shows both, with example values.
+
 ## Manual Changes to Data Plane Objects
 
 Manage the data plane through its custom resource. If someone edits or deletes an object the operator created, the operator puts back what the custom resource defines, usually within seconds. Fields the chart doesn't set, such as an added annotation, are left alone.
@@ -95,11 +98,11 @@ kubectl annotate iometedataplaneenterprise <name> --namespace iomete-system \
 
 ## Upgrading the Operator
 
-Each operator release bundles exactly one chart version, so upgrading the operator is how you upgrade IOMETE. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages. Each upgrade runs the `iomete-data-plane-init` job again, and some pods restart once because their configuration changed, so plan a maintenance window. Editing the custom resource changes chart values but never selects a newer chart.
+Each operator release bundles exactly one chart version, so upgrading the operator is how you upgrade IOMETE. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages. Each upgrade runs the `iomete-data-plane-init` job again, and some pods restart once because their configuration changed, so plan a maintenance window. Editing the custom resource changes chart values but never selects a newer chart. In an air-gapped cluster, follow [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation), which adds mirroring the new release first.
 
 Before you upgrade:
 
-1. **Read the release notes.** Find out which chart version the new operator release bundles, and read the [release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog names the chart version.
+1. **Read the release notes.** Find the chart version the new operator release bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
 2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and [rolling back](#rolling-back) past that needs a backup taken before the upgrade.
 3. **Apply changed CRDs.** If the release notes say the Spark Operator CRDs changed, apply them first, as described in [Upgrading the Spark Operator CRDs](#upgrading-the-spark-operator-crds).
 
@@ -154,7 +157,7 @@ kubectl apply --server-side --force-conflicts \
   -f "chart-$CHART_VERSION"/iomete-data-plane-enterprise/charts/operator-crds/crds/
 ```
 
-Replace `<chart-version>` with the chart version the new operator release bundles. The CRD files are too large for a client-side apply, so the apply has to be server-side. `--force-conflicts` lets `kubectl` take over the fields the operator set when it created the CRDs, and without it `kubectl` refuses the change. CRDs are cluster-wide, so this updates them for every data plane on the cluster.
+Replace `<chart-version>` with the chart version the new operator release bundles, from [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). In an air-gapped cluster, run `helm pull` on a connected host, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation). The CRD files are too large for a client-side apply, so the apply has to be server-side. `--force-conflicts` lets `kubectl` take over the fields the operator set when it created the CRDs, and without it `kubectl` refuses the change. CRDs are cluster-wide, so this updates them for every data plane on the cluster.
 
 ## Rolling Back
 
@@ -165,6 +168,8 @@ kubectl logs deployment/iom-core --namespace iomete-system
 ```
 
 If you'd rather keep the data written since the upgrade, stay on the newer release and contact IOMETE support for a fix.
+
+In an air-gapped cluster, the images of the release you roll back to must still be in your mirror, and on Kubernetes you apply its `install.yaml` through Kustomize, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation).
 
 ### Rolling Back on Kubernetes
 
@@ -220,7 +225,11 @@ kubectl get secret iom-secret-encryption-key --namespace iomete-system --output 
       "metadata": {"name": "iomete-secret-encryption-key-saved"}}' > iomete-secret-encryption-key-saved.yaml
 ```
 
-If the original Secret is gone when you reinstall against the same database, apply this file in the data plane namespace and set `secretEncryptionKey.existingSecret` in the custom resource to `iomete-secret-encryption-key-saved`.
+If the original Secret is gone when you reinstall against the same database, apply this file in the data plane namespace and set `secretEncryptionKey.existingSecret` in the custom resource to `iomete-secret-encryption-key-saved`:
+
+```shell
+kubectl apply --filename iomete-secret-encryption-key-saved.yaml --namespace iomete-system
+```
 
 ### Deleting the Data Planes
 
@@ -253,12 +262,12 @@ kubectl delete clusterrolebinding iomete-operator-metrics-reader
 ```
 
 :::warning Delete the data planes first
-Deleting the `IometeDataPlaneEnterprise` CRD deletes every custom resource still on the cluster. Because the operator is removed at the same time, those resources stay in `Terminating` and their Helm releases stay installed. Remove the operator only once no data plane is left.
+Removing the operator with `install.yaml` deletes the `IometeDataPlaneEnterprise` CRD, and with it every `IometeDataPlaneEnterprise` resource still on the cluster. The operator shuts down at the same time, so each of those data planes may be uninstalled, or left running with its resource stuck in `Terminating`. Remove the operator only once no data plane is left.
 :::
 
 ### Removing the Operator on OpenShift
 
-In the web console, open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator** and select **Uninstall Operator** from the **Actions** list. To use the CLI instead, delete the Subscription and the ClusterServiceVersion:
+In the web console, open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator** and select **Uninstall Operator** from the **Actions** list. If the dialog offers to delete all operand instances, leave it unchecked. It deletes every data plane, and [Rolling Back on OpenShift](#rolling-back-on-openshift) keeps them running. To use the CLI instead, delete the Subscription and the ClusterServiceVersion:
 
 ```shell
 oc delete subscription iomete-operator --namespace openshift-operators
@@ -270,7 +279,9 @@ OLM removes the operator Deployment and its pods, but leaves two cluster-wide ob
 
 ### If a Data Plane Is Stuck Deleting
 
-A custom resource you delete after removing the operator stays in `Terminating`, because its `uninstall-helm-release` finalizer waits for an operator that is gone. Install the operator again and the deletion completes. As a last resort, remove the finalizer:
+A custom resource you delete after removing the operator stays in `Terminating`, because its `uninstall-helm-release` finalizer waits for an operator that is gone. Install the operator again and the deletion completes. On Kubernetes, if you removed the operator with `install.yaml`, the `IometeDataPlaneEnterprise` CRD is stuck in `Terminating` too: apply `install.yaml` again, wait until the custom resource and the CRD are gone, then apply `install.yaml` once more to create the CRD again.
+
+As a last resort, remove the finalizer:
 
 ```shell
 kubectl patch iometedataplaneenterprise <name> --namespace iomete-system \
@@ -285,13 +296,31 @@ Deleting a data plane leaves some objects in its namespace and in the namespaces
 
 | Object | Why it stays | Before a reinstall |
 | -- | -- | -- |
-| Secrets and ConfigMaps that IOMETE creates at runtime, such as the `hadoop-config`, `metastore-site` and `iomete-jwt-signing` Secrets and the `spark-config` and `iomete-network-policy-enforcement` ConfigMaps. `hadoop-config` and `spark-config` also stay in every namespace in `spec.namespaces` | They aren't part of the Helm release | Delete them |
+| Secrets and ConfigMaps that IOMETE creates at runtime: the `hadoop-config`, `metastore-site` and `iomete-jwt-signing` Secrets and the `spark-config` and `iomete-network-policy-enforcement` ConfigMaps in the data plane namespace, and the `hadoop-config` Secret and `spark-config` ConfigMap in every namespace in `spec.namespaces` | They aren't part of the Helm release | Delete them |
 | `data-volume-iom-event-stream-<n>` PersistentVolumeClaims, one per event stream replica | Kubernetes keeps the volume claims of a deleted StatefulSet | Delete them |
 | `spark-operator-webhook-certs` Secret | The chart marks it `helm.sh/resource-policy: keep` | Delete it |
 | `iom-secret-encryption-key` Secret | The chart and the data plane's init job mark it `helm.sh/resource-policy: keep` | Keep it to reinstall against the same database. See [Saving the Encryption Key](#saving-the-encryption-key) |
 | `iomete-plane-trust-secret` Secret | Same keep marker | Keep it to stay trusted by the planes connected to this one |
 | `iom-socket-system-token` and `iom-typesense-api-key` Secrets | Same keep marker | Keep or delete them. The reinstall generates new ones when they're missing |
 | Objects you created yourself: the database, storage, registry and truststore Secrets, and the Ingress or Route for the console | You created them | Keep them. The reinstall reads the same Secrets, and the Ingress or Route still points at the `iom-gateway` Service, so don't create it again |
+
+Before a reinstall into the same namespace, delete what the table says to delete. With the default two event stream replicas, and `--ignore-not-found` for objects your installation never created:
+
+```shell
+kubectl delete secret hadoop-config metastore-site iomete-jwt-signing spark-operator-webhook-certs \
+  --namespace iomete-system --ignore-not-found
+kubectl delete configmap spark-config iomete-network-policy-enforcement \
+  --namespace iomete-system --ignore-not-found
+kubectl delete pvc data-volume-iom-event-stream-0 data-volume-iom-event-stream-1 \
+  --namespace iomete-system --ignore-not-found
+```
+
+Then, for every namespace in `spec.namespaces`:
+
+```shell
+kubectl delete secret hadoop-config --namespace <spark-namespace> --ignore-not-found
+kubectl delete configmap spark-config --namespace <spark-namespace> --ignore-not-found
+```
 
 `iomete-plane-trust-secret` holds the key that IOMETE gateways use to check calls between the control plane and its data planes. Unless you set `multiCluster.trustSecret.value` or `multiCluster.trustSecret.existingSecret`, the chart generated this key on the first install, and every plane connected to this installation was given the same key. Keep the Secret, and the reinstall uses the same key, so those planes keep trusting it. Delete it, and the reinstall generates a new key, so calls between the planes fail with `401` until every plane has the new key.
 
@@ -313,3 +342,22 @@ oc delete crd iometedataplaneenterprises.charts.iomete.com
 oc delete clusterrole iomete-operator-metrics-reader
 oc delete clusterrolebinding iomete-operator-metrics-reader
 ```
+
+### Removing IOMETE Completely
+
+To remove IOMETE and its data for good, start from [Uninstalling](#uninstalling): delete the data planes and remove the operator. Then:
+
+1. **Delete the namespaces.** Delete the data plane namespace and every namespace in `spec.namespaces`. This also deletes everything the table above lists, including the encryption key and your own Secrets, so do it only if those namespaces hold nothing else you need:
+
+   ```shell
+   kubectl delete namespace iomete-system <spark-namespace>
+   ```
+
+2. **Delete the CRDs.** Delete the Spark and Doris CRDs as shown above, and on OpenShift the `IometeDataPlaneEnterprise` CRD and ClusterRole as shown in [On OpenShift](#on-openshift). This deletes every Spark application and Doris cluster on the cluster.
+3. **Drop the databases.** Every IOMETE database name starts with `database.prefix`, such as `iomete_`. As the PostgreSQL admin user, list them, then drop each one with `DROP DATABASE <name>;`. If IOMETE created the `database.user` role and nothing else uses it, drop it too with `DROP ROLE <database-user>;`:
+
+   ```sql
+   SELECT datname FROM pg_database WHERE starts_with(datname, 'iomete_');
+   ```
+
+4. **Delete the bucket.** Empty and delete the `storage.bucketName` bucket with your storage provider's tools. This deletes the data of every table in the lakehouse.
