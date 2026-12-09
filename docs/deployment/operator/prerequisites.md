@@ -77,7 +77,9 @@ spec:
         memory: 1024m
 ```
 
-`services.sparkConnect.driver.memory` is the Spark Connect driver's heap, and the chart adds 40% overhead on top of it, so `1024m` makes the driver pod request about 1.4 GiB instead of 11 GiB. The `eventStream` keys match chart 4.0.3. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
+`services.sparkConnect.driver.memory` is the Spark Connect driver's heap, and the chart adds 40% overhead on top of it, so `1024m` makes the driver pod request about 1.4 GiB instead of 11 GiB.
+
+The `eventStream` keys match chart 4.0.3. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
 
 Lower requests leave less headroom under load, so keep the defaults for production.
 

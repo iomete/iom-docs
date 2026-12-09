@@ -25,7 +25,9 @@ On Kubernetes, you install the operator from the `install.yaml` file published f
    kubectl apply --filename "https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/${OPERATOR_VERSION}/install.yaml"
    ```
 
-   The file creates the `iomete-operator-system` namespace, the `IometeDataPlaneEnterprise` custom resource definition (CRD), the operator's ServiceAccount and RBAC, its metrics Service and its Deployment, with the operator image pinned by digest. The operator watches `IometeDataPlaneEnterprise` resources in every namespace. The `SparkApplication`, `ScheduledSparkApplication` and `DorisCluster` CRDs aren't in the file, because the bundled chart creates them when it installs your first data plane. If your cluster already has them from an earlier installation outside Helm, the chart leaves them alone. If they came from an older IOMETE version, apply the current ones as described in [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds).
+   The file creates the `iomete-operator-system` namespace, the `IometeDataPlaneEnterprise` custom resource definition (CRD), the operator's ServiceAccount and RBAC, its metrics Service and its Deployment, with the operator image pinned by digest. The operator watches `IometeDataPlaneEnterprise` resources in every namespace.
+
+   The `SparkApplication`, `ScheduledSparkApplication` and `DorisCluster` CRDs aren't in the file, because the bundled chart creates them when it installs your first data plane. If your cluster already has them from an earlier installation outside Helm, the chart leaves them alone. If they came from an older IOMETE version, apply the current ones as described in [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds).
 
 2. **Check the operator Deployment.** Wait for it to roll out, then read its log:
 
@@ -197,7 +199,11 @@ The commands below use the `iomete` resource in `iomete-system`, so replace both
      --namespace iomete-system --timeout=10m
    ```
 
-   Run the same two commands with `--namespace <spark-namespace>` for every namespace in `spec.namespaces`, where `prefect-worker-<namespace>` and `spark-proxy-server-<namespace>` run. If a wait times out, the pods it names aren't ready and the installation is incomplete. A few pods can restart once while the services they depend on start. Look at all of them, not only the `iom-*` services: the data plane also runs `iomete-lakehouse-agent`, `metastore`, `prefect-server`, `prefect-worker-*`, `spark-history`, `spark-operator*`, `spark-proxy-server-*`, `typesense`, and an `iomete-data-plane-init` job that must reach `Completed`. An `Error` pod of `iomete-data-plane-init` next to a `Completed` one is an attempt that failed and was retried, and it does no harm. Pods that stay `Pending` with `Insufficient cpu` or `Insufficient memory` mean the cluster is too small; see [Prerequisites](./prerequisites.md).
+   Run the same two commands with `--namespace <spark-namespace>` for every namespace in `spec.namespaces`, where `prefect-worker-<namespace>` and `spark-proxy-server-<namespace>` run. If a wait times out, the pods it names aren't ready and the installation is incomplete. A few pods can restart once while the services they depend on start.
+
+   Look at all of them, not only the `iom-*` services: the data plane also runs `iomete-lakehouse-agent`, `metastore`, `prefect-server`, `prefect-worker-*`, `spark-history`, `spark-operator*`, `spark-proxy-server-*`, `typesense`, and an `iomete-data-plane-init` job that must reach `Completed`. An `Error` pod of `iomete-data-plane-init` next to a `Completed` one is an attempt that failed and was retried, and it does no harm.
+
+   Pods that stay `Pending` with `Insufficient cpu` or `Insufficient memory` mean the cluster is too small; see [Prerequisites](./prerequisites.md).
 
 ## Accessing the Console
 
