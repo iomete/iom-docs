@@ -3,7 +3,7 @@ title: Installing the IOMETE Operator in an Air-Gapped Cluster
 sidebar_label: Air-Gapped Installation
 description: Mirror the IOMETE images to a registry inside your network and install the IOMETE Operator in an air-gapped cluster.
 last_update:
-  date: 12/08/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -19,13 +19,9 @@ The examples use `registry.example.com/iomete` as the mirror prefix, the path un
 
 ## What to Mirror
 
-Each operator release bundles one chart version, and that chart decides which images the data plane runs. The [iomete-deployment](https://github.com/iomete/iomete-deployment/tree/main/on-prem/helm/docker-images) repository publishes an `images.list` for each chart version, with every image pinned by tag and digest:
+Each operator release bundles one chart version, and that chart decides which images the data plane runs. Find the chart version of your operator release in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). The [iomete-deployment](https://github.com/iomete/iomete-deployment/tree/main/on-prem/helm/docker-images) repository publishes an `images.list` for each chart version, at `on-prem/helm/docker-images/<chart-version>/images.list`, with every image pinned by tag and digest. For operator 1.0.0, that's [`4.0.3/images.list`](https://github.com/iomete/iomete-deployment/blob/main/on-prem/helm/docker-images/4.0.3/images.list).
 
-| Operator | Chart | Image list |
-| -- | -- | -- |
-| 1.0.0 | 4.0.3 | [`on-prem/helm/docker-images/4.0.3/images.list`](https://github.com/iomete/iomete-deployment/blob/main/on-prem/helm/docker-images/4.0.3/images.list) |
-
-Mirror every image in the list. It holds the IOMETE services, Jupyter and the marketplace job versions that the chart release points to. Then add these images, which the list leaves out:
+Mirror the images in the list. It holds the IOMETE services, Jupyter and the marketplace job versions that the chart release points to. It also holds the chart's own default Spark images, `spark` and `spark-py` `4.1.3-v3` and `spark` `3.5.7-v7` in chart 4.0.3, which an operator install never runs because the operator replaces those Spark versions. You can leave them out, which saves several gigabytes. For operator 1.0.0, add these images, which the list leaves out:
 
 | Image | Why you need it |
 | -- | -- |
@@ -75,7 +71,12 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    EOF
    ```
 
-   On OpenShift, you can leave out the last line, because `oc-mirror` copies the operator image.
+   On OpenShift, you can leave out the last line, because `oc-mirror` copies the operator image. To leave out the chart's own Spark images, which an operator install never runs, filter them from the list:
+
+   ```shell
+   grep -v -E '/spark(-py)?:(4\.1\.3-v3|3\.5\.7-v7)@' iomete-images.list > iomete-images.tmp \
+     && mv iomete-images.tmp iomete-images.list
+   ```
 
 2. **Log in to your registry:**
 
@@ -90,11 +91,11 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
      | skopeo login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com
 
    sed -E 's/@.*//; s/:[^:/]*$//; s|.*/||' iomete-images.list | sort -u | while read -r name; do
-     aws ecr create-repository --region <region> --repository-name "iomete/$name"
+     aws ecr create-repository --region <region> --repository-name "iomete/$name" || true
    done
    ```
 
-   Replace `<region>` and `<account>` with your registry's AWS region and account ID, and `iomete` with the path of your mirror prefix.
+   Replace `<region>` and `<account>` with your registry's AWS region and account ID, and `iomete` with the path of your mirror prefix. `|| true` lets the loop carry on past repositories that already exist, such as on a rerun for a new release.
 
 3. **Copy the images.** `copy_image` takes a line of the list and a target. It copies the image by its digest when the line has one, and writes it under the same name and tag below the target:
 
@@ -201,7 +202,7 @@ On OpenShift, `oc-mirror` copies the operator catalog, the operator bundle and t
 
    The update rolls out to every node, which can take a few minutes.
 
-4. **Point the cluster at the mirror.** Turn off the default catalog sources, which can't reach the internet, then apply what `oc-mirror` generated: an `ImageDigestMirrorSet` (IDMS) that redirects pulls from `iomete.azurecr.io` and `registry.connect.redhat.com` to your registry, a `CatalogSource` for the mirrored catalog and a `ClusterCatalog`, which only the newer OLM v1 uses:
+4. **Point the cluster at the mirror.** Turn off the default catalog sources, which can't reach the internet. This turns off Red Hat's catalogs for every other operator too, so mirror the catalogs of any other operators you install the same way. Then apply what `oc-mirror` generated: an `ImageDigestMirrorSet` (IDMS) that redirects pulls from `iomete.azurecr.io` and `registry.connect.redhat.com` to your registry, a `CatalogSource` for the mirrored catalog and a `ClusterCatalog`, which only the newer OLM v1 uses:
 
    ```shell
    oc patch OperatorHub cluster --type json \
@@ -295,6 +296,41 @@ On Kubernetes, you install the operator from the release's `install.yaml` as usu
    The output is `registry.example.com/iomete/iomete-operator@sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f`.
 
 5. **Create the data plane** as in [Install](./install.md), with `spec.docker.repo` and `spec.docker.imagePullSecrets` set as shown in [Pointing IOMETE at the Mirror](#pointing-iomete-at-the-mirror).
+
+## Upgrading an Air-Gapped Installation
+
+An upgrade or a rollback in an air-gapped cluster follows [Upgrading the Operator](./operations.md#upgrading-the-operator) and [Rolling Back](./operations.md#rolling-back) in Operations, with three differences: the images of the target release must be in your mirror first, the operator comes from your mirror, and the Spark Operator CRDs come from the connected host.
+
+1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Build its list as in [Mirroring the Images](#mirroring-the-images), with that chart's `images.list` and that release's extra images, and copy them. Leave the images of the release you run in the mirror, so that you can roll back to it.
+2. **Apply changed CRDs from the connected host.** If the release notes say the Spark Operator CRDs changed, run the `helm pull` command from [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds) on the connected host, move the `chart-<chart-version>` directory inside your network, and run the `kubectl apply` command there.
+3. **Update the operator** as described below for your platform, then [verify each data plane](./install.md#verifying-the-installation).
+
+The data plane needs no change: `spec.docker.repo` already points at your mirror.
+
+### On Kubernetes
+
+Download the `install.yaml` of the target release on the connected host, as in [Kubernetes](#kubernetes) step 1, and replace the `install.yaml` next to your `kustomization.yaml` with it. Make the same resource changes again if you raised the operator's limits. Then apply both with Kustomize:
+
+```shell
+kubectl apply -k .
+kubectl rollout status deployment/iomete-operator-controller-manager --namespace iomete-operator-system
+```
+
+Don't apply the published `install.yaml` directly. It points the operator at `iomete.azurecr.io`, so the new operator pod can't pull its image, and it removes the pull Secret from the operator's service account.
+
+### On OpenShift
+
+1. **Add the target release to the image set configuration.** Set `maxVersion` to the target version and keep `minVersion` at the version you run, so the mirrored catalog holds both and OLM finds the path between them.
+2. **Mirror the operator again** with the `oc mirror` command from [OpenShift](#openshift) step 2.
+3. **Apply the generated resources again:**
+
+   ```shell
+   oc apply -f oc-mirror-workspace/working-dir/cluster-resources/
+   ```
+
+4. **Approve the update** as described in [Upgrading on OpenShift](./operations.md#upgrading-on-openshift). The catalog source keeps its name while the catalog tag stays the same, so the Subscription needs no change.
+
+OLM has no rollback, as [Rolling Back on OpenShift](./operations.md#rolling-back-on-openshift) explains. To install an earlier version again, its bundle must be in the mirrored catalog, so keep `minVersion` at or below that version.
 
 ## Images You Choose
 
