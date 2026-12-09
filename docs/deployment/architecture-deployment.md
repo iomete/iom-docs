@@ -224,7 +224,7 @@ All table data, Spark event logs, and SQL results live in object storage, making
 
 From 3.19.1, use `s3_compatible` for any S3-compatible storage and set its endpoint and keys under `storage.s3CompatibleSettings`. The `minio` and `dell_ecs` types and their `storage.minioSettings` and `storage.dellEcsSettings` blocks are deprecated.
 
-To keep the Azure storage account key out of `values.yaml`, create a Kubernetes Secret in the release namespace and point `storage.azureSettings.storageAccountKeySecret` at it (`name` and `key`) instead of setting `storageAccountKey`.
+To keep the Azure storage account key out of `values.yaml`, create a Kubernetes Secret in the release namespace and point `storage.azureSettings.storageAccountKeySecret` at it (`name` and `key`) instead of setting `storageAccountKey`. If both are set, the Secret is used. After rotating the key in the Secret, run `helm upgrade` and restart the data plane pods, since they read the key only at startup.
 
 **Object storage paths**:
 
