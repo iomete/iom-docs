@@ -3,7 +3,7 @@ title: Prerequisites for the IOMETE Operator
 sidebar_label: Prerequisites
 description: Prepare cluster capacity, PostgreSQL, object storage and namespaces before you install the IOMETE Operator.
 last_update:
-  date: 12/08/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -21,7 +21,7 @@ The operator runs on Kubernetes and Red Hat OpenShift. See [Supported Platforms]
 
 ## Cluster Sizing
 
-With the defaults of chart 4.0.3, which operator 1.0.0 bundles, the IOMETE services request **~14 vCPU and ~36 GiB of memory** in the data plane namespace. About 11 GiB of that memory is the `iom-spark-connect-driver` pod, the Spark Connect driver that serves the database explorer's lists of namespaces and tables. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
+With the chart defaults of operator 1.0.0 (chart 4.0.3, see [Versions in Each Operator Release](./index.md#versions-in-each-operator-release)), the IOMETE services request **~14 vCPU and ~36 GiB of memory** in the data plane namespace. About 11 GiB of that memory is the `iom-spark-connect-driver` pod, the Spark Connect driver that serves the database explorer's lists of namespaces and tables. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
 
 These figures cover only the IOMETE services. Spark jobs, lakehouses and notebooks need capacity on top of them, and on OpenShift so do the cluster's own workloads. Pods that don't fit stay `Pending` with `Insufficient cpu` or `Insufficient memory`, and the installation doesn't complete.
 
@@ -109,9 +109,21 @@ Before you create the data plane:
 
 - **Create the bucket** you'll set in `storage.bucketName`. The data plane doesn't create it.
 - **Give the endpoint as a fully qualified URL** with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. A short host such as `minio` resolves only inside its own namespace, and Spark jobs in the other namespaces fail with `UnknownHostException`.
-- **Add the storage CA to the Java truststore** if the endpoint uses a certificate from a private CA. See [Custom Java Truststore](../truststore.md).
+- **Add the storage CA to both `truststore.jks` and the PEM bundle `ca.crt`, and set `javaTrustStore.caCertFileName`,** if the endpoint uses a certificate from a private CA. Services that don't run on Java, such as `iomete-lakehouse-agent`, read only the PEM bundle. See [Keeping Credentials in Secrets](./configuration.md#keeping-credentials-in-secrets) and [Custom Java Truststore](../truststore.md).
 
-For Amazon S3, also set `cloud.provider: aws` and `cloud.region` to the bucket's region. Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for AWS S3 storage` and the install stops. For IAM-based access, leave out the access keys and annotate the service account with the IAM role instead (`serviceAccount.annotations`). The role must trust `lakehouse-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, and `iomete-data-plane-init` in the data plane namespace, which the init job runs as. [Complete Example](./configuration.md#complete-example) shows these values. The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.
+Amazon S3, Google Cloud Storage and Azure also need the `cloud` values, which the chart reference on Artifact Hub doesn't list:
+
+| `storage.type` | `cloud` values |
+| -- | -- |
+| `aws_s3` | `cloud.provider: aws` and `cloud.region` set to the bucket's region |
+| `gcs` | `cloud.provider: gcp` |
+| `azure_gen1`, `azure_gen2` | `cloud.provider: azure` |
+
+Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage` and the install stops. [Complete Example](./configuration.md#complete-example) shows them for Amazon S3.
+
+To reach cloud storage through workload identity instead of keys, leave out the keys and put the annotation your cloud uses in `serviceAccount.annotations`, such as `eks.amazonaws.com/role-arn` on Amazon EKS or `iam.gke.io/gcp-service-account` on GKE. The cloud identity must trust `lakehouse-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, and `iomete-data-plane-init` in the data plane namespace, which the init job runs as. On Amazon EKS, add them to the IAM role's trust policy; on GKE, grant them `roles/iam.workloadIdentityUser`; on Azure, add a federated credential for each. Otherwise the init job fails with a `403` when it accesses storage.
+
+The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.
 
 ## Namespaces
 
@@ -145,7 +157,12 @@ The deployments in this section run a single PostgreSQL instance and a single Mi
 To evaluate IOMETE on a cluster without a database or object storage, deploy both inside the data plane namespace:
 
 - **PostgreSQL:** follow [PostgreSQL Deployment](../postgresql-deployment.md). It installs the release `postgresql` in `iomete-system`, so the database host is `postgresql.iomete-system.svc.cluster.local`, and the user is `postgres` with the password you set in its values file.
-- **MinIO:** follow [MinIO Deployment](../minio-deployment.md). It runs MinIO with the access key `admin` and the secret key `password`, and creates the `lakehouse` bucket. The endpoint is `http://minio.iomete-system.svc.cluster.local:9000`.
+- **MinIO:** follow [MinIO Deployment](../minio-deployment.md). It runs MinIO with the access key `admin` and the secret key `password`, and the endpoint is `http://minio.iomete-system.svc.cluster.local:9000`. It doesn't create a bucket, so create `lakehouse` from inside the cluster:
+
+  ```shell
+  kubectl run mc --namespace iomete-system --rm --attach --restart=Never --image=cgr.dev/chainguard/minio-client \
+    --env=MC_HOST_m=http://admin:password@minio:9000 -- mb --ignore-existing m/lakehouse
+  ```
 
 The MinIO guide doesn't run under OpenShift's default `restricted-v2` SCC, so on OpenShift bring your own object storage. See [Limitations](../openshift.md#limitations) on the OpenShift page.
 
