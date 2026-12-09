@@ -4,7 +4,7 @@ sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
   date: 12/08/2026
-  author: Jabrail Gadgiev
+  author: Maksym Kryvchun
 ---
 
 import Img from '@site/src/components/Img';
