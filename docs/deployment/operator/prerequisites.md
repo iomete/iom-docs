@@ -21,7 +21,7 @@ The operator runs on Kubernetes and Red Hat OpenShift. See [Supported Platforms]
 
 ## Cluster Sizing
 
-With the defaults of chart 4.0.3, which operator 1.0.0 bundles, the IOMETE services request **~14 vCPU and ~24 GiB of memory** in the data plane namespace. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
+With the defaults of chart 4.0.3, which operator 1.0.0 bundles, the IOMETE services request **~14 vCPU and ~36 GiB of memory** in the data plane namespace. About 11 GiB of that memory is the `iom-spark-connect-driver` pod, the Spark Connect driver that serves the database explorer's lists of namespaces and tables. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
 
 These figures cover only the IOMETE services. Spark jobs, lakehouses and notebooks need capacity on top of them, and on OpenShift so do the cluster's own workloads. Pods that don't fit stay `Pending` with `Insufficient cpu` or `Insufficient memory`, and the installation doesn't complete.
 
@@ -35,11 +35,11 @@ A few services request most of the CPU:
 | `iom-maintenance` | 1 vCPU |
 | `iom-event-stream-proxy`, only with `features.eventStream.enabled: true` | 1 vCPU, autoscales to 4 replicas |
 
-Turning on event streams adds `iom-event-stream-proxy`, which takes the data plane namespace to ~14 vCPU and ~26 GiB before it scales out.
+Turning on event streams adds `iom-event-stream-proxy`, which takes the data plane namespace to ~15 vCPU and ~37 GiB before it scales out.
 
 ### Sizing a Small or Evaluation Cluster
 
-On a small or evaluation cluster, lower those requests in the custom resource `spec`. These values bring the data plane namespace down to ~6 vCPU and ~16 GiB:
+On a small or evaluation cluster, lower those requests in the custom resource `spec`. These values bring the data plane namespace down to ~6 vCPU and ~17 GiB:
 
 ```yaml title="Lower requests for a small cluster"
 spec:
@@ -72,9 +72,12 @@ spec:
         limits:
           cpu: 250m
           memory: 1Gi
+    sparkConnect:
+      driver:
+        memory: 1024m
 ```
 
-The `eventStream` keys match chart 4.0.3. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
+`services.sparkConnect.driver.memory` is the Spark Connect driver's heap, and the chart adds 40% overhead on top of it, so `1024m` makes the driver pod request about 1.4 GiB instead of 11 GiB. The `eventStream` keys match chart 4.0.3. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
 
 Lower requests leave less headroom under load, so keep the defaults for production.
 
