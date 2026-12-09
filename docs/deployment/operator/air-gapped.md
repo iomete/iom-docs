@@ -27,7 +27,6 @@ Mirror the images in the list. It holds the IOMETE services, Jupyter and the mar
 | -- | -- |
 | `iomete.azurecr.io/iomete/spark:4.2.1-v1` and `iomete.azurecr.io/iomete/spark-py:4.2.1-v1` | The operator sets `4.2.1-v1` as the default Spark version |
 | `iomete.azurecr.io/iomete/spark:3.5.9-v1` and `iomete.azurecr.io/iomete/spark-py:3.5.9-v1` | The operator adds `3.5.9-v1` as an additional Spark version |
-| `iomete.azurecr.io/iomete/iom-connect-rest-client:1.2.4` | Chart 4.0.3 runs the Spark Connect REST client by default |
 | `iomete.azurecr.io/iomete/iomete-operator:v1.0.0` | The operator itself, on Kubernetes only. `install.yaml` references it by the digest `sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f`. On OpenShift, `oc-mirror` copies it with the catalog |
 
 Mirror the images of a release before you install or upgrade to it. Pods whose image is missing from the mirror stay in `ImagePullBackOff`.
@@ -66,7 +65,6 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
    iomete.azurecr.io/iomete/spark-py:4.2.1-v1
    iomete.azurecr.io/iomete/spark:3.5.9-v1
    iomete.azurecr.io/iomete/spark-py:3.5.9-v1
-   iomete.azurecr.io/iomete/iom-connect-rest-client:1.2.4
    iomete.azurecr.io/iomete/iomete-operator:v1.0.0@sha256:2db0c040c427f539b0c7491f018ad9c80da37f30dff373ad5e0d4183f6ebfe2f
    EOF
    ```
