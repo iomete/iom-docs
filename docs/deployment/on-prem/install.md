@@ -3,8 +3,8 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 11/20/2026
-  author: Maksym Kryvchun
+  date: 12/08/2026
+  author: Jabrail Gadgiev
 ---
 
 import Img from '@site/src/components/Img';
@@ -226,6 +226,29 @@ A namespace switches to them once both accounts exist there. New runs pick them 
 
 With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
 
+##### What the Admission Policy Allows
+
+A job's code runs in its Spark driver, which starts the executor pods. The admission policy admits only pods shaped like real executors, so that code can't start pods that pass as IOMETE's own services, read other workloads' data or reach the node:
+
+- Only the labels Spark, the Spark operator and IOMETE put on executors.
+- Only Spark's scratch space: its own storage claims, and the host folders, NFS shares and claims you list.
+- Only the Secrets and ConfigMaps executors use.
+- Containers run as non-root, without privilege escalation and with no port on the node.
+- Pods run on the data plane's nodes, with its tolerations and priority classes.
+
+List what your executors need beyond IOMETE's defaults, or they can't start:
+
+| Setting | Default | What it allows |
+| -- | -- | -- |
+| `serviceAccount.sparkHostPaths` | `[]` | Host folders set in IOMETE as Spark volumes. A pod that mounts one may run as root, so list only Spark's scratch folders. |
+| `serviceAccount.sparkNfsShares` | `[]` | NFS shares set in IOMETE as Spark volumes, each as `server` and `path`. |
+| `serviceAccount.sparkClaims` | `[]` | Storage claims a job names in its own Spark settings. |
+| `serviceAccount.sparkTokenAudiences` | AWS's | Workload identity token audiences. Add your cloud's if its webhook adds a token to pods. |
+| `serviceAccount.sparkExecutorSecrets` | `[]` | Secrets executors may mount or read, besides `hadoop-config` and the Java truststore. |
+| `serviceAccount.sparkExecutorLabels`, `sparkExecutorTolerations`, `sparkExecutorPriorityClasses`, `sparkExecutorSchedulers` | `[]` | What a service mesh, a policy engine or the cluster adds to every pod, such as a default priority class or another scheduler. |
+
+A job that changes its executors through its own Spark settings, such as `spark.kubernetes.executor.label.*`, executor volumes, a pod template or a scheduler name, can't start them unless a setting above allows the change.
+
 ##### Applying the Admission Policy Yourself
 
 When Helm can't create cluster-wide admission policies, set `serviceAccount.sparkPodPolicy: false` and have an administrator apply the policy before installing, so Spark drivers are never unrestricted. Run it with the same values file you install with:
@@ -244,7 +267,15 @@ helm template data-plane iomete/iomete-data-plane-enterprise \
 kubectl apply -f spark-pod-policy.yaml
 ```
 
-Repeat it after you add a namespace or change `namespaces`.
+Repeat it after you upgrade IOMETE, add a namespace, or change `namespaces`, a setting in the tables above, `javaTrustStore.secretName`, `dataPlaneTolerations`, `dataPlaneNodeSelector`, `priorityClassMappings` or `features.priorityClasses.enabled`. Helm never updates a policy you applied.
+
+A remote data plane, installed with the `iomete-lakehouse-runtime` chart, must use the main install's `dataPlaneTolerations`, `dataPlaneNodeSelector` and `javaTrustStore.secretName`: its Spark executors get those.
+
+To check that executors still start, start a compute and run a Spark job. If their executors don't start, the driver's log names the rule that refused them:
+
+```shell
+kubectl logs -n <namespace> <driver-pod> | grep 'denied request'
+```
 
 #### Upgrading the CRDs
 
