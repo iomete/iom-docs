@@ -113,16 +113,6 @@ Before you create the data plane:
 - **Give the endpoint as a fully qualified URL** with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. A short host such as `minio` resolves only inside its own namespace, and Spark jobs in the other namespaces fail with `UnknownHostException`.
 - **Add the storage CA to both `truststore.jks` and the PEM bundle `ca.crt`, and set `javaTrustStore.caCertFileName`,** if the endpoint uses a certificate from a private CA. Services that don't run on Java, such as `iomete-lakehouse-agent`, read only the PEM bundle. See [Keeping Credentials in Secrets](./configuration.md#keeping-credentials-in-secrets) and [Custom Java Truststore](../truststore.md).
 
-Amazon S3, Google Cloud Storage and Azure also need the `cloud` values, which the chart reference on Artifact Hub doesn't list:
-
-| `storage.type` | `cloud` values |
-| -- | -- |
-| `aws_s3` | `cloud.provider: aws` and `cloud.region` set to the bucket's region |
-| `gcs` | `cloud.provider: gcp` |
-| `azure_gen1`, `azure_gen2` | `cloud.provider: azure` |
-
-Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage` and the install stops. [Complete Example](./configuration.md#complete-example) shows them for Amazon S3.
-
 To reach cloud storage through workload identity instead of keys, leave out the keys and put the annotation your cloud uses in `serviceAccount.annotations`, such as `eks.amazonaws.com/role-arn` on Amazon EKS or `iam.gke.io/gcp-service-account` on GKE. The cloud identity must trust `lakehouse-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, and `iomete-data-plane-init` in the data plane namespace, which the init job runs as. On Amazon EKS, add them to the IAM role's trust policy; on GKE, grant them `roles/iam.workloadIdentityUser`; on Azure, add a federated credential for each. Otherwise the init job fails with a `403` when it accesses storage.
 
 The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.

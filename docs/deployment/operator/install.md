@@ -154,7 +154,9 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
    - `<postgresql-host>`, `<database-user>` and `<database-admin-user>`: your PostgreSQL server and its two users.
    - `<bucket>`, `<s3-endpoint-url>` and `<storage-access-key>`: your object storage bucket, which must already exist, its endpoint and access key.
 
-   Use fully qualified hostnames for the database and the storage endpoint, such as `postgresql.iomete-system.svc.cluster.local`, and give the endpoint as a URL with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. Spark jobs in the namespaces under `spec.namespaces` resolve these names from their own namespace, so a short name such as `minio` fails there with `UnknownHostException`. This storage block fits S3-compatible storage (`s3_compatible`) and Dell ECS (`dell_ecs`). For Amazon S3, see [Complete Example](./configuration.md#complete-example), which also sets the `cloud` values Amazon S3 needs. For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) and the `cloud` values in [Object Storage](./prerequisites.md#object-storage), which these storage types also need.
+   Use fully qualified hostnames for the database and the storage endpoint, such as `postgresql.iomete-system.svc.cluster.local`, and give the endpoint as a URL with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. Spark jobs in the namespaces under `spec.namespaces` resolve these names from their own namespace, so a short name such as `minio` fails there with `UnknownHostException`.
+
+   This storage block fits S3-compatible storage (`s3_compatible`) and Dell ECS (`dell_ecs`). For Amazon S3, see [Complete Example](./configuration.md#complete-example), which also sets the `cloud` values Amazon S3 needs. For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 
 3. **Apply the resource:**
 

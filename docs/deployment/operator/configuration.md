@@ -164,7 +164,7 @@ Replace:
 Adapt it to your environment:
 
 - `mode: verify-full` needs PostgreSQL with TLS and a server certificate that both `truststore.jks` and `ca.crt` trust. Services that don't run on Java, such as `iom-socket`, can't read `truststore.jks` and read the `ca.crt` that `javaTrustStore.caCertFileName` names instead. Without it, `iom-socket` restarts in a loop with `self-signed certificate in certificate chain` when the server certificate comes from a CA outside the public root CAs, such as a private CA or the Amazon RDS CA. For a database without TLS, set `ssl.enabled: false`.
-- The storage block fits S3-compatible storage. For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. `aws_s3` requires the `cloud` values, as [Object Storage](./prerequisites.md#object-storage) explains. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
+- The storage block fits S3-compatible storage. For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. `aws_s3` also needs the `cloud` values below, which the chart reference on Artifact Hub doesn't list. Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage` and the install stops. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
 
   ```yaml
   spec:
@@ -179,7 +179,7 @@ Adapt it to your environment:
         eks.amazonaws.com/role-arn: <iam-role-arn>
   ```
 
-  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) and the `cloud` values in [Object Storage](./prerequisites.md#object-storage), which these storage types also need.
+  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 - `docker.imagePullSecrets` is for a mirror or private registry that needs credentials. With the default registry, `iomete.azurecr.io`, images pull anonymously, so remove `docker.imagePullSecrets` and skip `iomete-registry`. For a mirror, also set `docker.repo`, as described in [Pointing IOMETE at the Mirror](./air-gapped.md#pointing-iomete-at-the-mirror).
 - For high availability, set replicas, autoscaling and resources per service under `services`, and dedicate nodes with `controlPlaneNodeSelector` and `dataPlaneNodeSelector`. The chart reference lists these values.
 
