@@ -14,7 +14,7 @@ Setup only takes a few steps. Once the system tables are available, you can quer
 From 4.2.0, IOMETE creates the system tables automatically, and adds any column a table is missing. On earlier versions you create them yourself, once, and then they fill in on their own. Two things need to be in place before a table starts collecting data:
 
 1. **Create the table.** From 4.2.0, IOMETE does this for you. On earlier versions, run the `CREATE TABLE` statement for each table you want (provided below). If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed, so nothing breaks while you get set up.
-   Leave out `PARTITIONED BY`, and don't change the table's partitioning later. The Event Stream sets up the partitioning the table needs itself.
+   Leave out `PARTITIONED BY`, and don't change the table's partitioning later. IOMETE decides how the table is partitioned and sets it up itself.
 2. **Enable the table's feature flag.** Each table starts receiving data once its producer feature flag is on (see the summary below).
 :::
 
