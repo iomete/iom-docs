@@ -3,7 +3,7 @@ title: Installing IOMETE with Argo CD
 sidebar_label: Argo CD
 description: Install and upgrade IOMETE Data Plane Enterprise with Argo CD.
 last_update:
-  date: 11/20/2026
+  date: 12/09/2026
   author: Maksym Kryvchun
 ---
 
@@ -74,7 +74,7 @@ Argo CD is supported on chart versions after 4.0.2. Earlier versions aren't supp
    - For the webhook, run:
 
      ```shell
-     helm template data-plane iomete/iomete-data-plane-enterprise \
+     helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
        --namespace iomete-system \
        --version "$IOMETE_VERSION" \
        --values example-data-plane-values.yaml \
@@ -107,7 +107,22 @@ Argo CD is supported on chart versions after 4.0.2. Earlier versions aren't supp
        return hs
    ```
 
-6. Create the Argo CD Application. Put the contents of your values file under `valuesObject`:
+6. Give Argo CD access to the IOMETE registry, with the same username and pull token you used in [Log In to the IOMETE Registry](./on-prem/install.md#log-in-to-the-iomete-registry):
+
+   ```shell
+   read -rs IOMETE_REGISTRY_TOKEN
+   kubectl create secret generic iomete-registry -n argocd \
+     --from-literal=type=helm \
+     --from-literal=url=iometerelease.azurecr.io/charts \
+     --from-literal=enableOCI=true \
+     --from-literal=username=<registry username> \
+     --from-literal=password="$IOMETE_REGISTRY_TOKEN"
+   kubectl label secret iomete-registry -n argocd argocd.argoproj.io/secret-type=repository
+   ```
+
+   Skip this step for versions before 4.1.0.
+
+7. Create the Argo CD Application. Put the contents of your values file under `valuesObject`:
 
    ```yaml title="iomete-data-plane.yaml"
    apiVersion: argoproj.io/v1alpha1
@@ -118,7 +133,7 @@ Argo CD is supported on chart versions after 4.0.2. Earlier versions aren't supp
    spec:
      project: default
      source:
-       repoURL: https://chartmuseum.iomete.com
+       repoURL: iometerelease.azurecr.io/charts
        chart: iomete-data-plane-enterprise
        targetRevision: "<chart-version>"
        helm:
@@ -135,6 +150,8 @@ Argo CD is supported on chart versions after 4.0.2. Earlier versions aren't supp
          selfHeal: true
    ```
 
+   For versions before 4.1.0, set `repoURL` to `https://chartmuseum.iomete.com` instead.
+
    ```shell
    kubectl apply -f iomete-data-plane.yaml
    ```
@@ -145,6 +162,8 @@ Argo CD is supported on chart versions after 4.0.2. Earlier versions aren't supp
 2. If the release notes say the CRDs changed, follow [Upgrading the CRDs](./on-prem/install.md#upgrading-the-crds).
 3. If you change `namespaces` in your values file, re-apply the webhook (step 4).
 4. Change `targetRevision` to the new chart version.
+
+When you upgrade from a version before 4.1.0, first create the pull secret and add it to your values as described in [Log In to the IOMETE Registry](./on-prem/install.md#log-in-to-the-iomete-registry), do step 6 above, and set `repoURL` to `iometerelease.azurecr.io/charts`.
 
 :::warning Moving from a Helm install
 Don't run `helm uninstall` on the old release. It deletes every resource Argo CD now manages, and the data plane is down until Argo CD re-creates them. Delete only Helm's release record instead, which leaves every resource, including the webhook, in place:
