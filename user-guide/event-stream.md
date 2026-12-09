@@ -2,7 +2,7 @@
 title: Event Stream
 description: Learn how to create and manage Event Streams in IOMETE for real-time event ingestion into Apache Iceberg tables.
 last_update:
-  date: 11/26/2026
+  date: 12/09/2026
   author: Shahriyar Novruzov
 ---
 
@@ -153,6 +153,7 @@ CREATE TABLE analytics.events.sales (
 ```
 :::info
 Additional metadata columns (`__id__`, `__ts__`, `__write_id__`) will be added automatically by the system.
+The system also sets up the partitioning the table needs, so create the table without `PARTITIONED BY`.
 :::
 
 | Field          | Description                                               |

@@ -141,6 +141,7 @@ IOMETE needs three sets of Kubernetes resources before its pods can start:
 
 - The `lakehouse-service-account` service account, with its Role and RoleBinding.
 - The [restricted Spark identities](#restricted-spark-identities), with their Roles, RoleBindings and admission policy.
+- The `iomete-workload-service-account` service account, for [private domains](#private-domains).
 - The Spark Operator CRDs.
 - The Spark Operator webhook and its certificate.
 
@@ -192,7 +193,8 @@ A Kubernetes administrator generates the resources from the chart and applies th
      --set serviceAccount.sparkPodPolicy=true \
      --kube-version "$(kubectl version -o yaml | yq .serverVersion.gitVersion)" \
      | yq 'select(.metadata.name == "lakehouse-service-account" or .metadata.name == "iomete-lakehouse-role*"
-                 or .metadata.name == "spark-*-service-account" or .metadata.name == "iomete-spark-*")
+                 or .metadata.name == "spark-*-service-account" or .metadata.name == "iomete-spark-*"
+                 or .metadata.name == "iomete-workload-service-account")
            | del(.metadata.annotations."helm.sh/hook", .metadata.annotations."helm.sh/hook-weight")' \
      > lakehouse-service-account.yaml
 
@@ -257,6 +259,15 @@ A namespace switches to them once both accounts exist there. New runs pick them 
 | `serviceAccount.sparkEventsReader` | `true` | Lets Spark jobs read events in every IOMETE namespace. Only the Kubernetes event collector job needs it, so set it to `false` if you don't run that job. |
 
 With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
+
+##### Private Domains
+
+A private domain is a domain managed entirely by its own owners. Its members, groups, catalogs, data security rules and data stay inside it. Its notebooks and event streams can't reach cloud credentials or the Kubernetes API.
+
+- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity, and the cloud role must never trust it. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
+- Spark jobs run as in any other domain, with the cloud identity from `serviceAccount.annotations`.
+
+On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
 
 ##### Applying the Admission Policy Yourself
 
