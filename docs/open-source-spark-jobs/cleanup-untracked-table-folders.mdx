@@ -1,9 +1,9 @@
 ---
 title: Cleanup Untracked Table Folders Job
 sidebar_label: Cleanup Untracked Folders
-description: Identify and optionally delete table folders that remain in object storage but are no longer tracked by the catalog.
+description: Find and report table folders that remain in object storage but are no longer tracked by the catalog.
 last_update:
-  date: 10/16/2026
+  date: 12/09/2026
   author: Hasan
 ---
 
@@ -13,13 +13,13 @@ import FlexButton from "@site/src/components/FlexButton";
 
 The **Cleanup Untracked Table Folders Job** helps find table folders that still exist in object storage even though the corresponding tables are no longer active in the catalog.
 
-Use this job when tables were dropped without purging their physical files. It can run in dry-run mode to report candidate folders, and it deletes folders only when deletion is explicitly enabled.
+Use this job when tables were dropped without purging their physical files. It lists the folders under each database, compares them with the tables it can see, and reports the folders no table claims.
 
-- **Version**: `0.1.5`
+- **Version**: `0.1.7`
 - **Source**: [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/cleanup-untracked-table-folders-job)
 
-:::warning
-This job can delete data from object storage. Always run it in dry-run mode first, review the candidates and audit table, and only enable deletion after confirming the output.
+:::info Version 0.1.7 reports only
+Version 0.1.7 finds and reports folders. It does not delete them. A run with `dry_run=false` or `delete_enabled=true` stops at startup, before it reads any catalog or storage, and exits with an error. See [Detection, Confirmation and Deletion](#detection-confirmation-and-deletion).
 :::
 
 ## Installation
@@ -42,7 +42,7 @@ Specify the following parameters when creating the job manually:
 | Field | Value |
 |---|---|
 | Name | `cleanup-untracked-table-folders` |
-| Docker image | `iomete.azurecr.io/iomete/cleanup-untracked-table-folders:0.1.5` |
+| Docker image | `iomete.azurecr.io/iomete/cleanup-untracked-table-folders:0.1.7` |
 | Main class | `com.iomete.cleanup.untrackedtablefolders.App` |
 | Main application file | `spark-internal` |
 | Config file path | `/etc/configs/application.json` |
@@ -54,7 +54,7 @@ The Marketplace template includes a default configuration under the **Config Map
 
 ### Dry-Run Example
 
-Use dry-run mode first to inspect candidates without deleting data.
+Every run is a dry run. Keep `dry_run=true` and `delete_enabled=false`.
 
 ```json
 {
@@ -69,24 +69,23 @@ Use dry-run mode first to inspect candidates without deleting data.
 }
 ```
 
-### Delete-Enabled Example
+Run the job as a manual job, then run it again at least 72 hours later. The second run can confirm folders that the first run saw. See [Confirmation over 72 Hours](#confirmation-over-72-hours).
 
-Enable deletion only after reviewing the dry-run output.
+### Deletion Mode Is Not Available
 
-```json
-{
-  "catalog": "spark_catalog",
-  "databases": ["analytics"],
-  "exclude_paths": [
-    "s3a://bucket/data/analytics/protected_table"
-  ],
-  "exclude_database_folders": [],
-  "older_than_hours": 24,
-  "dry_run": false,
-  "delete_enabled": true,
-  "max_candidate_folders_per_database": 5
-}
-```
+A configuration with `dry_run=false`, `delete_enabled=true`, or both is refused. The job logs one error that starts with `Deletion mode is not available in this release.`, writes no audit row, reads no catalog or storage, deletes nothing, and the run fails. Set `dry_run=true` and `delete_enabled=false`.
+
+## Detection, Confirmation and Deletion
+
+The report separates three steps. Version 0.1.7 does the first two.
+
+| Step | What it means | In 0.1.7 |
+|---|---|---|
+| Detection | The folder is under a cleanup root, and no table, database, or exclusion the job can see claims it. | Reported. |
+| Confirmation | The folder also passed the [storage holds](#storage-holds), is older than the age limit, and earlier runs of the same job saw it unchanged for 72 hours. The report lists these folders under `UNTRACKED STORAGE FOLDERS`. | Reported. Not proof that nothing uses the folder. |
+| Deletion | The job checks each folder again and deletes it. | Not available. Nothing is deleted. |
+
+A confirmed folder is a folder to review, not a folder that is safe to delete. The job cannot see tables in catalogs outside its Spark session, tables hidden from its user, or data that other tools read by path. A table can also start using a folder after the job read the catalogs. So the job cannot prove that a folder is unused. Before anyone removes a reported folder by hand, check that nothing uses it, and keep bucket versioning on so it can be restored.
 
 ## Configuration Fields
 
@@ -96,11 +95,14 @@ Enable deletion only after reviewing the dry-run output.
 | `databases` | required | List of database names to scan. The job does not scan all databases automatically. |
 | `exclude_paths` | `[]` | Full object-storage paths that must never be selected as candidates. Each entry must include a scheme and bucket, such as `s3a://bucket/data/analytics/manual_archive`; otherwise the job fails at startup. |
 | `exclude_database_folders` | `[]` | Database-relative folder exclusions in the format `database.folder`. The database must be listed in `databases`, and the folder must be an immediate child folder name without `/`. |
-| `older_than_hours` | `24` | A folder becomes a candidate only when the newest object inside it is at least this old. |
-| `dry_run` | `true` | Reports candidates without deleting data. |
-| `delete_enabled` | `false` | Must be `true` together with `dry_run=false` before deletion can happen. Setting `dry_run=false` without `delete_enabled=true` stops the job at startup. |
-| `max_candidate_folders_per_database` | `10` | Safety limit. If more candidates are detected for a database, the database is skipped. |
-| `report_only_storage_roots` | `{}` | Optional. Additional storage locations per database to list for review. Nothing in them is deleted. See [Storage Roots](#storage-roots). |
+| `older_than_hours` | `24` | A folder becomes a candidate only when the newest object inside it is at least this old. Folders younger than 72 hours are also reported under `would_be_held_by_deletion_floor`, because deletion mode never uses less than 72 hours. |
+| `dry_run` | `true` | Must be `true` in 0.1.7. |
+| `delete_enabled` | `false` | Must be `false` in 0.1.7. |
+| `max_candidate_folders_per_database` | `10` | Limit on confirmed folders per database. With more, the database is `SKIPPED` with `too_many_candidate_folders`, and the report lists them. A database with more unmatched folders than the larger of `100` and this value is `SKIPPED` with `too_many_folders_to_inspect`, and none of them is inspected. |
+| `report_only_storage_roots` | `{}` | Optional. Additional storage locations per database to list for review. See [Storage Roots](#storage-roots). |
+| `assume_complete_catalogs` | `[]` | Optional. Catalogs of the job's Spark session that you state show every table to the job. They stop holding folders as `catalog_visibility_unverified`. The job cannot check this statement. See [Other Databases and Catalogs](#other-databases-and-catalogs). |
+| `delete_plain_output_folders` | `false` | Optional. When `true`, folders of only plain Spark output (`part-*`, `_SUCCESS`, `*.crc`) are no longer held as `data_only_unknown_provenance`. Use it only when nothing under the cleanup roots is read by path. |
+| `clean_roots_without_visible_tables` | `false` | Optional. When `true`, folders in a cleanup root with no visible table of the database are no longer held as `root_without_visible_table`. Use it only when no catalog outside the job's session stores tables there. |
 | `collect_size_statistics` | ignored | Deprecated and ignored. Object count and size are always collected for candidate folders. You can remove this field. |
 
 Unknown fields in `application.json` are rejected at startup, so check the spelling of every field name.
@@ -111,18 +113,16 @@ Unknown fields in `application.json` are rejected at startup, so check the spell
 2. Review the driver logs and audit table output.
 3. Check the `STORAGE ROOTS` section of the report and any `partial_scan_coverage` status for table locations the cleanup did not cover.
 4. Add `exclude_paths` or `exclude_database_folders` for anything that must be protected.
-5. Keep `max_candidate_folders_per_database` low for the first delete-enabled run.
-6. Enable deletion only after the dry-run output is reviewed.
-7. Query the audit table after the run.
+5. Run the same job again at least 72 hours later, so folders can be confirmed.
+6. Review the folders under `UNTRACKED STORAGE FOLDERS` and `FOLDERS HELD, BY REASON` with the owners of the data.
 
 ## Safety Controls
 
-The job is designed to fail closed. If it cannot prove that a path is safe to delete, it does not delete it.
+The job is designed to fail closed. If it cannot show that a folder has no owner it can see, it holds the folder and says why.
 
 | Safety check | Purpose |
 |---|---|
-| `dry_run=true` by default | Reports candidates without deleting data. |
-| `delete_enabled=false` by default | Requires explicit confirmation before destructive cleanup. |
+| Deletion mode refused | Version 0.1.7 deletes nothing, whatever the configuration. |
 | Explicit database list | Limits cleanup scope to configured databases. |
 | Scan-root validation | Prevents scanning outside the database storage boundary. |
 | Bucket-root and warehouse-root rejection | Never scans a database whose location is a bucket root, or equals or contains the catalog warehouse root, where other databases live. |
@@ -130,8 +130,10 @@ The job is designed to fail closed. If it cannot prove that a path is safe to de
 | Active table protection | Protects folders that are active table locations, contain active table locations, or sit inside them. |
 | Other database protection | Protects storage of other databases visible in the catalog that sits inside the cleanup root. |
 | Iceberg write path protection | Protects folders named by an Iceberg table's `write.*.path` properties. |
-| Visible table anchor | Blocks deletion when no visible table is stored under the cleanup root. |
-| Pre-delete recheck | Re-discovers active table locations and write paths immediately before deletion, and stops if a table's storage can no longer be resolved. |
+| Other table and catalog protection | Protects folders used by tables of other databases, and of other catalogs of the job's Spark session. |
+| Storage holds | Holds folders whose contents do not show they are safe, such as plain data files, another format's state, or Iceberg metadata of a live table. |
+| 72-hour confirmation | Holds a folder until earlier runs of the same job saw it unchanged for 72 hours. |
+| Visible table anchor | Holds folders in a cleanup root where no visible table of the database is stored. |
 | `exclude_paths` | Protects explicitly configured storage paths. |
 | `exclude_database_folders` | Protects database-relative folders without requiring full object-storage paths. |
 | Sentinel folder exclusion | Skips Spark/Hadoop staging folders such as `_temporary` and `.spark-staging*`. |
@@ -139,8 +141,7 @@ The job is designed to fail closed. If it cannot prove that a path is safe to de
 | `max_candidate_folders_per_database` | Skips cleanup when too many candidates are detected. |
 | Empty-database guard | Skips databases with no active table locations. |
 | Catalog-scoped storage access | Uses the selected catalog's own storage settings, and fails closed if they cannot be resolved. |
-| Unresolved ownership guard | Blocks deletion for a database when any table's storage location cannot be established. |
-| Audit integrity guard | Stops deleting for the rest of the run if an audit row cannot be written. |
+| Unresolved ownership guard | Blocks a database when any table's storage location cannot be established. |
 | Audit table | Records the outcome for each database. |
 
 ## Object Storage Access
@@ -153,11 +154,13 @@ The job cleans databases stored on S3-compatible storage, Google Cloud Storage, 
 
 ## Storage Roots
 
-The job deletes folders only under one location per database, the **cleanup root**. It chooses the cleanup root from the database's table locations: when the tables share one parent folder, that folder is the cleanup root; otherwise the job uses the database location. The cleanup root must stay inside the database location, or the same path without the `.db` suffix.
+The job checks folders under the database's **cleanup roots**. It chooses the cleanup root from the database's table locations: when the tables share one parent folder, that folder is the cleanup root; otherwise the job uses the database location. The cleanup root must stay inside the database location, or the same path without the `.db` suffix.
+
+A database can have two cleanup roots, `<warehouse>/<database>.db` and `<warehouse>/<database>`, when its tables are in either folder and the catalog places the database in both. Both are checked the same way. A root where no visible table of the database is stored has its folders held as `root_without_visible_table`, unless `clean_roots_without_visible_tables` is `true`.
 
 When tables are stored under more than one parent folder, table locations outside the cleanup root are not checked in that run. The job reports them under `TABLE LOCATIONS OUTSIDE THE SCANNED ROOT`, and a successful audit row gets `status_reason=partial_scan_coverage`.
 
-The job also lists other roots one level deep for review. **Nothing in these report-only roots is ever deleted.** A root is listed when it sits inside the database's own storage:
+The job also lists other roots one level deep for review. Folders in these report-only roots are never confirmed. A root is listed when it sits inside the database's own storage:
 
 - the database location, or the same path without the `.db` suffix;
 - for `spark_catalog` and IOMETE-managed REST catalogs, the catalog's namespace folder for the database;
@@ -172,7 +175,7 @@ The job also lists other roots one level deep for review. **Nothing in these rep
 ```
 
 :::warning
-Report-only roots are never deleted. A folder in a report-only root that is not matched to a visible table is not necessarily orphaned, because a table the job cannot see may own it. Approved report-only roots are not fully checked for ownership across databases.
+A folder in a report-only root that is not matched to a visible table is not necessarily orphaned, because a table the job cannot see may own it. Approved report-only roots are not fully checked for ownership across databases.
 :::
 
 Each key must be listed in `databases`. Approve only locations that belong to the database they are listed under. The job does not compare approved locations with the storage of other databases.
@@ -218,13 +221,44 @@ A folder is skipped when it equals an excluded path, contains one, or sits insid
 
 Both forms are included in the effective excluded-path list written to the audit table.
 
-## Other Databases and Iceberg Write Paths
+## Other Databases and Catalogs
 
-Before choosing candidates, the job reads the location of every database it can see in the catalog. Storage of another database at or inside the cleanup root is protected and is never a candidate. On catalogs with many databases this step can take some time; the driver log reports how many databases were read and how long it took.
+A table can be renamed into another database, or registered with a location anywhere. So when a folder has no owner in its own database, the job reads the database locations and tables of every other database it can see, and of every other catalog of its Spark session. A folder any of them uses is protected. On large catalogs this read takes minutes and loads the catalog's own database, so run the job off-peak. The driver log reports how many databases and tables were read and how long it took.
 
-If the storage of other databases cannot be established, for example because a database location cannot be read, the database is `BLOCKED` with `status_reason=other_database_storage_unknown` and nothing is deleted.
+If the storage of other databases cannot be established, for example because a database location or a catalog cannot be read, the database is `BLOCKED` with `status_reason=other_database_storage_unknown`. If a table of another database cannot be resolved, it is `BLOCKED` with `status_reason=other_table_unresolved`. The report still lists the folders.
 
-For Iceberg tables, folders named by `write.data.path`, `write.metadata.path`, `write.object-storage.path`, and `write.folder-storage.path` are protected like the table location, both during candidate detection and in the pre-delete recheck.
+A catalog other than `spark_catalog`, an IOMETE-managed REST catalog, or a JDBC catalog may hide tables from the job's credential. While such a catalog is in the session, every folder that passes the other checks is held as `catalog_visibility_unverified`. Listing the catalog in `assume_complete_catalogs` removes that hold. List it only when its credential sees every table that could be stored in the cleanup buckets.
+
+**Unity Catalog is not supported.** Its Iceberg endpoint does not list Delta tables, volumes or views, so the job cannot read it in full. While a Unity catalog is in the job's Spark session, every database with a folder to check is `BLOCKED` with `other_database_storage_unknown`. No setting changes this.
+
+For Iceberg tables, folders named by `write.data.path`, `write.metadata.path`, `write.object-storage.path`, and `write.folder-storage.path` are protected like the table location.
+
+## Storage Holds
+
+A folder that no visible table, database or exclusion claims is not confirmed on that alone. Its contents must show it is safe, and earlier runs must have seen it unchanged. A held folder is listed in the report under `FOLDERS HELD, BY REASON`, and counted in `diagnostic_details.held_folder_counts`.
+
+| Reason | Held because |
+|---|---|
+| `empty_folder` | The folder holds no objects, only directory markers. |
+| `too_new`, `unknown_age` | The newest object is newer than `older_than_hours`, or its age cannot be read. |
+| `too_many_objects` | The folder holds more than 10,000 objects. |
+| `metadata_view`, `metadata_no_uuid`, `metadata_location_mismatch`, `metadata_unreadable` | Its Iceberg metadata describes a view, has no table UUID, names another location, or cannot be read. |
+| `data_only_unknown_provenance` | Plain Spark output with no table metadata. A job may still read it by path. |
+| `data_only_not_plain_output` | Data files of another kind, or another format's state such as `_delta_log`. |
+| `live_tables_incomplete` | Not every live table could be read. |
+| `root_without_visible_table` | No visible table of the database is stored in this cleanup root. |
+| `live_table_uuid`, `live_file_referenced`, `name_mapped_file_referenced`, `name_mapped_read_incomplete` | A live table may still read files in the folder. |
+| `catalog_visibility_unverified` | A catalog of the session may hide tables from the job. |
+| `awaiting_confirmation` | Earlier runs have not yet seen the folder unchanged for 72 hours. |
+| `confirmation_no_job_id`, `confirmation_history_unreadable`, `confirmation_path_not_exact` | Earlier runs cannot be matched or read. |
+
+## Confirmation over 72 Hours
+
+Each audit row records a fingerprint of every inspected folder in `candidate_fingerprints`, and the previous run of the same job and database in `prev_run_id`. A folder is confirmed only when an earlier `SUCCESS` run of the same job ended at least 72 hours before this run listed the folder, and every run since then saw it with the same fingerprint. A change to the folder starts the 72 hours again.
+
+- Rows written by 0.1.6 or earlier have no fingerprints, so the 72 hours start with the first 0.1.7 run.
+- Keep the same job between runs. A new job has a new job ID, and its runs start again.
+- `diagnostic_details.awaiting_confirmation_earliest_deletion` says when the first waiting folder can be confirmed.
 
 ## Audit Table
 
@@ -265,16 +299,18 @@ Use the audit table to review candidates, skipped databases, deleted folders, ru
 | `active_table_count` | Number of active tables discovered for the database. |
 | `unresolved_table_count` | Number of tables whose storage location could not be read during discovery. |
 | `storage_folder_count` | Number of immediate storage folders discovered. |
-| `candidate_folder_count` | Number of folders confirmed as untracked and eligible for deletion. |
+| `candidate_folder_count` | Number of folders with no verified owner that passed the cleanup filters. |
 | `potentially_untracked_folder_count` | Number of folders with no verified catalog owner, reported for review only when table storage ownership could not be fully verified. |
-| `deleted_folder_count` | Number of folders deleted. |
+| `deleted_folder_count` | Number of folders deleted. Always `0` in 0.1.7. |
 | `candidate_folders` | Candidate folder paths. |
 | `deleted_folders` | Deleted folder paths. |
 | `candidate_object_count` | Estimated object count across candidate folders when size statistics are collected. |
 | `candidate_total_size_bytes` | Estimated candidate size when size statistics are collected. |
 | `deleted_object_count` | Object count for deleted folders when size statistics are collected. |
 | `deleted_total_size_bytes` | Deleted size when size statistics are collected. |
-| `diagnostic_details` | Additional contextual metadata for troubleshooting, such as path samples and truncation flags. |
+| `candidate_fingerprints` | A fingerprint of each inspected folder, used for the 72-hour confirmation. |
+| `prev_run_id` | The `run_id` of the previous row of the same job, catalog and database. |
+| `diagnostic_details` | Additional contextual metadata for troubleshooting, such as path samples, held folder counts, and the ownership checks that ran. |
 | `start_time` | Database processing start time. |
 | `end_time` | Database processing end time. |
 
@@ -319,7 +355,7 @@ LIMIT 20;
 |---|---|
 | `SUCCESS` | The database was processed normally. Candidates may or may not have been found. |
 | `SKIPPED` | The job intentionally refused to process or delete for a safety reason. |
-| `BLOCKED` | Reconciliation completed far enough to inspect catalog and storage state, but a safety condition prevented cleanup. The findings are still reported. |
+| `BLOCKED` | Reconciliation completed far enough to inspect catalog and storage state, but a safety condition stopped the job from confirming folders. The findings are still reported. |
 | `FAILED` | An unexpected failure occurred while processing the database. |
 
 `status_reason` values:
@@ -330,7 +366,8 @@ LIMIT 20;
 | `SKIPPED` | `database_not_found` | The configured database does not exist in the selected catalog. | Check the database name in `databases` and the `catalog` value. |
 | `SKIPPED` | `database_location_missing` | The catalog returns no storage location for the database. | Run `DESCRIBE DATABASE EXTENDED` and check its `Location`. |
 | `SKIPPED` | `no_active_tables_in_database` | No table in the database has a readable storage location, for example a database with no tables or only views. | Nothing to clean. If the database has tables, check them for unreadable locations. |
-| `SKIPPED` | `too_many_candidate_folders` | More candidate folders were found than `max_candidate_folders_per_database` allows, counted before the age check. | Review the candidate list in the audit row. Add exclusions or raise the limit only after review. |
+| `SKIPPED` | `too_many_candidate_folders` | More confirmed folders than `max_candidate_folders_per_database`. Held folders do not count. | Review the folders listed in the report. Add exclusions or raise the limit. |
+| `SKIPPED` | `too_many_folders_to_inspect` | More unmatched folders than the larger of `100` and `max_candidate_folders_per_database`. None was inspected. | Add exclusions, or raise `max_candidate_folders_per_database` above `100`. |
 | `SKIPPED` | `database_location_is_bucket_root` | The database location is a bucket root. | The job cannot clean this database. |
 | `SKIPPED` | `database_location_contains_warehouse_root` | The database location equals or contains the catalog warehouse root, such as a `default` database at the warehouse root. | The job cannot clean this database. |
 | `SKIPPED` | `catalog_warehouse_unknown` | The selected catalog has no warehouse location configured. | Check the catalog's warehouse setting. |
@@ -338,22 +375,16 @@ LIMIT 20;
 | `SKIPPED` | `invalid_storage_location` | The database or warehouse location has no scheme or bucket, a database, table, or warehouse location cannot be parsed, or the database is on unsupported storage such as HDFS. | Check that the locations are full URIs such as `s3a://bucket/path` on supported storage. |
 | `BLOCKED` | `unresolved_catalog_ownership` | At least one table's storage could not be established, so no folder in the database is deleted. | Check the tables under `TABLES WHOSE STORAGE LOCATION COULD NOT BE RESOLVED` and the reason logged for each. See [Unresolved Table Storage Ownership](#unresolved-table-storage-ownership). |
 | `BLOCKED` | `cleanup_root_has_no_visible_table` | No visible table is stored under the cleanup root. | Compare the table locations with the database location. |
-| `BLOCKED` | `other_database_storage_unknown` | The locations of other databases in the catalog could not be read or compared. | Check the driver log and the locations of the catalog's other databases. See [Other Databases and Iceberg Write Paths](#other-databases-and-iceberg-write-paths). |
-| `BLOCKED` | `audit_integrity_lost` | An earlier audit write in the same run failed, so no more folders are deleted. | Check the driver log for the audit error and access to the audit table, then rerun. |
-| `FAILED` | `deletion_failed` | A folder could not be deleted, or a delete reported no change for a folder that still exists. Folders deleted before it stay deleted. | Check the folder named in `diagnostic_details.deletion_failed_folder_path`, when present, in object storage before the next run. See [Partial Deletion and Audit Failures](#partial-deletion-and-audit-failures). |
+| `BLOCKED` | `other_database_storage_unknown` | The storage of other databases or catalogs could not be read or compared, for example while Unity Catalog is in the session. | Check `diagnostic_details.ownership_unreadable_sample` and the driver log. See [Other Databases and Catalogs](#other-databases-and-catalogs). |
+| `BLOCKED` | `other_table_unresolved` | A table of another database or catalog could not be resolved. | Check the table named in the driver log. |
+| `BLOCKED` | `audit_integrity_lost` | An earlier audit write in the same run failed. | Check the driver log for the audit error and access to the audit table, then rerun. |
 | `FAILED` | `unexpected_error` | Any other error while processing the database. | Check the driver log for the exception. |
 
-For databases skipped with `database_location_is_bucket_root`, `database_location_contains_warehouse_root`, or `scan_root_outside_database_boundary`, the job still lists report-only roots whose own checks pass and prints a `STORAGE ROOT REPORT` in the driver logs. Nothing is deleted.
+For databases skipped with `database_location_is_bucket_root`, `database_location_contains_warehouse_root`, or `scan_root_outside_database_boundary`, the job still lists report-only roots whose own checks pass and prints a `STORAGE ROOT REPORT` in the driver logs.
 
-## Partial Deletion and Audit Failures
+## Audit Failures
 
-Candidate folders are deleted one at a time. If a folder cannot be deleted, the job stops for that database and records `FAILED` with `status_reason=deletion_failed`.
-
-- `deleted_folder_count` and `deleted_folders` list only the folders confirmed deleted before the failure, so they can be greater than zero on a `FAILED` row.
-- `diagnostic_details.deletion_failed_folder_path` names the folder that failed. Check it in object storage before the next run.
-- Other configured databases continue, as long as this database's audit row was written.
-
-If an audit row cannot be written during a run, the job no longer has a reliable record of what it did. It deletes no more folders in that run, records later databases that would have been eligible for deletion as `BLOCKED` with `status_reason=audit_integrity_lost`, and fails at the end of the run. A database whose own audit row failed has no row in the audit table; use the driver log for that database.
+If an audit row cannot be written during a run, later databases are recorded as `BLOCKED` with `status_reason=audit_integrity_lost`, and the run fails at the end. A database whose own audit row failed has no row in the audit table; use the driver log for that database.
 
 ## Unresolved Table Storage Ownership
 
@@ -363,14 +394,14 @@ Storage reconciliation still runs and reports what it found. What changes is wha
 
 - Every unmatched folder is reported as potentially untracked, not as a candidate.
 - `potentially_untracked_folder_count` carries those folders, and `candidate_folder_count` stays `0`.
-- Nothing is deleted, in dry-run mode or in deletion mode.
+- No folder in that database is confirmed.
 - The audit row is written with `status=BLOCKED` and `status_reason=unresolved_catalog_ownership`.
 
 Other configured databases are unaffected and continue to run.
 
 ## Understanding Summary Logs
 
-At the end of each database, the job prints a `CLEANUP REPORT` block in the driver logs. The header shows the run mode: `Mode: dry run, nothing is deleted` or `Mode: deletion enabled`. Its sections are:
+At the end of each database, the job prints a `CLEANUP REPORT` block in the driver logs. The header shows `Mode: dry run, nothing is deleted`. Its sections are:
 
 | Report section | Source | Meaning |
 |---|---|---|
@@ -384,24 +415,30 @@ At the end of each database, the job prints a `CLEANUP REPORT` block in the driv
 | `STORAGE ROOTS` | Object-storage scan | The cleanup root and report-only roots, with their status (`scanned`, `absent`, or `listing_failed`) and the roots that were not scanned. |
 | `FOLDERS IN REPORT-ONLY ROOTS NOT MATCHED TO A VISIBLE TABLE` | Object-storage scan | Folders in report-only roots that no visible table owns. These are never deleted. |
 | `TABLE LOCATIONS OUTSIDE EVERY LISTED ROOT` | Catalog metadata | Table locations that no listed root covers. |
-| `UNTRACKED STORAGE FOLDERS` | Candidate detection | Folders that were not protected and passed the cleanup filters. These are the folders the job would delete in deletion mode. When deletion is blocked, this section is titled `UNTRACKED STORAGE FOLDERS (DELETION BLOCKED)`. |
+| `FOLDERS HELD, BY REASON` | Storage holds | Folders with no verified owner that the job holds, grouped by reason. See [Storage Holds](#storage-holds). |
+| `UNTRACKED STORAGE FOLDERS` | Candidate detection | Folders that were not protected and passed the cleanup filters. When the database is blocked, this section is titled `UNTRACKED STORAGE FOLDERS (DELETION BLOCKED)`. |
 | `POTENTIALLY UNTRACKED STORAGE FOLDERS` | Candidate detection | Shown instead of the section above when a table's storage location could not be established. These folders have no verified catalog owner, but they cannot be proven untracked, so none of them are deletion candidates. |
-| `DELETION` | Deletion result | Folders actually deleted when `dry_run=false` and `delete_enabled=true`, `Dry run. No folder was deleted.` in dry-run mode, or `BLOCKED` with the reason when deletion was prevented. |
+| `DELETION` | Run result | `Dry run. No folder was deleted.`, or `BLOCKED` or `SKIPPED` with the reason. |
 
 In short, catalog active table locations come from catalog metadata, while storage folders come from the physical object-storage scan.
 
 ## Known Limitations
 
-- Ownership is checked against the tables and databases the job can see in the catalog. A table or database the job cannot see does not protect its folder.
-- Another database's table stored at a custom location inside the cleanup root is not protected.
-- Files that an Iceberg table reaches without a write path property, for example through `add_files`, `migrate`, `snapshot`, or an earlier table location, are not protected.
+- Version 0.1.7 does not delete. Any removal of a reported folder is a manual decision.
+- The job cannot prove that a reported folder is unused. Ownership is checked against the tables and databases the job can see in the catalogs of its Spark session. Catalogs outside the session, other data planes, tables hidden from the job's user, tables of nested namespaces, and data read by path are not seen.
+- A table registered at a folder after the job read the catalogs is not seen in that run. This is why deletion is not available yet.
+- Unity Catalog is not supported. While it is in the job's Spark session, the job blocks every database with a folder to check.
+- Files that an Iceberg table reaches without a write path property, for example through `add_files`, `migrate`, `snapshot`, or an earlier table location, are not checked when the table has no name mapping.
 - A Hive partition stored outside its table's folder is not protected.
 - The job deletes whole untracked table folders, not individual orphan files inside active table folders.
 - Folder names are compared case-sensitively, because `ORDERS` and `orders` are different object-storage prefixes.
 - A database whose location equals or contains the catalog warehouse root cannot be cleaned by this job.
 - Catalogs that use vended or remotely signed credentials are not supported for storage access.
 - Folder age and size require listing every object in each candidate folder. This can take time for folders with many objects.
+- Reading every table of every database takes minutes on large catalogs. On a test catalog with 3,000 databases and 20,000 tables it took about 7 minutes.
+- On a versioned bucket, a folder whose objects all have delete markers can still be listed. It is reported as `empty_folder` and counts toward the inspection limit until lifecycle rules remove the old versions and delete markers.
+- Broken catalog entries, such as a table whose metadata file is missing, block their database. Restoring the metadata or dropping the entry is a platform task.
 
 ## Summary
 
-Use this job to review and optionally clean table folders that remain in object storage after tables are no longer tracked by the catalog. Always start with dry-run mode, review the audit table, and enable deletion only after confirming that the candidates are safe to remove.
+Use this job to find and review table folders that remain in object storage after tables are no longer tracked by the catalog. Version 0.1.7 reports them and deletes nothing. Review the report with the owners of the data before anyone removes a folder.

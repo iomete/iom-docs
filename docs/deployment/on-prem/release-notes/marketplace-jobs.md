@@ -29,6 +29,39 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Recent Releases
 
+<Release name="Cleanup Untracked Table Folders Job" version="0.1.7" date="December 2026">
+  <ReleaseDescription>
+    Version 0.1.7 finds and reports table folders that no visible table claims. It does not delete them. It also includes the changes made in v0.1.6.
+  </ReleaseDescription>
+
+  <BreakingChanges>
+    - **Deletion mode is not available**: A configuration with `dry_run=false` or `delete_enabled=true` now stops at startup, before it reads any catalog or storage, and the run fails. Set `dry_run=true` and `delete_enabled=false`. The job cannot prove that a folder is unused by a table outside its view, or by a table registered while it runs, so it no longer deletes.
+    - **Confirmation starts again**: A folder is now confirmed only after runs of the same job saw it unchanged for 72 hours. Audit rows of earlier versions cannot confirm folders, so the 72 hours start with the first 0.1.7 run.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Two cleanup roots per database**: When a database's tables are in both `<warehouse>/<database>.db` and `<warehouse>/<database>`, both folders are checked. A root where no visible table of the database is stored is held as `root_without_visible_table`.
+    - **Other databases and catalogs**: The job reads the tables of every other database, and of every other catalog of its Spark session, and protects every folder they use. Catalogs that may hide tables from the job hold folders as `catalog_visibility_unverified`.
+    - **Storage holds**: Folders whose contents do not show they are safe, such as plain data files, another format's state, or metadata of a live table, are held and reported with a reason.
+    - **72-hour confirmation**: A folder is reported as confirmed only when earlier runs of the same job saw it unchanged for 72 hours. Audit rows record folder fingerprints in `candidate_fingerprints` and the previous run in `prev_run_id`.
+    - **New optional settings**: `assume_complete_catalogs`, `delete_plain_output_folders`, and `clean_roots_without_visible_tables` change which folders are held. Each is a statement by the operator that the job cannot check.
+  </NewFeatures>
+
+  <Improvements>
+    - **Large catalogs**: Catalog reads run in parallel. On a test catalog with 3,000 databases and 20,000 tables, a full read took about 7 minutes.
+    - **Cleanup report**: Each database's report is one log entry. It lists unresolved tables with their reason, held folders by reason, folders over `max_candidate_folders_per_database`, and roots that exist but are empty. Paths are no longer listed twice, and `s3://` and `s3a://` paths are compared as the same folder.
+    - **Empty and vanished folders**: A folder with only directory markers is reported as `empty_folder`. A folder removed between runs no longer fails the next run.
+    - **JDBC tables**: A JDBC table no longer adds a folder to the database's storage roots.
+    - **Inspection limit**: A database with more unmatched folders than the larger of `100` and `max_candidate_folders_per_database` is `SKIPPED` with `too_many_folders_to_inspect`.
+  </Improvements>
+
+  <BugFixes>
+    - **Namespaces without a location**: A namespace of another catalog with no `location` property no longer blocks every database. Its tables are still read and protect their folders.
+  </BugFixes>
+
+  Known limitation: Unity Catalog is not supported. While it is in the job's Spark session, the job blocks every database with a folder to check.
+</Release>
+
 <Release name="Catalog Sync Job" version="5.1.0" date="October 21, 2026">
   <BugFixes>
     - **Catalog configuration in logs**: Fixed the job writing a catalog's full configuration, including object-storage credentials such as `fs.s3a.access.key` and `fs.s3a.secret.key`, to the job logs when the catalog was excluded from indexing by name or by properties. The log message now contains only the catalog name. If you ran an earlier version with catalog exclusion rules, rotate the storage credentials of the excluded catalogs and remove old job logs.
