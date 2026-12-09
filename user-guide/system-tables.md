@@ -81,7 +81,7 @@ WHERE user_id = '<user id>' AND token_masked = 'iomt_ABC…XYZ'
 ORDER BY occurred_at DESC;
 ```
 
-If you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
+From 4.2.0, IOMETE adds these columns to an existing table itself. On earlier versions, if you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
 
 ```sql
 ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
