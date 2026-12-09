@@ -336,6 +336,5 @@ OLM has no rollback, as [Rolling Back on OpenShift](./operations.md#rolling-back
 
 The lists above cover what an operator release runs out of the box. Images you add yourself are yours to mirror, under the same prefix with the same name and tag, for example with `copy_image`:
 
-- **Other Spark versions.** For each version you add under `spec.docker.additionalSparkVersions`, mirror both `spark:<version>` and `spark-py:<version>`.
 - **Other marketplace job versions.** The list holds the versions the chart release points to. Mirror any other version you run.
 - **Your own images**, such as custom Spark job images. Push them to your registry and reference them by their full name there.
