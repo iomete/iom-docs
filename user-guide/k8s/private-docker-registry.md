@@ -71,13 +71,16 @@ If a cluster administrator creates the service account from the chart instead, a
 
 ### You Created the Service Account Yourself
 
-If you created `lakehouse-service-account` with `kubectl`, or you run 3.19.0 or earlier, patch it directly:
+If you created `lakehouse-service-account` with `kubectl`, or you run 3.19.0 or earlier, patch it directly. This adds the secret and keeps the ones already there, such as the IOMETE registry secret from 4.1.0:
 
 ```bash
 kubectl patch serviceaccount \
   -n iomete-system lakehouse-service-account \
-  -p '{"imagePullSecrets": [{"name": "iomete-image-pull-secret"}]}'
+  --type=json \
+  -p '[{"op": "add", "path": "/imagePullSecrets/-", "value": {"name": "iomete-image-pull-secret"}}]'
 ```
+
+If the account has no pull secrets yet, this command fails. Run it without `--type=json` and with `-p '{"imagePullSecrets": [{"name": "iomete-image-pull-secret"}]}'` instead.
 
 Run the same command for every Spark namespace, replacing `iomete-system` with the namespace name. Patch `spark-driver-service-account`, `spark-executor-service-account` and `iomete-workload-service-account` too, if they exist.
 
