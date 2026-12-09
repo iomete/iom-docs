@@ -3,7 +3,7 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 11/20/2026
+  date: 12/08/2026
   author: Maksym Kryvchun
 ---
 
@@ -74,20 +74,42 @@ If you need an object storage system, you can deploy Apache Ozone, an open-sourc
 
 For metadata storage, you need a PostgreSQL database. Please follow the instructions [here](../postgresql-deployment.md).
 
-### Add IOMETE Helm Repository
+### Log In to the IOMETE Registry
 
-Add the IOMETE helm repository for access to necessary charts:
+From 4.1.0, IOMETE charts and images come from the private registry `iometerelease.azurecr.io`. You need a registry username and pull token. [Request them from IOMETE](https://iomete.com/contact-us) if you don't have them.
 
-```shell showLineNumbers title="Add the IOMETE Helm repository"
-helm repo add iomete https://chartmuseum.iomete.com
-helm repo update
-```
+1. Log in with Helm. Paste the pull token when asked:
+
+   ```shell title="Log in to the IOMETE registry"
+   helm registry login iometerelease.azurecr.io -u <registry username>
+   ```
+
+2. Create the image pull secret in `iomete-system`. Repeat it for every namespace you list under `namespaces` in your values file, since Kubernetes reads pull secrets only from the pod's own namespace:
+
+   ```shell title="Create the image pull secret"
+   read -rs IOMETE_REGISTRY_TOKEN
+   kubectl create secret docker-registry iomete-pull-secret -n iomete-system \
+     --docker-server=iometerelease.azurecr.io \
+     --docker-username=<registry username> \
+     --docker-password="$IOMETE_REGISTRY_TOKEN"
+   ```
+
+   Paste the token and press Enter. `read -rs` keeps it out of your shell history.
 
 Set the chart version you are installing. Every `helm` command below uses it, so all of them work from the same chart:
 
 ```shell title="Set the chart version"
-export IOMETE_VERSION="<chart-version>"   # for example 3.19.1
+export IOMETE_VERSION="<chart-version>"   # for example 4.1.0
 ```
+
+:::info Installing a version before 4.1.0?
+Earlier versions come from ChartMuseum and need no login or pull secret. Add the repository, and use `iomete/iomete-data-plane-enterprise` wherever this guide uses `oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise`:
+
+```shell
+helm repo add iomete https://chartmuseum.iomete.com
+helm repo update
+```
+:::
 
 IOMETE signs its charts and images. To check them before you install, see [Verifying Signatures](./verify-signatures.md).
 
@@ -102,6 +124,16 @@ wget https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-prem/exa
 ```
 
 This is a sample file. Edit it for your setup before you continue. For every available setting, see the [IOMETE Data Plane Enterprise](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) page on Artifact Hub.
+
+For 4.1.0 and later, add the pull secret from the previous step:
+
+```yaml title="example-data-plane-values.yaml"
+docker:
+  imagePullSecrets:
+    - name: iomete-pull-secret
+```
+
+IOMETE services and Spark pods then pull their images with it.
 
 ### Create Cluster-Level Resources
 
@@ -152,7 +184,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
 1. Create the service accounts, their Roles and RoleBindings, and the Spark admission policy. `--kube-version` must match your cluster, because the chart leaves out the Spark identities below Kubernetes 1.32:
 
    ```shell
-   helm template data-plane iomete/iomete-data-plane-enterprise \
+   helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --namespace iomete-system \
      --version "$IOMETE_VERSION" \
      --values example-data-plane-values.yaml \
@@ -170,7 +202,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
 2. Create the Spark Operator CRDs. The chart ships them as plain files, so download the chart and apply them from it. The CRD files are large, so they must be applied with `--server-side`:
 
    ```shell
-   helm pull iomete/iomete-data-plane-enterprise \
+   helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --version "$IOMETE_VERSION" \
      --untar --untardir "chart-$IOMETE_VERSION"
 
@@ -180,7 +212,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
 3. Create the webhook and its certificate:
 
    ```shell
-   helm template data-plane iomete/iomete-data-plane-enterprise \
+   helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --namespace iomete-system \
      --version "$IOMETE_VERSION" \
      --values example-data-plane-values.yaml \
@@ -231,7 +263,7 @@ With workload identity (EKS, GKE or Azure), have the cloud role trust both accou
 When Helm can't create cluster-wide admission policies, set `serviceAccount.sparkPodPolicy: false` and have an administrator apply the policy before installing, so Spark drivers are never unrestricted. Run it with the same values file you install with:
 
 ```shell
-helm template data-plane iomete/iomete-data-plane-enterprise \
+helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --namespace iomete-system \
   --version "$IOMETE_VERSION" \
   --values example-data-plane-values.yaml \
@@ -251,7 +283,7 @@ Repeat it after you add a namespace or change `namespaces`.
 `helm upgrade` never updates or deletes the Spark Operator CRDs, whether Helm or an administrator created them. When the release notes for the version you are upgrading to say the CRDs changed, apply them before you run the upgrade:
 
 ```shell
-helm pull iomete/iomete-data-plane-enterprise \
+helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   --untar --untardir "chart-$IOMETE_VERSION"
 
@@ -302,7 +334,7 @@ When you later upgrade to 3.19.1 or newer, you don't need to redo anything. The 
 
 ```shell showLineNumbers title="Install the IOMETE data plane"
 helm upgrade --install -n iomete-system data-plane \
-  iomete/iomete-data-plane-enterprise \
+  oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   -f example-data-plane-values.yaml
 ```

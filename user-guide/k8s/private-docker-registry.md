@@ -3,7 +3,7 @@ title: Private Docker Registry Authentication
 sidebar_label: Docker Registry Authentication
 description: Providing access to private Docker registries in IOMETE platform using Kubernetes. Learn how to add a new private Docker registry authentication secret and use it in your jobs.
 last_update:
-  date: 11/20/2026
+  date: 12/08/2026
   author: Maksym Kryvchun
 ---
 
@@ -53,6 +53,15 @@ From 3.19.1, if you set `serviceAccount.create: true`, list the secret in your `
 ```yaml title="values.yaml"
 docker:
   imagePullSecrets:
+    - name: iomete-image-pull-secret
+```
+
+From 4.1.0, this list already holds the IOMETE registry secret (`iomete-pull-secret` in the [install guide](/deployment/on-prem/install#log-in-to-the-iomete-registry)). Add yours next to it, and don't remove it, or IOMETE images stop pulling:
+
+```yaml title="values.yaml"
+docker:
+  imagePullSecrets:
+    - name: iomete-pull-secret
     - name: iomete-image-pull-secret
 ```
 
