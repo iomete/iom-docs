@@ -2,8 +2,8 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 10/30/2026
-  author: Maksym Kryvchun
+  date: 12/09/2026
+  author: Shahriyar Novruzov
 ---
 
 IOMETE system tables live in the `spark_catalog.iomete_system_db` database. These tables give you a SQL-queryable view into key platform activity, including audit events, data access decisions, and Iceberg read/write metrics. All tables are automatically populated by the IOMETE Event Stream pipeline, so you can analyze platform behavior directly using SQL.
@@ -11,9 +11,10 @@ IOMETE system tables live in the `spark_catalog.iomete_system_db` database. Thes
 Setup only takes a few steps. Once the system tables are available, you can query them like any other Iceberg table.
 
 :::info Before you begin
-System tables aren't created automatically. You set them up once, then they fill in on their own. Two things need to be in place before a table starts collecting data:
+From 4.2.0, IOMETE creates the system tables automatically, and adds any column a table is missing. On earlier versions you create them yourself, once, and then they fill in on their own. Two things need to be in place before a table starts collecting data:
 
-1. **Create the table.** Run the `CREATE TABLE` statement for each table you want (provided below). If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed, so nothing breaks while you get set up.
+1. **Create the table.** From 4.2.0, IOMETE does this for you. On earlier versions, run the `CREATE TABLE` statement for each table you want (provided below). If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed, so nothing breaks while you get set up.
+   Leave out `PARTITIONED BY`, and don't change the table's partitioning later. IOMETE decides how the table is partitioned and sets it up itself.
 2. **Enable the table's feature flag.** Each table starts receiving data once its producer feature flag is on (see the summary below).
 :::
 
@@ -66,8 +67,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.platform_event_logs (
   payload STRING COMMENT 'Additional event data in JSON format',
   token_id STRING COMMENT 'ID of the access token used, NULL for session logins',
   token_masked STRING COMMENT 'Masked access token, for example iomt_ABC…XYZ')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 For requests made with an access token, `token_id` and `token_masked` record which token was used, so you can tell a user's tokens apart and trace a leaked one. The full token is never stored. Requests from a session login leave both columns NULL.
@@ -81,7 +81,7 @@ WHERE user_id = '<user id>' AND token_masked = 'iomt_ABC…XYZ'
 ORDER BY occurred_at DESC;
 ```
 
-If you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
+From 4.2.0, IOMETE adds these columns to an existing table itself. On earlier versions, if you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
 
 ```sql
 ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
@@ -139,8 +139,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
   serviceType INT COMMENT 'Type of service',
   serviceName STRING COMMENT 'Name of the service',
   policyVersion INT COMMENT 'Version of the policy')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 ---
@@ -186,8 +185,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.iceberg_commit_report 
   added_equality_deletes BIGINT COMMENT 'Number of equality delete entries added',
   removed_equality_deletes BIGINT COMMENT 'Number of equality delete entries removed',
   total_equality_deletes BIGINT COMMENT 'Total equality delete entries after commit')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 ---
@@ -227,8 +225,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.iceberg_scan_report (
   indexed_delete_files BIGINT COMMENT 'Number of indexed delete files',
   equality_delete_files BIGINT COMMENT 'Number of equality delete files',
   positional_delete_files BIGINT COMMENT 'Number of positional delete files')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 ---
@@ -269,6 +266,5 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.query_archive (
   performance_metrics STRING COMMENT 'Spark execution metrics in JSON format',
   cancelled_by STRING COMMENT 'ID of the user who cancelled the query, if cancelled',
   created_at BIGINT COMMENT 'When the query record was created, in epoch milliseconds')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
