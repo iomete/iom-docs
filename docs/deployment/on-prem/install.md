@@ -352,6 +352,11 @@ helm upgrade --install -n iomete-system data-plane \
 
 Run the same command later to upgrade. When you upgrade from a version before 4.1.0, first [log in to the IOMETE registry](#log-in-to-the-iomete-registry), create the pull secret and add it to your values file, or pods fail with `ImagePullBackOff`.
 
+If Helm doesn't manage your service accounts, the values file alone doesn't reach them. Before you upgrade, add the pull secret to them in every namespace:
+
+- If an administrator created them from the chart, have them repeat step 1 of [Option 2](#option-2-have-an-administrator-create-them).
+- If you created them with `kubectl`, patch them as described in [Private Docker Registry Authentication](/user-guide/k8s/private-docker-registry#you-created-the-service-account-yourself), using `iomete-pull-secret` as the secret name.
+
 ### Configure ISTIO Ingress Gateway
 
 Please follow the [Configure ISTIO Ingress Gateway](/deployment/configure-ingress) to configure the Ingress Gateway for
