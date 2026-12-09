@@ -50,7 +50,18 @@ The operator installs the data plane from a single custom resource, and Operator
      name: iomete-operator
      source: certified-operators
      sourceNamespace: openshift-marketplace
+     installPlanApproval: Manual
    ```
+
+   With `installPlanApproval: Manual`, OLM waits for your approval before it installs anything, including this first install. Approve the InstallPlan for `iomete-operator.v1.0.0`:
+
+   ```shell
+   oc get installplan --namespace openshift-operators
+   oc patch installplan <install-plan> --namespace openshift-operators \
+     --type merge -p '{"spec":{"approved":true}}'
+   ```
+
+   To install a specific version rather than the newest in the channel, also set `startingCSV: iomete-operator.v<version>` in the Subscription.
 
    The install is done when the operator's ClusterServiceVersion reports `Succeeded`. It can take a minute to appear:
 
@@ -58,7 +69,7 @@ The operator installs the data plane from a single custom resource, and Operator
    oc get csv --namespace openshift-operators
    ```
 
-   Each operator release bundles a new chart version, so an operator update also upgrades the data plane. For production, set the update approval to **Manual** (`installPlanApproval: Manual` in the Subscription) and approve each update, including the first install, after reading the release notes.
+   Each operator release bundles a new chart version, so an operator update also upgrades the data plane. Keep the update approval on **Manual** for production and approve each update after reading the release notes, as described in [Upgrading on OpenShift](./operator/operations.md#upgrading-on-openshift). In the web console, select **Manual** under **Update approval** on the install page.
 
 2. **Create the data plane.** Follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`. Create the data plane project first with `oc new-project iomete-system`, as described in [Namespaces](./operator/prerequisites.md#namespaces).
 
