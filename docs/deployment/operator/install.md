@@ -17,7 +17,7 @@ On Kubernetes, you install the operator from the `install.yaml` file published f
 - `kubectl` pointing at that cluster, and Helm to check the installation afterwards.
 - Network access to GitHub and to the IOMETE registry, `iomete.azurecr.io`. The operator image allows anonymous pulls, so the operator needs no image pull Secret. For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
 
-1. **Apply `install.yaml`.** The [iomete-artifacts repository](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator) lists the released versions. This example installs 1.0.0:
+1. **Apply `install.yaml`.** The [iomete-artifacts repository](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator) lists the released versions. This example installs 1.0.0; set `OPERATOR_VERSION` to the latest release:
 
    ```shell
    export OPERATOR_VERSION="1.0.0"

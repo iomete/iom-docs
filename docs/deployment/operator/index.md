@@ -21,9 +21,10 @@ Each operator release bundles one chart version and fixes the Spark versions tha
 
 | Operator | Chart | Default Spark version | Additional Spark versions |
 | -- | -- | -- | -- |
+| 1.0.1 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 | 1.0.0 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 
-The [release notes](../on-prem/release-notes/index.md) are organized by chart version. For a release that isn't in the table yet, print its versions from the operator image, as described in [Finding the Versions for Another Release](./air-gapped.md#finding-the-versions-for-another-release).
+Install the latest release. The examples on these pages use 1.0.0, so replace that version with the latest one. The [release notes](../on-prem/release-notes/index.md) are organized by chart version. For a release that isn't in the table yet, print its versions from the operator image, as described in [Finding the Versions for Another Release](./air-gapped.md#finding-the-versions-for-another-release).
 
 ## Supported Platforms
 

@@ -15,7 +15,7 @@ This page covers IOMETE Operator 1.0.x on Kubernetes and Red Hat OpenShift. You 
 - A host that can reach `iomete.azurecr.io`, with `skopeo`, `git` and `make` installed. Every image on this page pulls anonymously, so this host needs no IOMETE credentials.
 - On OpenShift, also a Linux host with the `oc-mirror` plugin v2, which Red Hat publishes for Linux only, and your Red Hat pull secret, which `oc-mirror` needs to read the `certified-operators` catalog from `registry.redhat.io`.
 
-The examples use `registry.example.com/iomete` as the mirror prefix, the path under which the IOMETE images live in your registry. Replace it with your own registry host and path.
+The examples use operator 1.0.0. Use the latest release instead: take its chart and Spark versions from [Versions in Each Operator Release](./index.md#versions-in-each-operator-release) and its operator image digest from its `install.yaml`. The examples also use `registry.example.com/iomete` as the mirror prefix, the path under which the IOMETE images live in your registry. Replace it with your own registry host and path.
 
 ## What to Mirror
 
