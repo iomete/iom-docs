@@ -29,9 +29,9 @@ kubectl get iometedataplaneenterprise <name> --namespace iomete-system \
 | `ReleaseFailed` | The last Helm install or upgrade failed. The message holds the Helm error. |
 | `Irreconcilable` | The operator couldn't reconcile the release. The message holds the error. |
 
-`Deployed` means Helm finished, not that the workloads are healthy, so also check the pods as described in [Verifying the Installation](./install.md#verifying-the-installation). For events on the resource, run `kubectl describe iometedataplaneenterprise <name> --namespace iomete-system`.
+`Deployed` means Helm finished, not that the workloads are healthy, so also check the pods as described in [Verifying the Installation](./install.md#verifying-the-installation). For events on the resource, run `kubectl describe iometedataplaneenterprise <name> --namespace iomete-system`. Its `OverrideValuesInUse` warnings name the values in [Values the Operator Always Sets](./configuration.md#values-the-operator-always-sets), and every data plane shows them.
 
-The operator installs each data plane as a Helm release with the same name as the custom resource. `helm list --namespace iomete-system` shows its revision and chart version. A new data plane moves to revision 2 about 30 seconds after it's installed, without restarting any pod. That second revision is expected.
+The operator installs each data plane as a Helm release with the same name as the custom resource. `helm list --namespace iomete-system` shows its revision and chart version. A new data plane usually moves to revision 2 within two minutes of its install, without restarting any pod. That second revision is expected. Until it finishes, the release is `pending-upgrade` and `helm list` doesn't show it, but `helm list --all` does. A reinstall that reuses the Secrets a previous install left can stay at revision 1.
 
 ### Operator Logs
 
@@ -59,7 +59,7 @@ kubectl create clusterrolebinding iomete-operator-metrics-reader \
   --serviceaccount=<prometheus-namespace>:<prometheus-service-account>
 ```
 
-Prometheus must send that service account's token as a bearer token. The endpoint uses a self-signed certificate, so skip certificate verification for this target. The operator doesn't create a ServiceMonitor, so add the target to your Prometheus configuration yourself.
+The operator caches a denied authorization check for about 30 seconds, so `/metrics` can keep answering `403` for that long after you create the binding. Prometheus must send that service account's token as a bearer token. The endpoint uses a self-signed certificate, so skip certificate verification for this target. The operator doesn't create a ServiceMonitor, so add the target to your Prometheus configuration yourself.
 
 ## Runtime and Availability
 
@@ -246,7 +246,11 @@ export OPERATOR_VERSION="<version>"
 kubectl delete -f "https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/${OPERATOR_VERSION}/install.yaml"
 ```
 
-This removes the operator Deployment, its RBAC, the `iomete-operator-system` namespace and the `IometeDataPlaneEnterprise` CRD.
+This removes the operator Deployment, its RBAC, the `iomete-operator-system` namespace and the `IometeDataPlaneEnterprise` CRD. If you installed with Kustomize as in [Air-Gapped Installation](./air-gapped.md#kubernetes), run `kubectl delete -k .` in that directory instead. If you created the binding in [Operator Metrics](#operator-metrics), delete it as well, because `install.yaml` doesn't contain it:
+
+```shell
+kubectl delete clusterrolebinding iomete-operator-metrics-reader
+```
 
 :::warning Delete the data planes first
 Deleting the `IometeDataPlaneEnterprise` CRD deletes every custom resource still on the cluster. Because the operator is removed at the same time, those resources stay in `Terminating` and their Helm releases stay installed. Remove the operator only once no data plane is left.
@@ -277,16 +281,17 @@ This deletes only the custom resource. The Helm release and everything it create
 
 ## What Uninstalling Keeps
 
-Deleting a data plane leaves some objects in its namespace, several of them on purpose so that a reinstall can reuse them. Your PostgreSQL databases and object storage bucket stay as they are.
+Deleting a data plane leaves some objects in its namespace and in the namespaces listed under `spec.namespaces`, several of them on purpose so that a reinstall can reuse them. Your PostgreSQL databases and object storage bucket stay as they are, and so do the objects you created yourself.
 
 | Object | Why it stays | Before a reinstall |
 | -- | -- | -- |
-| Secrets and ConfigMaps that IOMETE creates at runtime, such as the `hadoop-config`, `metastore-site` and `iomete-jwt-signing` Secrets and the `spark-config` ConfigMap | They aren't part of the Helm release | Delete them |
+| Secrets and ConfigMaps that IOMETE creates at runtime, such as the `hadoop-config`, `metastore-site` and `iomete-jwt-signing` Secrets and the `spark-config` and `iomete-network-policy-enforcement` ConfigMaps. `hadoop-config` and `spark-config` also stay in every namespace in `spec.namespaces` | They aren't part of the Helm release | Delete them |
 | `data-volume-iom-event-stream-<n>` PersistentVolumeClaims, one per event stream replica | Kubernetes keeps the volume claims of a deleted StatefulSet | Delete them |
 | `spark-operator-webhook-certs` Secret | The chart marks it `helm.sh/resource-policy: keep` | Delete it |
 | `iom-secret-encryption-key` Secret | The chart and the data plane's init job mark it `helm.sh/resource-policy: keep` | Keep it to reinstall against the same database. See [Saving the Encryption Key](#saving-the-encryption-key) |
 | `iomete-plane-trust-secret` Secret | Same keep marker | Keep it to stay trusted by the planes connected to this one |
 | `iom-socket-system-token` and `iom-typesense-api-key` Secrets | Same keep marker | Keep or delete them. The reinstall generates new ones when they're missing |
+| Objects you created yourself: the database, storage, registry and truststore Secrets, and the Ingress or Route for the console | You created them | Keep them. The reinstall reads the same Secrets, and the Ingress or Route still points at the `iom-gateway` Service, so don't create it again |
 
 `iomete-plane-trust-secret` holds the key that IOMETE gateways use to check calls between the control plane and its data planes. Unless you set `multiCluster.trustSecret.value` or `multiCluster.trustSecret.existingSecret`, the chart generated this key on the first install, and every plane connected to this installation was given the same key. Keep the Secret, and the reinstall uses the same key, so those planes keep trusting it. Delete it, and the reinstall generates a new key, so calls between the planes fail with `401` until every plane has the new key.
 
@@ -301,9 +306,10 @@ kubectl delete crd sparkapplications.sparkoperator.k8s.io scheduledsparkapplicat
 
 ### On OpenShift
 
-Uninstalling the operator through OLM leaves the `IometeDataPlaneEnterprise` CRD and the `iomete-operator-metrics-reader` ClusterRole on the cluster. Deleting the CRD deletes every `IometeDataPlaneEnterprise` resource still on the cluster, so delete both only once no data plane is left:
+Uninstalling the operator through OLM leaves the `IometeDataPlaneEnterprise` CRD and the `iomete-operator-metrics-reader` ClusterRole on the cluster. Deleting the CRD deletes every `IometeDataPlaneEnterprise` resource still on the cluster, so delete both only once no data plane is left. If you created the binding in [Operator Metrics](#operator-metrics), delete it too:
 
 ```shell
 oc delete crd iometedataplaneenterprises.charts.iomete.com
 oc delete clusterrole iomete-operator-metrics-reader
+oc delete clusterrolebinding iomete-operator-metrics-reader
 ```
