@@ -3,7 +3,7 @@ title: Deploying IOMETE on Red Hat OpenShift
 sidebar_label: Red Hat OpenShift
 description: Install IOMETE Data Plane Enterprise on Red Hat OpenShift 4.18 and later, validated on 4.22, with the IOMETE Operator or Helm.
 last_update:
-  date: 11/25/2026
+  date: 12/09/2026
   author: Abhishek Pathania
 ---
 
@@ -12,6 +12,8 @@ IOMETE Data Plane Enterprise is supported on Red Hat OpenShift 4.18 and later. V
 :::
 
 IOMETE ships as an operator in the OpenShift software catalog. Every IOMETE pod runs under OpenShift's default `restricted-v2` security context constraint (SCC) with a user ID that OpenShift assigns, so no additional SCCs are needed.
+
+For how the operator works and the platforms it supports, see the [IOMETE Operator overview](./operator/index.md).
 
 ## Supported Versions
 
@@ -25,8 +27,9 @@ IOMETE supports these versions on OpenShift:
 
 ## Prerequisites
 
-- An OpenShift 4.18 or later cluster, and `oc` logged in to it. The IOMETE services request about 14 vCPU and 24 GiB of memory in the data plane project. OpenShift's own workloads, lakehouses, Spark jobs and notebooks need capacity on top of that.
+- An OpenShift 4.18 or later cluster, and `oc` logged in to it. The IOMETE services request ~14 vCPU and ~36 GiB of memory in the data plane project; see [Prerequisites](./operator/prerequisites.md#cluster-sizing) for the breakdown. OpenShift's own workloads, lakehouses, Spark jobs and notebooks need capacity on top of that.
 - Cluster-admin access.
+- The Helm CLI, which the verification step uses to check the release.
 - A PostgreSQL database and supported object storage, both reachable from the cluster.
 
 ## Installing with the IOMETE Operator
@@ -48,7 +51,18 @@ The operator installs the data plane from a single custom resource, and Operator
      name: iomete-operator
      source: certified-operators
      sourceNamespace: openshift-marketplace
+     installPlanApproval: Manual
    ```
+
+   With `installPlanApproval: Manual`, OLM waits for your approval before it installs anything, including this first install. Approve the InstallPlan for the `iomete-operator.v<version>` you're installing:
+
+   ```shell
+   oc get installplan --namespace openshift-operators
+   oc patch installplan <install-plan> --namespace openshift-operators \
+     --type merge -p '{"spec":{"approved":true}}'
+   ```
+
+   To install a specific version rather than the newest in the channel, also set `startingCSV: iomete-operator.v<version>` in the Subscription.
 
    The install is done when the operator's ClusterServiceVersion reports `Succeeded`. It can take a minute to appear:
 
@@ -56,78 +70,17 @@ The operator installs the data plane from a single custom resource, and Operator
    oc get csv --namespace openshift-operators
    ```
 
-   Each operator release bundles a new chart version, so an operator update also upgrades the data plane. For production, set the update approval to **Manual** (`installPlanApproval: Manual` in the Subscription) and approve each update, including the first install, after reading the release notes.
+   An operator release can bundle a newer chart version, and then an operator update also upgrades the data plane. Keep the update approval on **Manual** for production and approve each update after reading the release notes, as described in [Upgrading on OpenShift](./operator/operations.md#upgrading-on-openshift). In the web console, select **Manual** under **Update approval** on the install page.
 
-2. **Create a project and credentials.** The data plane reads its database and storage passwords from Secrets in its own project:
+2. **Create the data plane.** Create the data plane project first with `oc new-project iomete-system`, as described in [Namespaces](./operator/prerequisites.md#namespaces). Then follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`.
 
-   ```shell
-   oc new-project iomete-system
-   oc create secret generic iomete-db-credentials --namespace iomete-system \
-     --from-literal=password='<database-user-password>'
-   oc create secret generic iomete-db-admin-credentials --namespace iomete-system \
-     --from-literal=password='<database-admin-password>'
-   oc create secret generic iomete-s3-credentials --namespace iomete-system \
-     --from-literal=secret-key='<storage-secret-key>'
-   ```
+3. **Verify the installation.** Check the custom resource, the Helm release and the pods as described in [Verifying the Installation](./operator/install.md#verifying-the-installation).
 
-3. **Create the data plane.** The `spec` of an `IometeDataPlaneEnterprise` resource takes the values of the `iomete-data-plane-enterprise` Helm chart ([Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise)). Operator 1.0.0 bundles chart 4.0.3. Start from this minimal resource:
-
-   ```yaml title="data-plane.yaml"
-   apiVersion: charts.iomete.com/v1
-   kind: IometeDataPlaneEnterprise
-   metadata:
-     name: iomete
-     namespace: iomete-system
-   spec:
-     name: iomete-data-plane
-     adminUser:
-       username: admin
-       email: admin@example.com
-       firstName: Admin
-       lastName: User
-       temporaryPassword: "<temporary-password>"
-     database:
-       type: postgresql
-       host: <postgresql-host>
-       port: "5432"
-       user: <database-user>
-       passwordSecret:
-         name: iomete-db-credentials
-         key: password
-       prefix: iomete_
-       adminCredentials:
-         user: <database-admin-user>
-         passwordSecret:
-           name: iomete-db-admin-credentials
-           key: password
-     storage:
-       type: s3_compatible
-       bucketName: <bucket>
-       s3CompatibleSettings:
-         endpoint: <s3-endpoint-url>
-         accessKey: <storage-access-key>
-         secretKeySecret:
-           name: iomete-s3-credentials
-           key: secret-key
-   ```
-
-   Use fully qualified hostnames for the database and the storage endpoint, such as `postgresql.iomete-system.svc.cluster.local`, and give the endpoint as a URL with its scheme and port, such as `http://minio.iomete-system.svc.cluster.local:9000`. This storage block fits S3-compatible storage (`s3_compatible`) and Dell ECS (`dell_ecs`). For AWS S3, Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). Then apply the resource:
-
-   ```shell
-   oc apply -f data-plane.yaml
-   ```
-
-4. **Verify the installation.** Check the pods until every one is `Running` or `Completed`. A few pods can restart once while the services they depend on start:
-
-   ```shell
-   oc get pods --namespace iomete-system
-   ```
-
-Once the pods are up, give users access with a Route, as shown in [Accessing the Console](#accessing-the-console).
+Once the pods are up, give users access with a Route, as shown in [Accessing the Console](#accessing-the-console). To remove the operator later, see [Removing the Operator](./operator/install.md#removing-the-operator).
 
 ## Installing with Helm
 
-Alternatively, install with Helm by following the [On-Premises Deployment Guide](./on-prem/install.md). Add these Spark versions to your values file:
+Alternatively, install with Helm by following the [On-Premises Deployment Guide](./on-prem/install.md). Add the Spark versions that operator 1.0.0 uses to your values file, because their images run as the arbitrary user ID that OpenShift assigns. [Versions in Each Operator Release](./operator/index.md#versions-in-each-operator-release) lists them for each release:
 
 ```yaml title="data-plane-values.yaml"
 docker:

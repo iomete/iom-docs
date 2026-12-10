@@ -25,6 +25,7 @@ This guide installs IOMETE with Helm. Pick the path that fits your setup, and co
 | -- | -- |
 | Run a Kubernetes cluster, such as EKS, AKS, GKE, RKE2 or k3s | This guide |
 | Run Red Hat OpenShift | [Deploying IOMETE on OpenShift](../openshift.md), which lists the supported versions and installs IOMETE with the operator or with Helm |
+| Want an operator to install and upgrade IOMETE from a single custom resource | [IOMETE Operator](../operator/index.md), which covers Kubernetes and OpenShift |
 | Run Nutanix Kubernetes Platform (NKP) | This guide together with [Deploying IOMETE on NKP](../nutanix-nkp.md), which covers Nutanix Objects, Nutanix Volumes, CloudNativePG and Traefik in place of Istio |
 | Deploy with Argo CD | This guide up to and including **Prepare Your Values File**, then [Installing IOMETE with Argo CD](../argocd.md) |
 | Are on Azure and want everything set up in one go | The [Terraform configuration](https://github.com/iomete/iomete-deployment/tree/main/terraform), which sets up the Kubernetes cluster, PostgreSQL, Apache Ozone, the data plane and monitoring |
