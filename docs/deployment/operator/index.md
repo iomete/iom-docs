@@ -21,6 +21,7 @@ Each operator release bundles one chart version and fixes the Spark versions tha
 
 | Operator | Chart | Default Spark version | Additional Spark versions |
 | -- | -- | -- | -- |
+| 1.0.2 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 | 1.0.1 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 | 1.0.0 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 
