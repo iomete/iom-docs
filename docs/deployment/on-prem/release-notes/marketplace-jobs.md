@@ -35,7 +35,9 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </ReleaseDescription>
 
   <BreakingChanges>
-    - **72 hours before deletion**: A folder can now be deleted only after runs of the same job saw it unchanged for 72 hours. Audit rows of earlier versions do not count, so the 72 hours start with the first 0.1.7 run. Deletion mode also never uses less than 72 hours for `older_than_hours`.
+    - **72 hours before deletion**: A folder can now be deleted only after runs of the same job saw it unchanged for 72 hours. Audit rows of earlier versions do not count, so the 72 hours start with the first 0.1.7 run that ends in `SUCCESS`. Deletion mode also never uses less than 72 hours for `older_than_hours`.
+    - **More folders are kept**: Folders of plain Spark output, folders with more than 10,000 objects, and folders whose metadata or contents do not show they are safe are now held. Earlier versions could delete them.
+    - **Job ID required for deletion**: Confirmation matches runs by the platform job ID. On a platform version that does not give the job its ID, nothing is deleted (`confirmation_no_job_id`).
     - **One unresolved table can block every database**: A table whose storage cannot be resolved, for example because its metadata file is missing, used to block only its own database. It could own a folder anywhere, so it now also blocks every other database that has a folder with no owner (`other_table_unresolved`), and nothing in them is deleted.
   </BreakingChanges>
 
@@ -43,6 +45,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
     - **Two cleanup roots per database**: When a database's tables are in both `<warehouse>/<database>.db` and `<warehouse>/<database>`, both folders are checked. A root where no visible table of the database is stored is held as `root_without_visible_table`.
     - **Other databases and catalogs**: The job reads the tables of every other database, and of every other catalog of its Spark session, and protects every folder they use. Catalogs that may hide tables from the job hold folders as `catalog_visibility_unverified`.
     - **Storage holds**: Folders whose contents do not show they are safe, such as plain data files, another format's state, or metadata of a live table, are held and reported with a reason. Held folders are never deleted.
+    - **Checks during deletion**: The job records the folders it is about to delete, checks each one again, and deletes only the objects it listed, one at a time. If a check fails or takes too long, it stops.
     - **72-hour confirmation**: Audit rows record folder fingerprints in `candidate_fingerprints` and the previous run in `prev_run_id`.
     - **New optional settings**: `assume_complete_catalogs`, `delete_plain_output_folders`, and `clean_roots_without_visible_tables` change which folders are held. Each is a statement by the operator that the job cannot check.
   </NewFeatures>
@@ -50,6 +53,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   <Improvements>
     - **Large catalogs**: Catalog reads run in parallel. On a test catalog with 3,000 databases and 20,000 tables, a full read took about 7 minutes.
     - **Cleanup report**: Each database's report is one log entry. It lists unresolved tables with their reason, held folders by reason, folders over `max_candidate_folders_per_database`, and roots that exist but are empty. Paths are no longer listed twice, and `s3://` and `s3a://` paths are compared as the same folder.
+    - **Unreachable catalogs**: The job waits once for a catalog that cannot be reached, then names it in the report.
     - **Empty and vanished folders**: A folder with only directory markers is reported as `empty_folder`. A folder removed between runs no longer fails the next run.
     - **JDBC tables**: A JDBC table no longer adds a folder to the database's storage roots.
     - **Inspection limit**: A database with more unmatched folders than the larger of `100` and `max_candidate_folders_per_database` is `SKIPPED` with `too_many_folders_to_inspect`.
@@ -64,7 +68,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   - **Deletion is not guaranteed safe.** Another table can claim a folder after the job checked it and before the files are deleted. That table then loses its files. Manual review makes this less likely and does not prevent it. Enable deletion only after the checks in [Before You Enable Deletion](/resources/open-source-spark-jobs/cleanup-untracked-table-folders#before-you-enable-deletion).
   - **Incomplete visibility.** The job does not see catalogs outside its Spark session, tables hidden from its user, or data read by path.
   - **Unity Catalog is not supported.** While it is in the job's Spark session, the job blocks every database with a folder to check, and deletes nothing.
-  - **IOMETE 3.19 is not tested.** Start there in dry-run mode.
+  - **IOMETE 3.19 is not tested.** Start there in dry-run mode. The 3.19.0 source code does not give the job its job ID, so expect no folder to be confirmed or deleted on that version.
 </Release>
 
 <Release name="Catalog Sync Job" version="5.1.0" date="October 21, 2026">

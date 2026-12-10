@@ -75,7 +75,7 @@ Run the job as a manual job, then run it again at least 72 hours later. The seco
 
 ### Before You Enable Deletion
 
-A confirmed folder is a folder to review. It is not proof that nothing uses it. The job reads the catalogs, then checks each folder again right before deleting it, but it cannot lock a folder. If another table claims the folder after the last catalog read, the job does not see it and that table loses its files. For a delete that finishes in time, this window is up to 30 minutes. A delete that the job stopped waiting for can still finish later.
+A confirmed folder is a folder to review. It is not proof that nothing uses it. The job checks each folder again right before deleting it, against a catalog read that can be up to 30 minutes old, and it cannot lock a folder. If another table claims the folder after the last catalog read, the job does not see it and that table loses its files. For a delete that finishes in time, this window is up to 30 minutes. A delete that the job stopped waiting for can still finish later.
 
 Manual review and the 72-hour confirmation make a wrong deletion less likely. They do not close this window.
 
@@ -116,8 +116,8 @@ Use the same job as the dry runs. A new job starts the 72 hours again.
 | Step | What it means | When it happens |
 |---|---|---|
 | Detection | The folder is under a cleanup root, and no table, database, or exclusion the job can see claims it. | Every run. |
-| Confirmation | The folder also passed the [storage holds](#storage-holds), is older than the age limit, and earlier runs of the same job saw it unchanged for 72 hours. The report lists these folders under `UNTRACKED STORAGE FOLDERS`. | Every run. Not proof that nothing uses the folder. |
-| Deletion | The job reads the catalogs again, checks each confirmed folder again, and deletes its objects one at a time. | Only with `dry_run=false` and `delete_enabled=true`. |
+| Confirmation | The folder also passed the [storage holds](#storage-holds), is older than the age limit, and earlier runs of the same job saw it unchanged for 72 hours. | Every run. Not proof that nothing uses the folder. |
+| Deletion | The job checks each confirmed folder against the catalogs again, and deletes its objects one at a time. | Only with `dry_run=false` and `delete_enabled=true`. |
 
 ## Configuration Fields
 
@@ -146,7 +146,7 @@ Unknown fields in `application.json` are rejected at startup, so check the spell
 3. Check the `STORAGE ROOTS` section of the report and any `partial_scan_coverage` status for table locations the cleanup did not cover.
 4. Add `exclude_paths` or `exclude_database_folders` for anything that must be protected.
 5. Run the same job again at least 72 hours later, so folders can be confirmed.
-6. Review the folders under `UNTRACKED STORAGE FOLDERS` and `FOLDERS HELD, BY REASON` with the owners of the data.
+6. Review the folders under `UNTRACKED STORAGE FOLDERS` with the owners of the data. Those also listed under `FOLDERS HELD BY STORAGE CHECKS` are kept; deletion mode would delete the others.
 7. Check every point in [Before You Enable Deletion](#before-you-enable-deletion). Only then enable deletion, for one database and with a low `max_candidate_folders_per_database`.
 8. Query the audit table after the run, and check that the tables you use still read.
 
@@ -177,7 +177,7 @@ The job is designed to fail closed. If it cannot show that a folder has no owner
 | Empty-database guard | Skips databases with no active table locations. |
 | Catalog-scoped storage access | Uses the selected catalog's own storage settings, and fails closed if they cannot be resolved. |
 | Unresolved ownership guard | Blocks a database when any table's storage location cannot be established. |
-| Pre-delete recheck | Reads the catalogs again before the first deletion, and checks each folder again right before deleting it. Stops if a check fails or takes too long. |
+| Pre-delete recheck | Reads the database's own tables again before the first deletion, and checks each folder again right before deleting it. Reads of other databases can be up to 15 minutes old. Stops if a check fails or takes too long. |
 | Audit integrity guard | Stops deleting for the rest of the run if an audit row cannot be written. |
 | Audit table | Records the outcome for each database. |
 
@@ -272,7 +272,7 @@ For Iceberg tables, folders named by `write.data.path`, `write.metadata.path`, `
 
 ## Storage Holds
 
-A folder that no visible table, database or exclusion claims is not confirmed or deleted on that alone. Its contents must show it is safe, and earlier runs must have seen it unchanged. A held folder is listed in the report under `FOLDERS HELD, BY REASON`, and counted in `diagnostic_details.held_folder_counts`.
+A folder that no visible table, database or exclusion claims is not confirmed or deleted on that alone. Its contents must show it is safe, and earlier runs must have seen it unchanged. The report counts held folders under `FOLDERS HELD, BY REASON` and lists those kept by these checks under `FOLDERS HELD BY STORAGE CHECKS`. The audit row has the counts in `diagnostic_details.held_folder_counts`.
 
 | Reason | Held because |
 |---|---|
@@ -293,7 +293,10 @@ A folder that no visible table, database or exclusion claims is not confirmed or
 
 Each audit row records a fingerprint of every inspected folder in `candidate_fingerprints`, and the previous run of the same job and database in `prev_run_id`. A folder is confirmed, and can be deleted, only when an earlier `SUCCESS` run of the same job ended at least 72 hours before this run listed the folder, and every run since then saw it with the same fingerprint. A change to the folder starts the 72 hours again.
 
-- Rows written by 0.1.6 or earlier have no fingerprints, so the 72 hours start with the first 0.1.7 run.
+- Rows written by 0.1.6 or earlier have no fingerprints, so the 72 hours start with the first 0.1.7 run that ends in `SUCCESS`.
+- A `BLOCKED` run does not start the 72 hours. While a database is `BLOCKED` in every run, none of its folders can be confirmed.
+- Only the last 30 days of runs are read, so runs more than 30 days apart never confirm a folder.
+- The platform must give the job its job ID (`IOMETE_EXTERNAL_JOB_ID`). Without it, every folder that passes the other checks is held as `confirmation_no_job_id`, and nothing is deleted. The IOMETE 3.19.0 source code does not set it.
 - Keep the same job between runs. A new job has a new job ID, and its runs start again.
 - `diagnostic_details.awaiting_confirmation_earliest_deletion` says when the first waiting folder can be confirmed.
 
@@ -336,10 +339,10 @@ Use the audit table to review candidates, skipped databases, deleted folders, ru
 | `active_table_count` | Number of active tables discovered for the database. |
 | `unresolved_table_count` | Number of tables whose storage location could not be read during discovery. |
 | `storage_folder_count` | Number of immediate storage folders discovered. |
-| `candidate_folder_count` | Number of folders with no verified owner that passed the cleanup filters. |
+| `candidate_folder_count` | Number of folders with no verified owner that passed the age check. Folders kept by a [storage hold](#storage-holds) are included, so a deletion run may delete fewer. |
 | `potentially_untracked_folder_count` | Number of folders with no verified catalog owner, reported for review only when table storage ownership could not be fully verified. |
 | `deleted_folder_count` | Number of folders deleted. |
-| `candidate_folders` | Candidate folder paths. |
+| `candidate_folders` | Paths of the folders in `candidate_folder_count`. |
 | `deleted_folders` | Deleted folder paths. |
 | `candidate_object_count` | Estimated object count across candidate folders when size statistics are collected. |
 | `candidate_total_size_bytes` | Estimated candidate size when size statistics are collected. |
@@ -464,8 +467,9 @@ At the end of each database, the job prints a `CLEANUP REPORT` block in the driv
 | `STORAGE ROOTS` | Object-storage scan | The cleanup root and report-only roots, with their status (`scanned`, `absent`, or `listing_failed`) and the roots that were not scanned. |
 | `FOLDERS IN REPORT-ONLY ROOTS NOT MATCHED TO A VISIBLE TABLE` | Object-storage scan | Folders in report-only roots that no visible table owns. These are never deleted. |
 | `TABLE LOCATIONS OUTSIDE EVERY LISTED ROOT` | Catalog metadata | Table locations that no listed root covers. |
-| `FOLDERS HELD, BY REASON` | Storage holds | Folders with no verified owner that the job holds, grouped by reason. See [Storage Holds](#storage-holds). |
-| `UNTRACKED STORAGE FOLDERS` | Candidate detection | Folders that were not protected and passed the cleanup filters. These are the folders the job would delete in deletion mode. When the database is blocked, this section is titled `UNTRACKED STORAGE FOLDERS (DELETION BLOCKED)`. |
+| `FOLDERS HELD BY STORAGE CHECKS` | Storage holds | Folders with no verified owner that the job keeps, listed under the reason. See [Storage Holds](#storage-holds). |
+| `FOLDERS HELD, BY REASON` | Storage holds | The number of held folders for each reason. |
+| `UNTRACKED STORAGE FOLDERS` | Candidate detection | Folders with no verified owner that passed the age check. Deletion mode would delete those that are not also under `FOLDERS HELD BY STORAGE CHECKS`. When the database is blocked, this section is titled `UNTRACKED STORAGE FOLDERS (DELETION BLOCKED)`. |
 | `POTENTIALLY UNTRACKED STORAGE FOLDERS` | Candidate detection | Shown instead of the section above when a table's storage location could not be established. These folders have no verified catalog owner, but they cannot be proven untracked, so none of them are deletion candidates. |
 | `DELETION` | Run result | The folders deleted, `Dry run. No folder was deleted.` in dry-run mode, or `BLOCKED` or `SKIPPED` with the reason. |
 
@@ -475,7 +479,7 @@ In short, catalog active table locations come from catalog metadata, while stora
 
 - **Deletion is not guaranteed safe.** A table that claims a folder after the job's last catalog read, and before the files are deleted, is not seen, and loses its files. Manual review makes this less likely and does not prevent it.
 - **The job sees only what its session shows.** Ownership is checked against the tables and databases the job can see in the catalogs of its Spark session. Catalogs outside the session, other data planes, tables hidden from the job's user, tables of nested namespaces, and data read by path are not seen, so they do not protect a folder.
-- **IOMETE 3.19 is not tested.** The catalog calls were compared with the 3.19 source code, but the job was not run on a 3.19 platform. Start there in dry-run mode, and check that the report names the catalogs and tables you expect.
+- **IOMETE 3.19 is not tested.** The catalog calls were compared with the 3.19 source code, but the job was not run on a 3.19 platform. Start there in dry-run mode, and check that the report names the catalogs and tables you expect. On 3.19.0, expect every folder to be held as `confirmation_no_job_id`, so nothing is deleted. See [Confirmation over 72 Hours](#confirmation-over-72-hours).
 - **Deletion was tested on an isolated test cluster only.**
 - Unity Catalog is not supported. While it is in the job's Spark session, the job blocks every database with a folder to check, and deletes nothing.
 - Files that an Iceberg table reaches without a write path property, for example through `add_files`, `migrate`, `snapshot`, or an earlier table location, are not checked when the table has no name mapping.
