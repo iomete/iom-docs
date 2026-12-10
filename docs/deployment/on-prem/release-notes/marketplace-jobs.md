@@ -37,6 +37,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   <BreakingChanges>
     - **Deletion mode is not available**: A configuration with `dry_run=false` or `delete_enabled=true` now stops at startup, before it reads any catalog or storage, and the run fails. Set `dry_run=true` and `delete_enabled=false`. The job cannot prove that a folder is unused by a table outside its view, or by a table registered while it runs, so it no longer deletes.
     - **Confirmation starts again**: A folder is now confirmed only after runs of the same job saw it unchanged for 72 hours. Audit rows of earlier versions cannot confirm folders, so the 72 hours start with the first 0.1.7 run.
+    - **One unresolved table can block every database**: A table whose storage cannot be resolved, for example because its metadata file is missing, used to block only its own database. It could own a folder anywhere, so it now also blocks every other database that has a folder with no owner (`other_table_unresolved`).
   </BreakingChanges>
 
   <NewFeatures>

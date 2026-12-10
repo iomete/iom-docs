@@ -397,7 +397,7 @@ Storage reconciliation still runs and reports what it found. What changes is wha
 - No folder in that database is confirmed.
 - The audit row is written with `status=BLOCKED` and `status_reason=unresolved_catalog_ownership`.
 
-Other configured databases are unaffected and continue to run.
+Other configured databases still run, but the same table can block them too. It could own a folder anywhere, so every other database that has a folder with no owner is `BLOCKED` with `status_reason=other_table_unresolved`. Its folders are still listed. Until the table's metadata is restored or its catalog entry is removed, no database with such a folder can finish as `SUCCESS`.
 
 ## Understanding Summary Logs
 
