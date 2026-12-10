@@ -29,7 +29,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Recent Releases
 
-<Release name="Cleanup Untracked Table Folders Job" version="0.1.7" date="December 2026">
+<Release name="Cleanup Untracked Table Folders Job" version="0.1.7" date="December 10, 2026">
   <ReleaseDescription>
     Version 0.1.7 adds more ownership checks and a 72-hour confirmation before a folder can be deleted. The job still only reports by default. Deletion is available but not guaranteed safe: see the known limitations below before you enable it. This release also includes the changes made in v0.1.6.
   </ReleaseDescription>
