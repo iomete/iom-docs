@@ -201,7 +201,7 @@ The commands below use the `iomete` resource in `iomete-system`, so replace both
      --namespace iomete-system --timeout=10m
    ```
 
-   Run the same two commands with `--namespace <spark-namespace>` for every namespace in `spec.namespaces`, where `prefect-worker-<namespace>` and `spark-proxy-server-<namespace>` run. If a wait times out, the pods it names aren't ready and the installation is incomplete. A few pods can restart once while the services they depend on start.
+   Run the same two commands with `--namespace <spark-namespace>` for every namespace in `spec.namespaces`, where `prefect-worker-<namespace>` and `spark-proxy-server-<namespace>` run. If a wait times out, the pods it names aren't ready and the installation is incomplete. If it reports `NotFound` for a pod, a rollout replaced that pod while the command ran, so run it again. A few pods can restart once while the services they depend on start.
 
    Look at all of them, not only the `iom-*` services: the data plane also runs `iomete-lakehouse-agent`, `metastore`, `prefect-server`, `prefect-worker-*`, `spark-history`, `spark-operator*`, `spark-proxy-server-*`, `typesense`, and an `iomete-data-plane-init` job that must reach `Completed`. An `Error` pod of `iomete-data-plane-init` next to a `Completed` one is an attempt that failed and was retried, and it does no harm.
 

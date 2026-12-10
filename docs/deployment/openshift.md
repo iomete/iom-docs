@@ -70,7 +70,7 @@ The operator installs the data plane from a single custom resource, and Operator
    oc get csv --namespace openshift-operators
    ```
 
-   Each operator release bundles a new chart version, so an operator update also upgrades the data plane. Keep the update approval on **Manual** for production and approve each update after reading the release notes, as described in [Upgrading on OpenShift](./operator/operations.md#upgrading-on-openshift). In the web console, select **Manual** under **Update approval** on the install page.
+   An operator release can bundle a newer chart version, and then an operator update also upgrades the data plane. Keep the update approval on **Manual** for production and approve each update after reading the release notes, as described in [Upgrading on OpenShift](./operator/operations.md#upgrading-on-openshift). In the web console, select **Manual** under **Update approval** on the install page.
 
 2. **Create the data plane.** Create the data plane project first with `oc new-project iomete-system`, as described in [Namespaces](./operator/prerequisites.md#namespaces). Then follow [Creating a Data Plane](./operator/install.md#creating-a-data-plane) in the operator guide. Its commands work the same with `oc`.
 

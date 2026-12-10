@@ -84,7 +84,7 @@ Mirror `spark` and `spark-py` for each Spark version it prints that the chart's 
      | skopeo login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com
 
    sed -E 's/@.*//; s/:[^:/]*$//; s|.*/||' 4.0.3/images.list extra-images.list | sort -u | while read -r name; do
-     aws ecr create-repository --region <region> --repository-name "iomete/$name" || true
+     aws ecr create-repository --region <region> --repository-name "iomete/$name" > /dev/null || true
    done
    ```
 
@@ -148,6 +148,8 @@ spec:
     imagePullSecrets:
       - name: iomete-registry
 ```
+
+If the data plane already runs, changing `spec.docker.repo` restarts every IOMETE pod, so plan a maintenance window. Lakehouses that are running keep their current image until you restart them.
 
 The chart adds these Secrets to the service accounts that the IOMETE services and Spark pods run under, but it doesn't copy Secrets between namespaces. Create the Secret in the namespace of the resource and in every namespace listed under `spec.namespaces`:
 
@@ -226,9 +228,10 @@ On OpenShift, `oc-mirror` copies the operator catalog, the operator bundle and t
      name: iomete-operator
      source: <catalog-source-name>
      sourceNamespace: openshift-marketplace
+     installPlanApproval: Manual
    ```
 
-   The install is done when `oc get csv --namespace openshift-operators` reports `Succeeded` for `iomete-operator.v1.0.0`.
+   Approve its InstallPlan as in [Deploying IOMETE on Red Hat OpenShift](../openshift.md). The install is done when `oc get csv --namespace openshift-operators` reports `Succeeded` for `iomete-operator.v1.0.0`.
 
 6. **Create the data plane** with `spec.docker.repo` set as shown in [Pointing IOMETE at the Mirror](#pointing-iomete-at-the-mirror).
 
@@ -319,13 +322,16 @@ Don't apply the published `install.yaml` directly. It points the operator at `io
 
 1. **Add the target release to the image set configuration.** Set `maxVersion` to the target version and keep `minVersion` at the version you run, so the mirrored catalog holds both and OLM finds the path between them.
 2. **Mirror the operator again** with the `oc mirror` command from [OpenShift](#openshift) step 2.
-3. **Apply the generated resources again:**
+3. **Apply the generated resources again, then reload the catalog.** The catalog source keeps its name and its image tag, so OLM doesn't pull the updated catalog by itself. Delete the catalog pod, and OLM starts a new one from the updated image:
 
    ```shell
    oc apply -f oc-mirror-workspace/working-dir/cluster-resources/
+   oc delete pod --namespace openshift-marketplace -l olm.catalogSource=<catalog-source-name>
    ```
 
-4. **Approve the update** as described in [Upgrading on OpenShift](./operations.md#upgrading-on-openshift). The catalog source keeps its name while the catalog tag stays the same, so the Subscription needs no change.
+   Within a minute, `oc get installplan --namespace openshift-operators` lists an InstallPlan for `iomete-operator.v<target-version>`.
+
+4. **Approve the update** as described in [Upgrading on OpenShift](./operations.md#upgrading-on-openshift). The Subscription needs no change, because the catalog source keeps its name.
 
 ## Images You Choose
 

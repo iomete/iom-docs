@@ -31,7 +31,7 @@ kubectl get iometedataplaneenterprise <name> --namespace iomete-system \
 
 `Deployed` means Helm finished, not that the workloads are healthy, so also check the pods as described in [Verifying the Installation](./install.md#verifying-the-installation). For events on the resource, run `kubectl describe iometedataplaneenterprise <name> --namespace iomete-system`. Its `OverrideValuesInUse` warnings name the values in [Values the Operator Always Sets](./configuration.md#values-the-operator-always-sets), and every data plane shows them.
 
-The operator installs each data plane as a Helm release with the same name as the custom resource. `helm list --namespace iomete-system` shows its revision and chart version. A new data plane usually moves to revision 2 within two minutes of its install, without restarting any pod. That second revision is expected. Until it finishes, the release is `pending-upgrade` and `helm list` doesn't show it, but `helm list --all` does. A reinstall that reuses the Secrets a previous install left can stay at revision 1.
+The operator installs each data plane as a Helm release with the same name as the custom resource. `helm list --namespace iomete-system` shows its revision and chart version. The operator keeps only the deployed revision in Helm's history and deletes older ones, so `helm history` shows one revision and `helm rollback` isn't available. A new data plane usually moves to revision 2 within two minutes of its install, without restarting any pod. That second revision is expected. Until it finishes, the release is `pending-upgrade` and `helm list` doesn't show it, but `helm list --all` does. A reinstall that reuses the Secrets a previous install left can stay at revision 1.
 
 ### Operator Logs
 
@@ -98,7 +98,9 @@ kubectl annotate iometedataplaneenterprise <name> --namespace iomete-system \
 
 ## Upgrading the Operator
 
-Each operator release bundles exactly one chart version, so upgrading the operator is how you upgrade IOMETE. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages. Each upgrade runs the `iomete-data-plane-init` job again, and some pods restart once because their configuration changed, so plan a maintenance window. Editing the custom resource changes chart values but never selects a newer chart. In an air-gapped cluster, follow [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation), which adds mirroring the new release first.
+Each operator release bundles exactly one chart version, so upgrading the operator is how you upgrade IOMETE. Editing the custom resource changes chart values but never selects a newer chart. In an air-gapped cluster, follow [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation), which adds mirroring the new release first.
+
+What an upgrade changes depends on the chart version. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages: the `iomete-data-plane-init` job runs again and some pods restart once, so plan a maintenance window. When it bundles the same chart version as the one you run, the upgrade replaces only the operator pod, and no data-plane pod restarts.
 
 Before you upgrade:
 
@@ -132,7 +134,7 @@ oc patch subscription iomete-operator --namespace openshift-operators \
   --type merge -p '{"spec":{"installPlanApproval":"Manual"}}'
 ```
 
-When an update is available, approve it in the web console: open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator**, select the **Subscription** tab, click **1 requires approval**, then **Preview Install Plan** and **Approve**. To approve it from the CLI instead, find the InstallPlan for the new `iomete-operator.v<version>` and set it to approved:
+When an update is available, approve it in the web console: open **Ecosystem** > **Installed Operators** (**Operators** > **Installed Operators** on OpenShift 4.18 and 4.19), click **IOMETE Operator**, select the **Subscription** tab, click **1 requires approval**, then **Preview InstallPlan** and **Approve**. To approve it from the CLI instead, find the InstallPlan for the new `iomete-operator.v<version>` and set it to approved:
 
 ```shell
 oc get installplan --namespace openshift-operators
