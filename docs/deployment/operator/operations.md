@@ -119,17 +119,37 @@ Before you upgrade:
    read -rs PGPASSWORD && export PGPASSWORD
    ```
 
-   Then dump every database whose name starts with the prefix, and remove the password from the shell:
+   Check that `pg_dump` is the server's PostgreSQL major version or newer. An older `pg_dump` stops every dump with `aborting because of server version mismatch` and leaves an empty file behind:
 
    ```shell
-   for database in $(psql --dbname postgres --tuples-only --no-align \
-       --command "SELECT datname FROM pg_database WHERE starts_with(datname, 'iomete_')"); do
-     pg_dump --dbname "$database" --format custom --file "iomete-before-upgrade-$database.dump"
-   done
+   pg_dump --version
+   psql --dbname postgres --tuples-only --no-align --command 'SHOW server_version'
+   ```
+
+   Then dump every database whose name starts with the prefix, and remove the password from the shell. The loop stops at the first dump that fails, and `umask 077` keeps the dump files readable only by you, because they hold IOMETE's metadata:
+
+   ```shell
+   (
+     umask 077
+     for database in $(psql --dbname postgres --tuples-only --no-align \
+         --command "SELECT datname FROM pg_database WHERE starts_with(datname, 'iomete_')"); do
+       if ! pg_dump --dbname "$database" --format custom --file "iomete-before-upgrade-$database.dump"; then
+         echo "Backup of $database failed" >&2
+         break
+       fi
+     done
+   )
    unset PGPASSWORD
    ```
 
-   Replace `iomete_` with your `database.prefix`.
+   Replace `iomete_` with your `database.prefix`. Then check the files. The first command lists one file per IOMETE database, and the second prints nothing when no file is empty:
+
+   ```shell
+   ls -l iomete-before-upgrade-*.dump
+   find . -maxdepth 1 -name 'iomete-before-upgrade-*.dump' -empty
+   ```
+
+   If a dump failed or a file is empty, fix the cause and run the dump again before you upgrade.
 
    For the evaluation PostgreSQL from [PostgreSQL Deployment](../postgresql-deployment.md), where `postgres` is a superuser and the server holds nothing else, dump everything from inside the database pod instead. Its password is in the file that `POSTGRES_PASSWORD_FILE` names, not in `POSTGRES_PASSWORD`:
 
