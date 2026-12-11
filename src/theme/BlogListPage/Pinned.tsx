@@ -15,7 +15,7 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /**
  * "Pinned by the team": a carousel as wide as the window. One post sits in
- * the middle at full size, with the previous and next ones showing dimmed at
+ * the middle at full size, with the previous and next ones fading out towards
  * either edge. It advances by itself every seven seconds, with the time left
  * drawn in the current dash under the cards.
  *
@@ -24,16 +24,15 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
  * slides to its new place and a new one enters from beyond the edge.
  *
  * It only advances while it can be watched: not while the pointer is over
- * the section, not after the reader presses Pause, not while it is scrolled
- * out of view (so it never moves the page under someone reading the list
- * below), and not at all for readers who ask for reduced motion.
+ * the section, not while it is scrolled out of view (so it never moves the
+ * page under someone reading the list below), and not at all for readers who
+ * ask for reduced motion.
  */
 export default function Pinned({ posts, labels }: { posts: Post[]; labels: Labels }) {
   const count = posts.length;
   const [pos, setPos] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [held, setHeld] = useState(false);
   const [inView, setInView] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -42,7 +41,7 @@ export default function Pinned({ posts, labels }: { posts: Post[]; labels: Label
   const touchX = useRef<number | null>(null);
 
   const canAuto = count > 1 && !reducedMotion;
-  const playing = mounted && canAuto && !hovered && !held && inView;
+  const playing = mounted && canAuto && !hovered && inView;
 
   const step = useCallback((delta: number) => setPos((p) => p + delta), []);
 
@@ -86,7 +85,9 @@ export default function Pinned({ posts, labels }: { posts: Post[]; labels: Label
   if (!count) return null;
 
   const current = mod(pos, count);
-  const playState = { animationPlayState: playing ? "running" : "paused" } as const;
+  const playState = {
+    animationPlayState: playing ? "running" : "paused",
+  } as const;
   // The fill runs only once the timer exists, so the two start together.
   const running = mounted && canAuto;
 
@@ -116,118 +117,97 @@ export default function Pinned({ posts, labels }: { posts: Post[]; labels: Label
         Pinned by the team
       </p>
 
-      <div
-        className={styles.Track}
-        onTouchStart={(event) => {
-          touchX.current = event.touches[0].clientX;
-        }}
-        onTouchEnd={(event) => {
-          if (touchX.current == null || count < 2) return;
-          const moved = event.changedTouches[0].clientX - touchX.current;
-          touchX.current = null;
-          if (Math.abs(moved) > SWIPE_PX) step(moved < 0 ? 1 : -1);
-        }}
-      >
-        {offsets.map((offset) => {
-          const at = pos + offset;
-          const post = posts[mod(at, count)];
-          const on = offset === 0;
-          return (
-            // A card at the side is a picture of the post, not a second copy
-            // of it: hidden from assistive tech and the tab order, and a
-            // click anywhere on it brings it to the middle.
-            <div
-              key={at}
-              className={clsx(styles.Slide, !on && styles.SlideOff)}
-              style={{ "--pin-offset": offset } as React.CSSProperties}
-              aria-hidden={!on}
-              onClick={on ? undefined : () => step(offset)}
-            >
-              <article className={styles.Stage}>
-                <Link to={post.href} className={styles.StageCover} tabIndex={-1} aria-hidden="true">
-                  <BlogCover
-                    cover={post.cover}
-                    image={post.image}
-                    fallbackKicker={labels.format[post.format]}
-                    eager={on && pos === 0}
-                  />
-                </Link>
-                <div className={styles.StageBody}>
-                  <div className={styles.StageMeta}>
-                    <span className={styles.Chip}>{labels.topic[post.topic]}</span>
-                    <span className={styles.Mono}>{labels.format[post.format]}</span>
+      <div className={styles.Viewport}>
+        <div
+          className={styles.Track}
+          onTouchStart={(event) => {
+            touchX.current = event.touches[0].clientX;
+          }}
+          onTouchEnd={(event) => {
+            if (touchX.current == null || count < 2) return;
+            const moved = event.changedTouches[0].clientX - touchX.current;
+            touchX.current = null;
+            if (Math.abs(moved) > SWIPE_PX) step(moved < 0 ? 1 : -1);
+          }}
+        >
+          {offsets.map((offset) => {
+            const at = pos + offset;
+            const post = posts[mod(at, count)];
+            const on = offset === 0;
+            return (
+              // A card at the side is a picture of the post, not a second copy
+              // of it: hidden from assistive tech and the tab order, and a
+              // click anywhere on it brings it to the middle.
+              <div
+                key={at}
+                className={clsx(styles.Slide, !on && styles.SlideOff)}
+                style={{ "--pin-offset": offset } as React.CSSProperties}
+                aria-hidden={!on}
+                onClick={on ? undefined : () => step(offset)}
+              >
+                <article className={styles.Stage}>
+                  <Link
+                    to={post.href}
+                    className={styles.StageCover}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <BlogCover
+                      cover={post.cover}
+                      image={post.image}
+                      fallbackKicker={labels.format[post.format]}
+                      eager={on && pos === 0}
+                    />
+                  </Link>
+                  <div className={styles.StageBody}>
+                    <div className={styles.StageMeta}>
+                      <span className={styles.Chip}>{labels.topic[post.topic]}</span>
+                      <span className={styles.Mono}>{labels.format[post.format]}</span>
+                    </div>
+                    <h2 className={styles.StageTitle}>{post.title}</h2>
+                    <p className={styles.StageExcerpt}>{post.excerpt}</p>
+                    <p className={clsx(styles.Mono, styles.StageByline)}>
+                      {post.read && `${post.read} · `}
+                      {post.date}
+                    </p>
+                    <div className={styles.StageFoot}>
+                      <Link
+                        to={post.href}
+                        className={clsx(styles.Btn, styles.BtnSolid, styles.BtnLg)}
+                        tabIndex={on ? undefined : -1}
+                      >
+                        Read post →
+                      </Link>
+                    </div>
                   </div>
-                  <h2 className={styles.StageTitle}>{post.title}</h2>
-                  <p className={styles.StageExcerpt}>{post.excerpt}</p>
-                  <p className={clsx(styles.Mono, styles.StageByline)}>
-                    {post.read && `${post.read} · `}
-                    {post.date}
-                  </p>
-                  <div className={styles.StageFoot}>
-                    <Link
-                      to={post.href}
-                      className={clsx(styles.Btn, styles.BtnSolid, styles.BtnLg)}
-                      tabIndex={on ? undefined : -1}
-                    >
-                      Read post →
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            </div>
-          );
-        })}
+                </article>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {count > 1 && (
-        <div className={styles.PinnedNav}>
-          <button
-            type="button"
-            className={styles.Arrow}
-            aria-label="Previous pinned post"
-            onClick={() => step(-1)}
-          >
-            ←
-          </button>
-          <div className={styles.Dashes} role="group" aria-label="Choose a pinned post">
-            {posts.map((pin, i) => {
-              const active = i === current;
-              return (
-                <button
-                  key={pin.href}
-                  type="button"
-                  className={clsx(styles.Dash, active && styles.DashOn)}
-                  aria-label={`${i + 1} of ${count}: ${pin.title}`}
-                  aria-current={active ? "true" : undefined}
-                  onClick={active ? undefined : () => pick(i)}
-                >
-                  <span className={styles.DashTrack}>
-                    {active && running && (
-                      <span key={pos} className={styles.Progress} style={playState} />
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            className={styles.Arrow}
-            aria-label="Next pinned post"
-            onClick={() => step(1)}
-          >
-            →
-          </button>
-          {running && (
-            <button
-              type="button"
-              className={clsx(styles.Arrow, styles.PauseBtn, styles.Mono)}
-              aria-pressed={held}
-              onClick={() => setHeld((h) => !h)}
-            >
-              {held ? "Play" : "Pause"}
-            </button>
-          )}
+        <div className={styles.Dashes} role="group" aria-label="Choose a pinned post">
+          {posts.map((pin, i) => {
+            const active = i === current;
+            return (
+              <button
+                key={pin.href}
+                type="button"
+                className={clsx(styles.Dash, active && styles.DashOn)}
+                aria-label={`${i + 1} of ${count}: ${pin.title}`}
+                aria-current={active ? "true" : undefined}
+                onClick={active ? undefined : () => pick(i)}
+              >
+                <span className={styles.DashTrack}>
+                  {active && running && (
+                    <span key={pos} className={styles.Progress} style={playState} />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
     </section>
