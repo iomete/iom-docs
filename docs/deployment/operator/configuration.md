@@ -168,11 +168,11 @@ Adapt it to your environment:
 
   | `storage.type` | `cloud.provider` |
   |---|---|
-  | `aws_s3` | `aws`, plus `cloud.region` (defaults to `us-east-1`) |
+  | `aws_s3` | `aws`, plus `cloud.region` set to the bucket's region |
   | `gcs` | `gcp` |
   | `azure_gen1`, `azure_gen2` | `azure` |
 
-  Without it the install stops: either `helm install` rejects the values, or, on older charts, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage`.
+  Without it the install fails, as described in [Verifying the Installation](./install.md#verifying-the-installation): the `ReleaseFailed` message either says `storage.type <type> needs cloud.provider`, or points to the `iomete-data-plane-init` job, whose log says `Unsupported cloud provider for ...`. Which one depends on the chart version.
 
   For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
 
