@@ -3,8 +3,8 @@ title: Configuring a Data Plane with the IOMETE Operator
 sidebar_label: Configuration
 description: How the IometeDataPlaneEnterprise custom resource maps to chart values, which values the operator sets and how to keep credentials in Secrets.
 last_update:
-  date: 12/09/2026
-  author: Abhishek Pathania
+  date: 12/11/2026
+  author: Maksym Kryvchun
 ---
 
 You configure a data plane through the `spec` of its `IometeDataPlaneEnterprise` custom resource. This page covers what the operator adds on top of the `iomete-data-plane-enterprise` Helm chart: how the resource maps to chart values, the values the operator always sets, and how to keep credentials out of the resource. For every other setting, use the chart reference on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
@@ -164,7 +164,17 @@ Replace:
 Adapt it to your environment:
 
 - `mode: verify-full` needs PostgreSQL with TLS and a server certificate that both `truststore.jks` and `ca.crt` trust. Services that don't run on Java, such as `iom-socket`, can't read `truststore.jks` and read the `ca.crt` that `javaTrustStore.caCertFileName` names instead. Without it, `iom-socket` restarts in a loop with `self-signed certificate in certificate chain` when the server certificate comes from a CA outside the public root CAs, such as a private CA or the Amazon RDS CA. For a database without TLS, set `ssl.enabled: false`.
-- The storage block fits S3-compatible storage. For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. `aws_s3` also needs the `cloud` values below, which the chart reference on Artifact Hub doesn't list. Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage` and the install stops. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
+- The storage block fits S3-compatible storage. Cloud storage also needs `cloud.provider` set to the matching cloud:
+
+  | `storage.type` | `cloud.provider` |
+  |---|---|
+  | `aws_s3` | `aws`, plus `cloud.region` (defaults to `us-east-1`) |
+  | `gcs` | `gcp` |
+  | `azure_gen1`, `azure_gen2` | `azure` |
+
+  Without it the install stops: either `helm install` rejects the values, or, on older charts, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage`.
+
+  For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
 
   ```yaml
   spec:
@@ -179,7 +189,7 @@ Adapt it to your environment:
         eks.amazonaws.com/role-arn: <iam-role-arn>
   ```
 
-  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
+  For Google Cloud Storage or Azure, set `cloud.provider` from the table and see the `storage` and `cloud` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 - `docker.imagePullSecrets` is for a mirror or private registry that needs credentials. With the default registry, `iomete.azurecr.io`, images pull anonymously, so remove `docker.imagePullSecrets` and skip `iomete-registry`. For a mirror, also set `docker.repo`, as described in [Pointing IOMETE at the Mirror](./air-gapped.md#pointing-iomete-at-the-mirror).
 - For high availability, set replicas, autoscaling and resources per service under `services`, and dedicate nodes with `controlPlaneNodeSelector` and `dataPlaneNodeSelector`. The chart reference lists these values.
 
