@@ -75,6 +75,8 @@ Please replace:
 - `<IOMETE_URL>` with your actual IOMETE instance URL
 - `<DOMAIN_NAME>` with the actual domain name
 - `<TOKEN>` with your authentication token
+
+The call moves only the jobs of `<DOMAIN_NAME>`. You need to own that domain, hold a [role](../iam/roles.md) with **Can Manage** on **Spark Jobs** in it, or be the super admin or a Domain Manager admin (not on a private domain). To migrate several domains, call it once for each.
 :::
 
 ---
