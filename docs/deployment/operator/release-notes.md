@@ -8,17 +8,13 @@ last_update:
 ---
 
 import Mailer from '@site/src/components/Mailer';
-import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, BreakingChanges } from '@site/src/components/Release';
+import { Release, NewFeatures, Improvements, BugFixes, BreakingChanges } from '@site/src/components/Release';
 
 <Mailer/>
 
 Each IOMETE Operator release bundles one IOMETE Data Plane Enterprise chart, so the operator version you run decides which IOMETE version runs. This page covers what changed in the operator itself. For what changed in IOMETE, read the [platform release notes](../on-prem/release-notes/index.md) for the chart version a release bundles, listed in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release).
 
 <Release version="1.1.0" date="December 11, 2026">
-  <ReleaseDescription>
-    Operator 1.1.0 bundles chart 4.1.0, IOMETE 4.1.0. This release was validated on Red Hat OpenShift 4.22 and 5.0, and on Amazon EKS with arm64 (Graviton) nodes.
-  </ReleaseDescription>
-
   <BreakingChanges>
     - **License-Gated Registry**: The data plane images and the chart moved to `iometerelease.azurecr.io`, which is also the chart's default `docker.repo`, `iometerelease.azurecr.io/iomete`. Pulling from it needs the pull token that comes with your IOMETE license, either in an `iomete-pull-secret` Secret listed in `spec.docker.imagePullSecrets` or, on OpenShift, in the global pull secret. Without it, data plane pods fail with `ErrImagePull`. The operator and bundle images stayed on `iomete.azurecr.io` and pull anonymously, so installing the operator needs no token. See [Registry Access](./prerequisites.md#registry-access).
   </BreakingChanges>
@@ -42,30 +38,18 @@ Each IOMETE Operator release bundles one IOMETE Data Plane Enterprise chart, so 
 </Release>
 
 <Release version="1.0.2" date="December 10, 2026">
-  <ReleaseDescription>
-    Operator 1.0.2 bundles chart 4.0.3, the same as 1.0.1, so upgrading replaces only the operator pod and no data plane pod restarts.
-  </ReleaseDescription>
-
   <Improvements>
     - **Operator Image Base Packages**: Updated the operating system packages of the operator image, which brought it to health grade A in the Red Hat Ecosystem Catalog.
   </Improvements>
 </Release>
 
 <Release version="1.0.1" date="December 9, 2026">
-  <ReleaseDescription>
-    Operator 1.0.1 bundles chart 4.0.3, the same as 1.0.0, so upgrading replaces only the operator pod and no data plane pod restarts.
-  </ReleaseDescription>
-
   <Improvements>
     - **Red Hat Certification**: Added a `/licenses` directory with the license terms to the operator image, as Red Hat certification requires.
   </Improvements>
 </Release>
 
 <Release version="1.0.0" date="November 20, 2026">
-  <ReleaseDescription>
-    The first release of the IOMETE Operator. It bundles chart 4.0.3, IOMETE 4.0.3.
-  </ReleaseDescription>
-
   <NewFeatures>
     - **IOMETE Operator**: Added the operator, which installs the IOMETE data plane from one `IometeDataPlaneEnterprise` custom resource and keeps it matching that resource. See the [IOMETE Operator overview](./index.md).
     - **Kubernetes and OpenShift**: Published an `install.yaml` for each release for Kubernetes 1.31 and later, and the operator in the `certified-operators` catalog, channel `stable`, for Red Hat OpenShift 4.18 and later.
