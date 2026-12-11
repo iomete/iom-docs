@@ -58,11 +58,11 @@ When the output has no `docker.defaultSparkVersion` line, the release runs the c
    cd iomete-deployment/on-prem/helm/docker-images
 
    cat > extra-images.list <<'EOF'
-   iomete.azurecr.io/iomete/iomete-operator:v1.1.0@sha256:<operator-digest>
+   iomete.azurecr.io/iomete/iomete-operator:v1.1.0@sha256:18e8a7b6c4139b0a17fe2866c7788f5a5e8a26407857f6dffbf957ad3e0fd572
    EOF
    ```
 
-   Replace `<operator-digest>` with the digest from the release's `install.yaml`. On OpenShift, leave `extra-images.list` empty, because `oc-mirror` copies the operator image.
+   The digest is the one the release's `install.yaml` pins. For another release, take it from that release's `install.yaml`. On OpenShift, leave `extra-images.list` empty, because `oc-mirror` copies the operator image.
 
 2. **Log in to the IOMETE registry and to your registry.** Paste the pull token from your IOMETE license when `skopeo` asks for the password of `iometerelease.azurecr.io`:
 
@@ -294,7 +294,7 @@ On Kubernetes, you install the operator from the release's `install.yaml` as usu
      --output=jsonpath='{.spec.template.spec.containers[0].image}'
    ```
 
-   The output is `registry.example.com/iomete/iomete-operator@sha256:<operator-digest>`, with the digest from `install.yaml`.
+   The output is `registry.example.com/iomete/iomete-operator@sha256:18e8a7b6c4139b0a17fe2866c7788f5a5e8a26407857f6dffbf957ad3e0fd572` for 1.1.0, the digest `install.yaml` pins.
 
 5. **Create the data plane** as in [Install](./install.md), with `spec.docker.repo` and `spec.docker.imagePullSecrets` set as shown in [Pointing IOMETE at the Mirror](#pointing-iomete-at-the-mirror).
 
