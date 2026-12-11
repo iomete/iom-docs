@@ -116,9 +116,12 @@ export default function Page({ metadata, index }: { metadata: ListMetadata; inde
             </a>
           </div>
         </section>
+      </div>
 
-        {page === 1 && <Pinned posts={pinned} labels={labels} />}
+      {/* Outside the wrapper: the carousel is as wide as the window. */}
+      {page === 1 && <Pinned posts={pinned} labels={labels} />}
 
+      <div className={styles.Wrap}>
         <section
           ref={postsRef}
           id="posts"
