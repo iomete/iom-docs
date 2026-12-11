@@ -57,6 +57,7 @@ const sidebars = {
             "deployment/operator/configuration",
             "deployment/operator/air-gapped",
             "deployment/operator/operations",
+            "deployment/operator/release-notes",
           ],
         },
         {
