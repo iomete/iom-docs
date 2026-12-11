@@ -8,7 +8,7 @@ last_update:
 ---
 
 :::info Red Hat OpenShift
-IOMETE Data Plane Enterprise is supported on Red Hat OpenShift 4.18 and later. Validated on OpenShift 4.22 with IOMETE Operator 1.0.0.
+IOMETE Data Plane Enterprise is supported on Red Hat OpenShift 4.18 and later, validated on 4.22. IOMETE Operator is certified on the [Red Hat Ecosystem Catalog](https://catalog.redhat.com/en/software/container-stacks/detail/69fa4dafbbd551bf132c144e), which lists the validated operator versions.
 :::
 
 IOMETE ships as an operator in the OpenShift software catalog. Every IOMETE pod runs under OpenShift's default `restricted-v2` security context constraint (SCC) with a user ID that OpenShift assigns, so no additional SCCs are needed.

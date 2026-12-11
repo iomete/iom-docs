@@ -45,7 +45,7 @@ You install the operator in one of two ways, depending on your platform. Both ne
 | Platform | Install from | Operator runs in |
 | -- | -- | -- |
 | Kubernetes | The `install.yaml` published for each release in [iomete-artifacts](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator). For 1.0.0: `https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/1.0.0/install.yaml` | `iomete-operator-system` |
-| Red Hat OpenShift | The OpenShift software catalog (OperatorHub), catalog source `certified-operators`, channel `stable`. See [Deploying IOMETE on Red Hat OpenShift](../openshift.md) | `openshift-operators` |
+| Red Hat OpenShift | The OpenShift software catalog (OperatorHub), catalog source `certified-operators`, channel `stable` ([Red Hat Ecosystem Catalog listing](https://catalog.redhat.com/en/software/container-stacks/detail/69fa4dafbbd551bf132c144e)). See [Deploying IOMETE on Red Hat OpenShift](../openshift.md) | `openshift-operators` |
 
 To install the chart with Helm and manage upgrades yourself instead, follow the [On-Premises Deployment Guide](../on-prem/install.md). These pages don't cover moving an existing Helm installation to the operator, so keep managing such an installation with Helm.
 
