@@ -76,9 +76,9 @@ Please replace:
 - `<DOMAIN_NAME>` with the actual domain name
 - `<TOKEN>` with your authentication token
 
-From IOMETE 3.20.0 the call moves only the jobs of `<DOMAIN_NAME>`; earlier versions move every domain's jobs. You need to own that domain, hold a [role](../iam/roles.md) with **Can Manage** on **Spark Jobs** in it, or be the super admin or a Domain Manager admin (not on a private domain). To migrate several domains, call it once for each.
+From IOMETE 4.2.0 the call moves only the jobs of `<DOMAIN_NAME>`; earlier versions move every domain's jobs. You need to own that domain, hold a [role](../iam/roles.md) with **Can Manage** on **Spark Jobs** in it, or be the super admin or a Domain Manager admin (not on a private domain). To migrate several domains, call it once for each.
 
-From IOMETE 3.20.0 this endpoint is deprecated and will be removed in a later release, since the job orchestrator is now the default flow. To move a single job back, change its **Deployment Flow** instead.
+From IOMETE 4.2.0 this endpoint is deprecated and will be removed in a later release, since the job orchestrator is now the default flow. To move a single job back, change its **Deployment Flow** instead.
 :::
 
 ---
