@@ -1,13 +1,13 @@
 ---
 title: Prerequisites for the IOMETE Operator
 sidebar_label: Prerequisites
-description: Prepare cluster capacity, PostgreSQL, object storage and namespaces before you install the IOMETE Operator.
+description: Prepare registry access, cluster capacity, PostgreSQL, object storage and namespaces before you install the IOMETE Operator.
 last_update:
-  date: 12/09/2026
+  date: 12/11/2026
   author: Abhishek Pathania
 ---
 
-Before you install the IOMETE Operator, prepare the cluster capacity, the PostgreSQL database, the object storage and the namespaces the data plane runs in. The operator creates none of them, and the data plane doesn't start until all of them are in place.
+Before you install the IOMETE Operator, prepare access to the IOMETE registry, the cluster capacity, the PostgreSQL database, the object storage and the namespaces the data plane runs in. The operator creates none of them, and the data plane doesn't start until all of them are in place.
 
 ## Supported Platforms
 
@@ -16,12 +16,27 @@ The operator runs on Kubernetes and Red Hat OpenShift. See [Supported Platforms]
 ## Access and Connectivity
 
 - **Cluster-admin access.** Installing the operator adds a custom resource definition and cluster RBAC, and each data plane adds the Spark CRDs and a cluster-wide Spark mutating webhook.
-- **Access to the IOMETE image registry,** `iomete.azurecr.io`. The operator image allows anonymous pulls, so the operator needs no image pull Secret. Data plane images need one only when they come from a registry that requires authentication. For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
+- **Access to the IOMETE image registries.** The operator image comes from `iomete.azurecr.io`, which allows anonymous pulls, so installing the operator needs no credentials. The data plane images come from the license-gated registry `iometerelease.azurecr.io`, as described in [Registry Access](#registry-access). For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
 - **A way to expose the console over HTTPS,** with DNS and TLS for its hostname. The data plane creates no Ingress, Route or VirtualService, so you add one yourself, such as an Istio Gateway ([Configure Ingress](../configure-ingress.md)), a Kubernetes Ingress or an OpenShift Route. See [Accessing the Console](./install.md#accessing-the-console) and, for your own domain, [Configure Custom DNS](../configure-custom-dns.md).
+
+## Registry Access
+
+From operator 1.1.0 (chart 4.1.0), the data plane images come from the license-gated registry `iometerelease.azurecr.io`, which is also the chart's default `docker.repo`. Your IOMETE license includes a pull token for it, with the username `customer-licensed`. [Request it from IOMETE](https://iomete.com/contact-us) if you don't have it. The operator installs without the token, but data plane pods fail with `ErrImagePull` until the cluster has it.
+
+Give the token to the cluster in one of two ways:
+
+| Route | Where the token goes | What to set in the custom resource |
+| -- | -- | -- |
+| Image pull Secret, on Kubernetes and OpenShift | A docker-registry Secret named `iomete-pull-secret` in the data plane namespace and in every namespace in `spec.namespaces` | `spec.docker.imagePullSecrets` set to `[{name: iomete-pull-secret}]` |
+| Global pull secret, on OpenShift only | The cluster's global pull secret, `pull-secret` in the `openshift-config` namespace, which every node uses for every pull | Nothing |
+
+[Creating a Data Plane](./install.md#creating-a-data-plane) shows how to create the image pull Secret, and [Adding the Token to the Global Pull Secret](../openshift.md#adding-the-token-to-the-global-pull-secret) on the OpenShift page shows the other route. On hosted control plane clusters, the nodes don't always pull with the global pull secret, so use the image pull Secret there.
+
+The chart doesn't copy the Secret between namespaces, so create it in each one. When IOMETE gives you a new token, replace it as described in [Rotating the Registry Token](./configuration.md#rotating-the-registry-token).
 
 ## Cluster Sizing
 
-With the chart defaults of operator 1.0.0 (chart 4.0.3, see [Versions in Each Operator Release](./index.md#versions-in-each-operator-release)), the IOMETE services request **~14 vCPU and ~36 GiB of memory** in the data plane namespace. About 11 GiB of that memory is the `iom-spark-connect-driver` pod, the Spark Connect driver that serves the database explorer's lists of namespaces and tables. Each namespace you list in `spec.namespaces` adds ~2 vCPU and ~2 GiB for its `prefect-worker` and `spark-proxy-server`.
+With the chart defaults of operator 1.1.0 (chart 4.1.0, see [Versions in Each Operator Release](./index.md#versions-in-each-operator-release)), the IOMETE services request **~14 vCPU and ~36 GiB of memory** in the data plane namespace. About 11 GiB of that memory is the `iom-spark-connect-driver` pod, the Spark Connect driver that serves the database explorer's lists of namespaces and tables. Each namespace you list in `spec.namespaces` adds ~1.2 vCPU and ~1.2 GiB for its `prefect-worker` and `spark-proxy-server`.
 
 These figures cover only the IOMETE services. Spark jobs, lakehouses and notebooks need capacity on top of them, and on OpenShift so do the cluster's own workloads. Pods that don't fit stay `Pending` with `Insufficient cpu` or `Insufficient memory`, and the installation doesn't complete.
 
@@ -79,7 +94,7 @@ spec:
 
 `services.sparkConnect.driver.memory` is the Spark Connect driver's heap, and the chart adds 40% overhead on top of it, so `1024m` makes the driver pod request about 1.4 GiB instead of 11 GiB.
 
-The `eventStream` keys match chart 4.0.3. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
+The `eventStream` keys match chart 4.1.0. Check the `services.eventStream` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) when your operator bundles a newer chart. `iom-event-stream-proxy` autoscales, so the chart requires its requests and limits to match for both CPU and memory.
 
 Lower requests leave less headroom under load, so keep the defaults for production.
 
@@ -114,6 +129,8 @@ Before you create the data plane:
 - **Add the storage CA to both `truststore.jks` and the PEM bundle `ca.crt`, and set `javaTrustStore.caCertFileName`,** if the endpoint uses a certificate from a private CA. Services that don't run on Java, such as `iomete-lakehouse-agent`, read only the PEM bundle. See [Keeping Credentials in Secrets](./configuration.md#keeping-credentials-in-secrets) and [Custom Java Truststore](../truststore.md).
 
 To reach cloud storage through workload identity instead of keys, leave out the keys and put the annotation your cloud uses in `serviceAccount.annotations`, such as `eks.amazonaws.com/role-arn` on Amazon EKS or `iam.gke.io/gcp-service-account` on GKE. The cloud identity must trust `lakehouse-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, and `iomete-data-plane-init` in the data plane namespace, which the init job runs as. On Amazon EKS, add them to the IAM role's trust policy; on GKE, grant them `roles/iam.workloadIdentityUser`; on Azure, add a federated credential for each. Otherwise the init job fails with a `403` when it accesses storage.
+
+With workload identity, the chart runs Spark jobs as `lakehouse-service-account` and creates neither the [restricted Spark identities](../on-prem/install.md#restricted-spark-identities) nor the Spark pod admission policy, because the cloud identity trusts accounts by name. To turn them on, also trust `spark-driver-service-account` and `spark-executor-service-account` in the data plane namespace and in every namespace in `spec.namespaces`, then set `serviceAccount.restrictSparkJobs: true` in the custom resource. This needs Kubernetes 1.32 or later; on an older cluster the chart fails the install.
 
 The storage values for each type are on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise). To run S3-compatible storage yourself, [Apache Ozone](../ozone-deployment.md) lists what a production Ozone installation needs.
 

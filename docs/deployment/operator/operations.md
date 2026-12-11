@@ -3,7 +3,7 @@ title: Operating the IOMETE Operator
 sidebar_label: Operations
 description: Check the health of the IOMETE Operator and its data planes, upgrade and uninstall.
 last_update:
-  date: 12/09/2026
+  date: 12/11/2026
   author: Abhishek Pathania
 ---
 
@@ -100,13 +100,90 @@ kubectl annotate iometedataplaneenterprise <name> --namespace iomete-system \
 
 Each operator release bundles exactly one chart version, so upgrading the operator is how you upgrade IOMETE. Editing the custom resource changes chart values but never selects a newer chart. In an air-gapped cluster, follow [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation), which adds mirroring the new release first.
 
-What an upgrade changes depends on the chart version. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages: the `iomete-data-plane-init` job runs again and some pods restart once, so plan a maintenance window. When it bundles the same chart version as the one you run, the upgrade replaces only the operator pod, and no data-plane pod restarts.
+What an upgrade changes depends on the chart version. When the new release bundles a newer chart, the operator runs a Helm upgrade on every data plane it manages: the `iomete-data-plane-init` job runs again and the IOMETE pods are replaced, so plan a maintenance window. The rollout starts each new pod before it stops the old one, so the nodes need spare CPU for one extra replica of the largest service, or that pod waits in `Pending` until the old one stops. When it bundles the same chart version as the one you run, the upgrade replaces only the operator pod, and no data-plane pod restarts.
 
 Before you upgrade:
 
 1. **Read the release notes.** Find the chart version the new operator release bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
-2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and going back to the previous version after that needs a backup taken before the upgrade.
+2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and going back to the previous version after that needs a backup taken before the upgrade. Use your database service's backup or snapshot, or dump each IOMETE database with `pg_dump`. Every IOMETE database name starts with `database.prefix`, such as `iomete_`. Don't use `pg_dumpall` as the admin user from `database.adminCredentials` on a managed PostgreSQL service such as Amazon RDS, Azure Database for PostgreSQL or Cloud SQL: its admin isn't a superuser, so `pg_dumpall` fails with `permission denied`, and on a shared server it would dump unrelated databases too.
+
+   Connect as `database.user`, the user the IOMETE services use for every IOMETE database:
+
+   ```shell
+   export PGHOST=<postgresql-host> PGUSER=<database-user>
+   ```
+
+   Enter that user's password and press Enter. `read -rs` doesn't echo it or show a prompt:
+
+   ```shell
+   read -rs PGPASSWORD && export PGPASSWORD
+   ```
+
+   Then dump every database whose name starts with the prefix, and remove the password from the shell:
+
+   ```shell
+   for database in $(psql --dbname postgres --tuples-only --no-align \
+       --command "SELECT datname FROM pg_database WHERE starts_with(datname, 'iomete_')"); do
+     pg_dump --dbname "$database" --format custom --file "iomete-before-upgrade-$database.dump"
+   done
+   unset PGPASSWORD
+   ```
+
+   Replace `iomete_` with your `database.prefix`.
+
+   For the evaluation PostgreSQL from [PostgreSQL Deployment](../postgresql-deployment.md), where `postgres` is a superuser and the server holds nothing else, dump everything from inside the database pod instead. Its password is in the file that `POSTGRES_PASSWORD_FILE` names, not in `POSTGRES_PASSWORD`:
+
+   ```shell
+   kubectl exec postgresql-0 --namespace iomete-system -- \
+     sh -c 'PGPASSWORD="$(cat "$POSTGRES_PASSWORD_FILE")" pg_dumpall --username postgres' > iomete-before-upgrade.sql
+   ```
+
 3. **Apply changed CRDs.** If the release notes say the Spark Operator CRDs changed, apply them first, as described in [Upgrading the Spark Operator CRDs](#upgrading-the-spark-operator-crds).
+
+### Upgrading from 1.0.x to 1.1.0
+
+Operator 1.1.0 bundles chart 4.1.0, so upgrading from 1.0.x upgrades every data plane from IOMETE 4.0.3 to 4.1.0. Chart 4.1.0 pulls its images from the license-gated registry `iometerelease.azurecr.io` by default, and a data plane that pulls from it without the pull token fails to upgrade. 1.1.0 is on the same `stable` channel as 1.0.x, so on OpenShift, OLM offers it to every 1.0.x Subscription. Prepare each data plane before you approve or apply it.
+
+The upgrade can't be undone in place: OLM doesn't downgrade an operator, and the operator keeps no earlier Helm revision to roll back to. Going back to 4.0.3 means reinstalling operator 1.0.x and restoring the database backup from step 3, or contacting IOMETE.
+
+1. **Keep update approval on Manual.** On OpenShift, check that the Subscription's approval is **Manual**, as described in [Upgrading on OpenShift](#upgrading-on-openshift), so that the upgrade waits until you finish these steps.
+2. **Give the cluster the pull token.** Skip this step if `spec.docker.repo` points at your own mirror: the nodes pull from the mirror with the Secret you already list, and replacing that list would drop it. Otherwise, create the `iomete-pull-secret` Secret in the data plane namespace and in every namespace in `spec.namespaces` with the commands in [Creating a Data Plane](./install.md#creating-a-data-plane). Then add the Secret to the custom resource:
+
+   ```yaml
+   spec:
+     docker:
+       imagePullSecrets:
+         - name: iomete-pull-secret
+   ```
+
+   Applying this on 1.0.x runs a Helm upgrade of the same chart: the `iomete-data-plane-init` job runs again and no pod restarts. On OpenShift, you can add the token to the global pull secret instead, as described in [Adding the Token to the Global Pull Secret](../openshift.md#adding-the-token-to-the-global-pull-secret), and wait until every node has the update before you approve the upgrade. See [Registry Access](./prerequisites.md#registry-access) for both routes.
+
+   If the upgrade was approved before this step and `spec.docker.repo` isn't set, the `iomete-data-plane-init` job that runs before the upgrade can't pull its image, so the upgrade fails and the release stays on 4.0.3. Create the Secret and add it to the custom resource, and the operator retries the upgrade.
+3. **Back up the PostgreSQL database.** IOMETE 4.1.0 can migrate the database, and going back to 4.0.3 needs a backup taken before the upgrade. [Before you upgrade](#upgrading-the-operator) shows the commands.
+4. **Upgrade the operator** on [Kubernetes](#upgrading-on-kubernetes) or [OpenShift](#upgrading-on-openshift). The Spark Operator CRDs are the same in charts 4.0.3 and 4.1.0, so you don't need to apply them.
+5. **Check `spec.docker.repo` once the upgrade is done:**
+   - **Not set:** the data plane now pulls from the chart's default, `iometerelease.azurecr.io/iomete`, with the token from step 2. Nothing to change.
+   - **Set to `iomete.azurecr.io/iomete`,** as in the example in the operator's 1.0.x software catalog entry: the data plane keeps pulling from the public registry, which works only until that registry stops allowing anonymous pulls. The two registries can also hold different images under the same Spark tag, and the license-gated registry is the supported source. Set `spec.docker.repo` to `iometerelease.azurecr.io/iomete`, or remove it. This restarts every IOMETE pod, so do it in the same maintenance window. Don't change it before the upgrade, because the IOMETE 4.0.3 images aren't in `iometerelease.azurecr.io`.
+   - **Set to your own mirror:** mirror the 4.1.0 images before you upgrade, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation).
+
+   Also remove `spec.docker.defaultSparkVersion` if it's set. Operator 1.0.x replaced it with `4.2.1-v1`, so a value in the custom resource had no effect, but 1.1.0 applies it. A version such as `4.1.3-v3` doesn't run as the arbitrary user ID that OpenShift assigns.
+6. **Restart the Spark Connect driver** so that it runs the 4.1.0 image. The upgrade doesn't replace it:
+
+   ```shell
+   kubectl delete pod iom-spark-connect-driver --namespace iomete-system
+   ```
+
+   Restart running lakehouses and notebooks too, because they keep the images they started with.
+
+Then [verify each data plane](./install.md#verifying-the-installation).
+
+:::note Known Issue: SQL Doesn't Reach a Restarted Lakehouse
+On OpenShift, after a lakehouse restarts, for example after this upgrade, SQL queries to it can hang and end with `504 Gateway Timeout`. Restart `spark-proxy-server-<namespace>` in the lakehouse's namespace, and queries reach it again:
+
+```shell
+kubectl rollout restart deployment/spark-proxy-server-<namespace> --namespace <namespace>
+```
+:::
 
 ### Upgrading on Kubernetes
 
@@ -151,15 +228,17 @@ The first data plane installed on a cluster creates the Spark Operator and Doris
 ```shell
 export CHART_VERSION="<chart-version>"
 
-helm pull iomete-data-plane-enterprise --repo https://chartmuseum.iomete.com \
+helm registry login iometerelease.azurecr.io --username customer-licensed
+helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$CHART_VERSION" \
   --untar --untardir "chart-$CHART_VERSION"
+helm registry logout iometerelease.azurecr.io
 
 kubectl apply --server-side --force-conflicts \
   -f "chart-$CHART_VERSION"/iomete-data-plane-enterprise/charts/operator-crds/crds/
 ```
 
-Replace `<chart-version>` with the chart version the new operator release bundles, from [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). In an air-gapped cluster, run `helm pull` on a connected host, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation). The CRD files are too large for a client-side apply, so the apply has to be server-side. `--force-conflicts` lets `kubectl` take over the fields the operator set when it created the CRDs, and without it `kubectl` refuses the change. CRDs are cluster-wide, so this updates them for every data plane on the cluster.
+Replace `<chart-version>` with the chart version the new operator release bundles, from [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). `helm registry login` asks for the pull token from your IOMETE license. It saves the token in your operating system's credential store, such as the macOS Keychain, when one is set up, and otherwise in plain text in Helm's registry configuration file, so log out with `helm registry logout` when you're done. The registry holds charts from 4.1.0 on. In an air-gapped cluster, run `helm pull` on a connected host, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation). The CRD files are too large for a client-side apply, so the apply has to be server-side. `--force-conflicts` lets `kubectl` take over the fields the operator set when it created the CRDs, and without it `kubectl` refuses the change. CRDs are cluster-wide, so this updates them for every data plane on the cluster.
 
 ## Uninstalling
 
@@ -195,6 +274,8 @@ To remove a single data plane instead, delete only its resource. Wait until this
 kubectl get iometedataplaneenterprises --all-namespaces
 ```
 
+Don't delete a data plane's namespace while its resource is still deleting. If the deletion waits because pods are `Pending`, see [If a Data Plane Is Stuck Deleting](#if-a-data-plane-is-stuck-deleting).
+
 ### Removing the Operator on Kubernetes
 
 Delete the `install.yaml` of the version you run:
@@ -228,6 +309,16 @@ oc delete csv iomete-operator.v<version> --namespace openshift-operators
 OLM removes the operator Deployment and its pods, but leaves two cluster-wide objects behind. See [On OpenShift](#on-openshift) under What Uninstalling Keeps for how to remove them.
 
 ### If a Data Plane Is Stuck Deleting
+
+A data plane whose Helm release is still being upgraded, such as one waiting for pods that stay `Pending` on a cluster without enough capacity, can take a long time to delete. Free capacity or wait. Don't delete the namespace first: the chart's cluster-wide objects then stay behind, and you have to delete them by name, with `<namespace>` set to the data plane namespace:
+
+```shell
+kubectl delete mutatingwebhookconfiguration spark-operator-<namespace>
+kubectl delete validatingadmissionpolicybinding iomete-spark-driver-pods-<namespace>
+kubectl delete validatingadmissionpolicy iomete-spark-driver-pods-<namespace>
+```
+
+The two admission policy objects exist only on Kubernetes 1.32 and later, and only when the restricted Spark identities are on.
 
 A custom resource you delete after removing the operator stays in `Terminating`, because its `uninstall-helm-release` finalizer waits for an operator that is gone. Install the operator again and the deletion completes. On Kubernetes, if you removed the operator with `install.yaml`, the `IometeDataPlaneEnterprise` CRD is stuck in `Terminating` too: apply `install.yaml` again, wait until the custom resource and the CRD are gone, then apply `install.yaml` once more to create the CRD again.
 
@@ -297,7 +388,7 @@ oc delete clusterrolebinding iomete-operator-metrics-reader
 
 To remove IOMETE and its data for good, start from [Uninstalling](#uninstalling): delete the data planes and remove the operator. Then:
 
-1. **Delete the namespaces.** Delete the data plane namespace and every namespace in `spec.namespaces`. This also deletes everything the table above lists, including the encryption key and your own Secrets, so do it only if those namespaces hold nothing else you need:
+1. **Delete the namespaces.** Delete the data plane namespace and every namespace in `spec.namespaces`. This also deletes everything the table above lists, including the encryption key and your own Secrets, so do it only if those namespaces hold nothing else you need. Delete them only once the data planes are gone, or the cluster-wide objects listed in [If a Data Plane Is Stuck Deleting](#if-a-data-plane-is-stuck-deleting) stay behind:
 
    ```shell
    kubectl delete namespace iomete-system <spark-namespace>
