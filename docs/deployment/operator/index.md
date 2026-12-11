@@ -28,7 +28,7 @@ Each operator release bundles one chart version and fixes the Spark versions tha
 | 1.0.1 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 | 1.0.0 | 4.0.3 | `4.2.1-v1` | `3.5.9-v1` |
 
-Install the latest release. The examples on these pages use 1.1.0, so replace that version with the latest one. The [release notes](../on-prem/release-notes/index.md) are organized by chart version. For a release that isn't in the table yet, print its versions from the operator image, as described in [Finding the Versions for Another Release](./air-gapped.md#finding-the-versions-for-another-release).
+Install the latest release. The examples on these pages use 1.1.0, so replace that version with the latest one. The [operator release notes](./release-notes.md) list what changed in each operator release, and the [platform release notes](../on-prem/release-notes/index.md) what changed in each chart version. For a release that isn't in the table yet, print its versions from the operator image, as described in [Finding the Versions for Another Release](./air-gapped.md#finding-the-versions-for-another-release).
 
 ## Supported Platforms
 
@@ -63,3 +63,4 @@ To install the chart with Helm and manage upgrades yourself instead, follow the 
 | [Configuration](./configuration.md) | How the custom resource maps to chart values, keeping credentials in Secrets and a complete example |
 | [Air-Gapped Installation](./air-gapped.md) | Mirroring the images and pointing IOMETE at your registry |
 | [Operations](./operations.md) | Checking health, upgrading and uninstalling |
+| [Release Notes](./release-notes.md) | What changed in each operator release |

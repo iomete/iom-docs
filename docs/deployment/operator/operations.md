@@ -104,7 +104,7 @@ What an upgrade changes depends on the chart version. When the new release bundl
 
 Before you upgrade:
 
-1. **Read the release notes.** Find the chart version the new operator release bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
+1. **Read the release notes.** Read the [operator release notes](./release-notes.md) for the new release. Find the chart version it bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [platform release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
 2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and going back to the previous version after that needs a backup taken before the upgrade. Use your database service's backup or snapshot, or dump each IOMETE database with `pg_dump`. Every IOMETE database name starts with `database.prefix`, such as `iomete_`. Don't use `pg_dumpall` as the admin user from `database.adminCredentials` on a managed PostgreSQL service such as Amazon RDS, Azure Database for PostgreSQL or Cloud SQL: its admin isn't a superuser, so `pg_dumpall` fails with `permission denied`, and on a shared server it would dump unrelated databases too.
 
    Connect as `database.user`, the user the IOMETE services use for every IOMETE database:
