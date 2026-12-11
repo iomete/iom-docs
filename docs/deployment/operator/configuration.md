@@ -40,7 +40,7 @@ The operator's values replace yours, so setting any of them in the `spec` has no
 
 - **The chart creates its own service accounts, RBAC, Spark webhook and CRDs.** IOMETE services and Spark workloads can't start without them, so the steps the chart README describes for administrator-managed resources don't apply to operator installs.
 - **The Spark versions are fixed per operator release.** Compute clusters and Spark jobs run the default and additional Spark versions listed for your release in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release). These are the Spark images that run as an arbitrary user ID, which OpenShift assigns to every pod. The operator drops `4.1.3-v3` from the chart's additional versions, because that image doesn't. A later operator release can change them.
-- **The default Spark version comes from the chart.** Operator 1.0.x also set `docker.defaultSparkVersion` to `4.2.1-v1`. Chart 4.1.0 defaults to that version, so from operator 1.1.0 the operator leaves it to the chart. Leave it unset in the `spec` too, so that compute clusters keep running a version from the table.
+- **The default Spark version comes from the chart.** The operator doesn't set `docker.defaultSparkVersion`, and chart 4.1.0 defaults to `4.2.1-v1`. Leave it unset in the `spec`, so that compute clusters run a version from the table.
 - **Leave `argocd` unset.** The chart rejects `argocd: true` together with `webhook.create: true`, so the install fails.
 
 ## Keeping Credentials in Secrets

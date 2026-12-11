@@ -105,7 +105,7 @@ What an upgrade changes depends on the chart version. When the new release bundl
 Before you upgrade:
 
 1. **Read the release notes.** Read the [operator release notes](./release-notes.md) for the new release. Find the chart version it bundles in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), and read the [platform release notes](../on-prem/release-notes/index.md) for it. On OpenShift, the operator's description in the software catalog also names the chart version.
-2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and going back to the previous version after that needs a backup taken before the upgrade. Use your database service's backup or snapshot, or dump each IOMETE database with `pg_dump`. Every IOMETE database name starts with `database.prefix`, such as `iomete_`. Don't use `pg_dumpall` as the admin user from `database.adminCredentials` on a managed PostgreSQL service such as Amazon RDS, Azure Database for PostgreSQL or Cloud SQL: its admin isn't a superuser, so `pg_dumpall` fails with `permission denied`, and on a shared server it would dump unrelated databases too.
+2. **Back up the PostgreSQL database.** A newer IOMETE version can migrate the database, and the upgrade can't be undone in place: OLM doesn't downgrade an operator, and the operator keeps no earlier Helm revision to roll back to. Going back to the previous version needs a backup taken before the upgrade. Use your database service's backup or snapshot, or dump each IOMETE database with `pg_dump`. Every IOMETE database name starts with `database.prefix`, such as `iomete_`. Don't use `pg_dumpall` as the admin user from `database.adminCredentials` on a managed PostgreSQL service such as Amazon RDS, Azure Database for PostgreSQL or Cloud SQL: its admin isn't a superuser, so `pg_dumpall` fails with `permission denied`, and on a shared server it would dump unrelated databases too.
 
    Connect as `database.user`, the user the IOMETE services use for every IOMETE database:
 
@@ -139,51 +139,6 @@ Before you upgrade:
    ```
 
 3. **Apply changed CRDs.** If the release notes say the Spark Operator CRDs changed, apply them first, as described in [Upgrading the Spark Operator CRDs](#upgrading-the-spark-operator-crds).
-
-### Upgrading from 1.0.x to 1.1.0
-
-Operator 1.1.0 bundles chart 4.1.0, so upgrading from 1.0.x upgrades every data plane from IOMETE 4.0.3 to 4.1.0. Chart 4.1.0 pulls its images from the license-gated registry `iometerelease.azurecr.io` by default, and a data plane that pulls from it without the pull token fails to upgrade. 1.1.0 is on the same `stable` channel as 1.0.x, so on OpenShift, OLM offers it to every 1.0.x Subscription. Prepare each data plane before you approve or apply it.
-
-The upgrade can't be undone in place: OLM doesn't downgrade an operator, and the operator keeps no earlier Helm revision to roll back to. Going back to 4.0.3 means reinstalling operator 1.0.x and restoring the database backup from step 3, or contacting IOMETE.
-
-1. **Keep update approval on Manual.** On OpenShift, check that the Subscription's approval is **Manual**, as described in [Upgrading on OpenShift](#upgrading-on-openshift), so that the upgrade waits until you finish these steps.
-2. **Give the cluster the pull token.** Skip this step if `spec.docker.repo` points at your own mirror: the nodes pull from the mirror with the Secret you already list, and replacing that list would drop it. Otherwise, create the `iomete-pull-secret` Secret in the data plane namespace and in every namespace in `spec.namespaces` with the commands in [Creating a Data Plane](./install.md#creating-a-data-plane). Then add the Secret to the custom resource:
-
-   ```yaml
-   spec:
-     docker:
-       imagePullSecrets:
-         - name: iomete-pull-secret
-   ```
-
-   Applying this on 1.0.x runs a Helm upgrade of the same chart: the `iomete-data-plane-init` job runs again and no pod restarts. On OpenShift, you can add the token to the global pull secret instead, as described in [Adding the Token to the Global Pull Secret](../openshift.md#adding-the-token-to-the-global-pull-secret), and wait until every node has the update before you approve the upgrade. See [Registry Access](./prerequisites.md#registry-access) for both routes.
-
-   If the upgrade was approved before this step and `spec.docker.repo` isn't set, the `iomete-data-plane-init` job that runs before the upgrade can't pull its image, so the upgrade fails and the release stays on 4.0.3. Create the Secret and add it to the custom resource, and the operator retries the upgrade.
-3. **Back up the PostgreSQL database.** IOMETE 4.1.0 can migrate the database, and going back to 4.0.3 needs a backup taken before the upgrade. [Before you upgrade](#upgrading-the-operator) shows the commands.
-4. **Upgrade the operator** on [Kubernetes](#upgrading-on-kubernetes) or [OpenShift](#upgrading-on-openshift). The Spark Operator CRDs are the same in charts 4.0.3 and 4.1.0, so you don't need to apply them.
-5. **Check `spec.docker.repo` once the upgrade is done:**
-   - **Not set:** the data plane now pulls from the chart's default, `iometerelease.azurecr.io/iomete`, with the token from step 2. Nothing to change.
-   - **Set to `iomete.azurecr.io/iomete`,** as in the example in the operator's 1.0.x software catalog entry: the data plane keeps pulling from the public registry, which works only until that registry stops allowing anonymous pulls. The two registries can also hold different images under the same Spark tag, and the license-gated registry is the supported source. Set `spec.docker.repo` to `iometerelease.azurecr.io/iomete`, or remove it. This restarts every IOMETE pod, so do it in the same maintenance window. Don't change it before the upgrade, because the IOMETE 4.0.3 images aren't in `iometerelease.azurecr.io`.
-   - **Set to your own mirror:** mirror the 4.1.0 images before you upgrade, as described in [Upgrading an Air-Gapped Installation](./air-gapped.md#upgrading-an-air-gapped-installation).
-
-   Also remove `spec.docker.defaultSparkVersion` if it's set. Operator 1.0.x replaced it with `4.2.1-v1`, so a value in the custom resource had no effect, but 1.1.0 applies it. A version such as `4.1.3-v3` doesn't run as the arbitrary user ID that OpenShift assigns.
-6. **Restart the Spark Connect driver** so that it runs the 4.1.0 image. The upgrade doesn't replace it:
-
-   ```shell
-   kubectl delete pod iom-spark-connect-driver --namespace iomete-system
-   ```
-
-   Restart running lakehouses and notebooks too, because they keep the images they started with.
-
-Then [verify each data plane](./install.md#verifying-the-installation).
-
-:::note Known Issue: SQL Doesn't Reach a Restarted Lakehouse
-On OpenShift, after a lakehouse restarts, for example after this upgrade, SQL queries to it can hang and end with `504 Gateway Timeout`. Restart `spark-proxy-server-<namespace>` in the lakehouse's namespace, and queries reach it again:
-
-```shell
-kubectl rollout restart deployment/spark-proxy-server-<namespace> --namespace <namespace>
-```
-:::
 
 ### Upgrading on Kubernetes
 

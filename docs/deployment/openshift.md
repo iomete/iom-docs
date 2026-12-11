@@ -192,3 +192,13 @@ Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2. The OpenShi
 - Doris compute isn't supported on OpenShift. Leave `features.doris.enabled` off, which is the default.
 - Lakehouses and Spark jobs use EmptyDir volumes by default on OpenShift, and Host Path volumes are rejected. For large shuffle or spill data, attach an [On-Demand PVC volume](/user-guide/volumes#on-demand-pvc).
 - The [MinIO](./minio-deployment.md) and [Apache Ozone](./ozone-deployment.md) installation guides don't run under `restricted-v2`. Bring your own PostgreSQL database and object storage.
+
+## Known Issues
+
+### SQL Doesn't Reach a Restarted Lakehouse
+
+After a lakehouse restarts, SQL queries to it can hang and end with `504 Gateway Timeout`. Restart `spark-proxy-server-<namespace>` in the lakehouse's namespace, and queries reach it again:
+
+```shell
+kubectl rollout restart deployment/spark-proxy-server-<namespace> --namespace <namespace>
+```

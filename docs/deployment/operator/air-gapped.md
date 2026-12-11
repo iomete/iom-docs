@@ -159,7 +159,7 @@ kubectl create secret docker-registry iomete-pull-secret --namespace iomete-syst
   --docker-server=registry.example.com --docker-username='<username>' --docker-password='<password>'
 ```
 
-Here the Secret holds the credentials of your registry, not the IOMETE pull token: the nodes never pull from `iometerelease.azurecr.io`. Installs from operator 1.0.x keep their existing Secret name, because the 1.0.x docs used `iomete-registry`: keep that name in `spec.docker.imagePullSecrets` and in your `kustomization.yaml`. If your registry allows anonymous pulls, leave out `imagePullSecrets` and the Secret. On Amazon EKS with ECR in the same account, the nodes pull with their IAM role when it can read the repositories, so you can leave them out as well. An ECR token in a pull Secret expires after 12 hours, so don't rely on one. On OpenShift, the cluster-wide pull secret you set in the next section already covers these pulls. For the rest of the resource, see [Configuration](./configuration.md).
+Here the Secret holds the credentials of your registry, not the IOMETE pull token: the nodes never pull from `iometerelease.azurecr.io`. If your registry allows anonymous pulls, leave out `imagePullSecrets` and the Secret. On Amazon EKS with ECR in the same account, the nodes pull with their IAM role when it can read the repositories, so you can leave them out as well. An ECR token in a pull Secret expires after 12 hours, so don't rely on one. On OpenShift, the cluster-wide pull secret you set in the next section already covers these pulls. For the rest of the resource, see [Configuration](./configuration.md).
 
 ## OpenShift
 
@@ -302,13 +302,11 @@ On Kubernetes, you install the operator from the release's `install.yaml` as usu
 
 An upgrade in an air-gapped cluster follows [Upgrading the Operator](./operations.md#upgrading-the-operator) in Operations, with three differences: the images of the target release must be in your mirror first, the operator comes from your mirror, and the Spark Operator CRDs come from the connected host.
 
-1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Run `git pull` in your clone of iomete-deployment, then copy the images as in [Mirroring the Images](#mirroring-the-images), with `VERSION` set to that chart version and that release's extra images in `extra-images.list`. From chart 4.1.0, the list pulls from `iometerelease.azurecr.io`, so log in to it with your pull token first, even if you mirrored earlier releases without one.
+1. **Mirror the target release's images.** Find its chart and Spark versions in [Versions in Each Operator Release](./index.md#versions-in-each-operator-release), or print them as described in [Finding the Versions for Another Release](#finding-the-versions-for-another-release). Run `git pull` in your clone of iomete-deployment, then copy the images as in [Mirroring the Images](#mirroring-the-images), with `VERSION` set to that chart version and that release's extra images in `extra-images.list`. The list pulls from `iometerelease.azurecr.io`, so log in to it with your pull token first.
 2. **Apply changed CRDs from the connected host.** If the release notes say the Spark Operator CRDs changed, run the `helm pull` command from [Upgrading the Spark Operator CRDs](./operations.md#upgrading-the-spark-operator-crds) on the connected host, move the `chart-<chart-version>` directory inside your network, and run the `kubectl apply` command there.
 3. **Update the operator** as described below for your platform, then [verify each data plane](./install.md#verifying-the-installation).
 
 The data plane needs no change: `spec.docker.repo` already points at your mirror.
-
-When you upgrade from 1.0.x, some Spark images keep their tags but change their digests. `4.1.0/images.list` takes `spark` and `spark-py` `4.2.1-v1` and `3.5.9-v1` from `iometerelease.azurecr.io`, and a 1.0.x mirror holds the different images that `iomete.azurecr.io` has under the same tags, so the copy re-points those tags in your mirror. The chart's `docker.pullPolicy` is `IfNotPresent`, so nodes that already pulled the old image keep running it without an error: set `spec.docker.pullPolicy: Always` until the old images have aged out of the nodes' caches. If your registry has immutable tags, such as Amazon ECR with tag immutability or Harbor, it rejects the copy and `make` stops. Mirror the release under a new prefix instead, such as `registry.example.com/iomete-4.1.0`, and set `spec.docker.repo` to that prefix after the operator upgrade.
 
 ### On Kubernetes
 
