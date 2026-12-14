@@ -4,7 +4,7 @@ sidebar_label: Configuration
 description: How the IometeDataPlaneEnterprise custom resource maps to chart values, which values the operator sets and how to keep credentials in Secrets.
 last_update:
   date: 12/11/2026
-  author: Abhishek Pathania
+  author: Maksym Kryvchun
 ---
 
 You configure a data plane through the `spec` of its `IometeDataPlaneEnterprise` custom resource. This page covers what the operator adds on top of the `iomete-data-plane-enterprise` Helm chart: how the resource maps to chart values, the values the operator always sets, and how to keep credentials out of the resource. For every other setting, use the chart reference on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
@@ -207,7 +207,17 @@ Replace:
 Adapt it to your environment:
 
 - `mode: verify-full` needs PostgreSQL with TLS and a server certificate that both `truststore.jks` and `ca.crt` trust. Services that don't run on Java, such as `iom-socket`, can't read `truststore.jks` and read the `ca.crt` that `javaTrustStore.caCertFileName` names instead. Without it, `iom-socket` restarts in a loop with `self-signed certificate in certificate chain` when the server certificate comes from a CA outside the public root CAs, such as a private CA or the Amazon RDS CA. For a database without TLS, set `ssl.enabled: false`.
-- The storage block fits S3-compatible storage. For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. `aws_s3` also needs the `cloud` values below, which the chart reference on Artifact Hub doesn't list. Without them, the `iomete-data-plane-init` job fails with `Unsupported cloud provider for <storage> storage` and the install stops. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
+- The storage block fits S3-compatible storage. Cloud storage also needs `cloud.provider` set to the matching cloud:
+
+  | `storage.type` | `cloud.provider` |
+  |---|---|
+  | `aws_s3` | `aws`, plus `cloud.region` set to the bucket's region |
+  | `gcs` | `gcp` |
+  | `azure_gen1`, `azure_gen2` | `azure` |
+
+  Without it the install fails, as described in [Verifying the Installation](./install.md#verifying-the-installation): the `ReleaseFailed` message either says `storage.type <type> needs cloud.provider`, or points to the `iomete-data-plane-init` job, whose log says `Unsupported cloud provider for ...`. Which one depends on the chart version.
+
+  For Amazon S3 with an IAM role, replace `storage` with the values below and leave out `iomete-s3-credentials`. Replace `<bucket-region>` with the bucket's AWS region and `<iam-role-arn>` with the IAM role the service accounts assume:
 
   ```yaml
   spec:
@@ -225,7 +235,7 @@ Adapt it to your environment:
 
   With workload identity, Spark jobs run as `lakehouse-service-account`, and the restricted Spark identities and the Spark pod admission policy stay off. To turn them on, uncomment `restrictSparkJobs: true`. It needs Kubernetes 1.32 or later, and on an older cluster the chart fails the install. The IAM role must then also trust `spark-driver-service-account` and `spark-executor-service-account` in every IOMETE namespace, as described in [Object Storage](./prerequisites.md#object-storage).
 
-  For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
+  For Google Cloud Storage or Azure, set `cloud.provider` from the table and see the `storage` and `cloud` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 - `docker.imagePullSecrets` names the Secret with your pull token for the default registry, `iometerelease.azurecr.io/iomete` (the chart's default `docker.repo`). On OpenShift, if you added the token to the global pull secret instead, remove `docker.imagePullSecrets`. For a mirror, also set `docker.repo`, as described in [Pointing IOMETE at the Mirror](./air-gapped.md#pointing-iomete-at-the-mirror).
 - For high availability, set replicas, autoscaling and resources per service under `services`, and dedicate nodes with `controlPlaneNodeSelector` and `dataPlaneNodeSelector`. The chart reference lists these values.
 
