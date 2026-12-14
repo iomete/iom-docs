@@ -3,7 +3,7 @@ title: Arrow Flight SQL JDBC Driver
 sidebar_label: Arrow Flight SQL JDBC Driver
 description: IOMETE's Arrow Flight SQL JDBC driver, a fork of the standard driver adding proxy support, query timeout, named parameters, BI catalog scoping, and default string column lengths.
 last_update:
-  date: 2026-11-17
+  date: 2026-12-15
   author: Abhishek Pathania
 ---
 
@@ -30,6 +30,13 @@ Driver artifacts follow the naming convention `flight-sql-jdbc-driver-<upstream>
 where `<upstream>` is the Arrow Flight SQL version 
 and `<release>` is the IOMETE release number 
 (e.g. `flight-sql-jdbc-driver-19.0.0-iomete.3.jar`).
+
+## Spark Version Requirements
+
+Driver **19.0.0-iomete.12** and later need Spark **`TBD`** or later (**`TBD`** or later on Spark 3.5) for timestamp parameters. With an earlier Spark version, a timestamp parameter is read with the wrong value, so `WHERE col = ?` matches no rows. Doris is not affected.
+
+- **Upgrade Spark first, then the driver.** Spark `TBD` and later work with every driver version, including earlier IOMETE drivers and the standard Apache Arrow driver.
+- **Earlier drivers keep working with earlier Spark versions** as they did before.
 
 ## Query Timeout
 
