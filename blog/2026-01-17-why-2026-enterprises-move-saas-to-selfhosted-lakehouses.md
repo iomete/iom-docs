@@ -14,7 +14,8 @@ cover:
   big: "SaaS → self-hosted"
   caption: "Why enterprises move"
 last_update:
-  date: 2026-10-01
+  date: 2026-12-14
+  author: Aytan Jalilova
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
@@ -22,13 +23,11 @@ import DemoCta from '@site/src/components/DemoCta';
 
 # Why Enterprises Move from SaaS to Self-Hosted Lakehouses
 
-The data infrastructure landscape just hit a regulatory wall.
+Regulated enterprises are asking new questions about where their data platform runs. DORA has applied to EU financial firms since January 2025. The EU AI Act's high-risk obligations apply from 2 December 2027. Data residency rules keep spreading across Asia and the Middle East.
 
-If you're running Snowflake or Databricks right now, you've probably noticed something shifting in your compliance team's tone. The EU's Digital Operational Resilience Act went live in January 2025. The AI Act's high-risk obligations now land on 2 December 2027. And suddenly, storing your customer data in someone else's multi-tenant cloud doesn't feel like the safe bet it did three years ago.
+None of these rules bans managed SaaS. They do ask you to document your dependence on outside providers, plan your exit, and prove who can reach your data. For some teams, the simplest way to answer those questions is to run the lakehouse inside their own infrastructure.
 
-This isn't about paranoia. It's about actual fines—up to 7% of global revenue for AI Act violations, and millions more for DORA breaches. The math has changed, and data architects are waking up to a hard truth: SaaS platforms can't guarantee the sovereignty and control that 2026 regulations now demand.
-
-Self-hosted data lakehouses aren't a niche preference anymore. They're becoming the default architecture for any organization that takes compliance seriously.
+This post covers what changed, what self-hosted means in practice, and how to decide which model fits.
 
 <!-- truncate -->
 
@@ -36,236 +35,153 @@ Self-hosted data lakehouses aren't a niche preference anymore. They're becoming 
 
 ---
 
-## The Regulatory Reality No One Saw Coming
+## What Changed in the Regulations
 
-Back in 2023, most data teams treated GDPR as a checkbox exercise. Get your Data Processing Agreements signed, throw some encryption on data at rest, and call it done. But 2026 looks nothing like that world.
+Regulators now look at the infrastructure behind your data, not just your contracts. Here are the rules that drive most conversations.
 
-Here's what actually changed:
+**[DORA (Digital Operational Resilience Act)](/blog/data-sovereignty-compliance-2026-dora-ai-act)** has applied since 17 January 2025. EU financial entities must manage ICT third-party risk (Article 28), assess concentration risk before they sign (Article 29), and include specific terms in their contracts, such as audit rights and exit support (Article 30). They also keep a register of information on every ICT provider.
 
-**[DORA (Digital Operational Resilience Act)](/blog/data-sovereignty-compliance-2026-dora-ai-act)** became enforceable in January 2025, targeting financial institutions across the EU. It doesn't just ask where your data lives—it demands proof that you control operational resilience, that third-party ICT providers are contractually bound, and that you can maintain service continuity even when cloud vendors fail. SaaS platforms, by design, don't give you that level of operational control.
+**The EU AI Act** applies to high-risk systems listed in Annex III from 2 December 2027, after the Digital Omnibus on AI ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml)) moved the date from August 2026. High-risk systems need data governance, automatic logging, and human oversight. If your lakehouse feeds such a system, you need to show where training data came from and who accessed it.
 
-**The EU AI Act** applies to high-risk systems from 2 December 2027, moved from August 2026 by the Digital Omnibus on AI ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml), in force 27 July 2026). High-risk AI systems—including those used in recruitment, law enforcement, and critical infrastructure—must demonstrate adequate risk assessments, activity logs, and human oversight. The penalties for non-compliance go up to 7% of global annual turnover. If your data lakehouse feeds AI systems and you can't prove where data lives, who accessed it, and how models were trained, you're exposed.
+**The EU Data Act** has applied since 12 September 2025. Its cloud switching rules require providers to support customers who move to another service, and switching charges, including data egress, must be withdrawn from 12 January 2027.
 
-**The EU Data Act**, which became legally enforceable in September 2025, extends sovereignty beyond personal data to industrial and non-personal data. It grants users rights to access and port information from connected devices while explicitly prohibiting vendor lock-in. That last part is the killer for SaaS platforms—proprietary storage formats and closed ecosystems are now regulatory liabilities.
+**Data residency laws** in countries such as India, Saudi Arabia, and China restrict some cross-border transfers or require local storage for certain data.
 
-**Data sovereignty laws** in India, Saudi Arabia, China, and dozens of other jurisdictions now require local storage and prior approval for cross-border transfers. If you're operating globally and your SaaS vendor routes data through US-based infrastructure, you're in violation the moment that data crosses a border.
+**The US [CLOUD Act](/blog/cloud-act-reality-check)** lets US authorities request data from providers under US jurisdiction, wherever the data is stored. Many EU organizations factor this into their risk assessments, alongside the safeguards their providers offer.
 
-And then there's the **US [CLOUD Act](/blog/cloud-act-reality-check)**, which allows American authorities to compel disclosure of data held by US-based providers regardless of physical location. That directly conflicts with EU sovereignty efforts. Companies storing EU citizen data in Snowflake or Databricks are caught in the middle of this jurisdictional tug-of-war, and regulators have made it clear: ignorance is not a defense.
+## Data Residency Is Not Data Sovereignty
 
-The shift isn't subtle. Seventy-one percent of organizations now cite cross-border data transfer compliance as their top regulatory challenge. Gartner predicts that more than 75% of all enterprises will have a digital sovereignty strategy by 2030. IBM just launched Sovereign Core specifically to address this, calling it "the industry's first AI-ready sovereign-enabled software."
+Data residency is about where data is stored. [Data sovereignty](/blog/data-residency-vs-data-sovereignty) is about who controls it and which laws apply. A provider's EU region gives you residency. Whether it also gives you the level of control your regulator expects depends on the provider's terms, its technical safeguards, and your own risk assessment.
 
-This is no longer a European problem. It's a global infrastructure problem, and it's happening right now.
+Many managed platforms now offer regional and sovereign cloud options to address these needs. Evaluate each one on its documented terms. A self-hosted platform takes a different route: the platform vendor never operates the infrastructure your data runs on, so there's one fewer party to assess.
 
----
+## What Self-Hosted Means in 2026
 
-## Why SaaS Platforms Can't Solve the Sovereignty Problem
+Self-hosted means you control the environment the platform runs in. That can be your own data center, a private cloud, a sovereign cloud, or your own account with a public cloud provider.
 
-Snowflake and Databricks have both rolled out "sovereign cloud" instances—dedicated regions in the EU, Middle East, and other jurisdictions where data supposedly stays local. On paper, this should solve the problem.
+With a self-hosted [data lakehouse](/glossary/data-lakehouse) such as IOMETE, you decide:
 
-But it doesn't.
+- **Where data lives:** on-premises, in your cloud account, in a sovereign region, or in an air-gapped network
+- **Who can access it:** through your own identity provider, access policies, and audit logs
+- **Who holds the keys:** your encryption keys stay in your key management system
+- **When upgrades happen:** you test new versions in staging and roll out on your schedule
 
-Here's why: **[data residency is not the same as data sovereignty](/blog/data-residency-vs-data-sovereignty).**
+A typical self-hosted lakehouse uses open components:
 
-Data residency means your data is stored in a specific geographic region. Data sovereignty means the data is governed by the laws of that region and that you—not your SaaS vendor—control who can access it, how it moves, and under what legal jurisdiction disputes are resolved.
+- **[Apache Iceberg](/blog/why-apache-iceberg-is-winning-table-format)** tables with [ACID transactions](/glossary/acid-transactions), schema evolution, and [time travel](/reference/iceberg-tables/time-travel) on Parquet files
+- **[Apache Spark](/glossary/apache-spark)** for batch and streaming compute
+- **[Kubernetes](/blog/kubernetes-native-data-engineering-architecture)** for scheduling, autoscaling, and workload isolation
+- **Object storage** such as S3, Azure Blob Storage, or an on-premises S3-compatible store
+- **An Iceberg REST catalog** so other engines, such as Trino or Flink, can read the same tables
 
-When you use a SaaS platform, even one with "sovereign cloud" branding, you're still operating under the vendor's terms of service. You're still dependent on their infrastructure decisions, their patch cycles, their uptime guarantees. And crucially, you're still exposed to foreign government access laws.
+Because the tables are open Iceberg, you can add or change engines later without converting your data.
 
-The US CLOUD Act is the clearest example. It allows US law enforcement to demand data from American companies, even if that data is stored in EU data centers. Snowflake and Databricks are both US-based companies, which means data stored in their EU regions is still subject to CLOUD Act requests. That's a direct violation of GDPR's Schrems II ruling, which invalidated data transfers to the US precisely because of inadequate protection against government surveillance.
+## How the Cost Picture Differs
 
-European regulators have been clear: storing data in a US company's EU region is not sufficient. You need operational independence—meaning the vendor cannot access your data without your explicit authorization, and foreign governments cannot compel the vendor to hand over data without going through proper legal channels in the data's jurisdiction.
+The two models bill differently, so neither is cheaper by default. Managed SaaS platforms usually charge for consumption in a vendor-defined unit. Self-hosted platforms charge a software license and let you pay for infrastructure directly.
 
-SaaS platforms can't provide that. Their business model depends on centralized control, shared infrastructure, and the ability to push updates and patches across all customers simultaneously. That's great for operational efficiency, but it's fundamentally incompatible with the level of sovereignty that 2026 regulations require.
+That difference matters most when workloads run many hours a day, or when you already have cloud discounts or hardware to reuse. It matters less for small or occasional workloads, where the convenience of a managed service often wins.
 
-Add to that the governance fragmentation problem. When data moves between Snowflake and Databricks—which happens frequently in modern enterprises using both platforms—security policies don't automatically carry over. Databricks' Lakehouse Federation lets you query Snowflake data directly, but it uses service accounts for authentication, bypassing user-specific access controls. Power BI's Import Mode does the same thing, copying data from Snowflake or Databricks into Power BI's internal columnar database, completely outside the original governance perimeter.
+Our guide to [comparing self-hosted and SaaS lakehouse TCO](/blog/fortune-500-cost-reduction-self-hosted-vs-saas-tco) walks through a worksheet you can fill in with your own numbers.
 
-You can bolt on third-party governance tools like Satori to enforce consistent policies across platforms, but now you're managing multiple vendors, multiple contractual relationships, and multiple compliance attestations. Every additional vendor is another point of failure, another jurisdiction to navigate, another audit to pass.
+## Who Is Making the Move
 
-This is the hidden cost of SaaS platforms: compliance complexity scales exponentially with the number of vendors in your stack.
+The teams that move first share one trait: a regulator or a security team asks where the data runs.
 
----
+**Financial services** firms use self-hosted platforms to simplify their DORA third-party documentation and keep data in their own perimeter. Tier-1 banks and national central banks run IOMETE on their own infrastructure, as described in our [proof-at-scale story](/blog/sovereign-lakehouse-proof-at-scale).
 
-## What Self-Hosted Actually Means in 2026
+**Government and defense** teams often need air-gapped deployments with no outside network connection. A self-hosted platform can run fully inside an isolated network.
 
-Self-hosted doesn't mean going back to on-premise racks in your basement. It means you control the deployment environment, whether that's your own data center, a private cloud, a government cloud, or even a public cloud instance where you hold the encryption keys and manage the infrastructure.
+**Healthcare** organizations keep patient data inside environments they already govern and audit.
 
-The distinction is operational control. With a self-hosted [data lakehouse](/glossary/data-lakehouse) like IOMETE, you decide:
+**Manufacturers** bring sensor and production data into one lakehouse without sending it outside the company.
 
-- **Where data lives** – on-premise, in your VPC, in a sovereign cloud region, or in an air-gapped environment with zero internet connectivity
-- **Who can access it** – you manage authentication, authorization, and audit logs, not a third-party SaaS vendor
-- **How it's encrypted** – you hold the keys, not the vendor
-- **When updates happen** – you control patch cycles and version upgrades
-- **Which compliance standards apply** – you choose SOC 2, HIPAA, FedRAMP, or industry-specific certifications, and you own the attestation process
+## How to Decide
 
-This matters for DORA, which requires financial institutions to demonstrate operational resilience even when third-party ICT providers fail. If your data lakehouse is running in your own Kubernetes cluster, you can fail over to a secondary region, restore from backups, and maintain service continuity without waiting for a SaaS vendor to respond to a support ticket.
+Pick the model that matches your obligations and your team, not the one that sounds most modern.
 
-It matters for the AI Act, which requires audit trails showing exactly where AI training data came from, who accessed it, and how models were validated. If you're running IOMETE on your infrastructure, you have direct access to those logs. You're not dependent on a vendor's audit interface or export limitations.
+A managed SaaS platform fits well when your team prefers not to run infrastructure, your workloads are modest, and your regulators accept the provider's terms and safeguards.
 
-And it matters for air-gapped deployments in defense, intelligence, and highly secure industries. Classified workloads cannot touch external networks. SaaS platforms, by definition, require internet connectivity. Self-hosted platforms like IOMETE can run in completely isolated environments, meeting zero-trust architecture requirements without compromise.
+A self-hosted platform fits well when you already run Kubernetes, your data must stay in your own infrastructure, you need air-gapped deployment, or you want to control upgrade timing.
 
-The technical architecture is straightforward. A modern self-hosted lakehouse like IOMETE uses:
-
-- **[Apache Iceberg](/blog/why-apache-iceberg-is-winning-table-format)** as the table format, providing [ACID transactions](/glossary/acid-transactions), schema evolution, and [time travel](/reference/iceberg-tables/time-travel) on open-standard Parquet files
-- **[Apache Spark](/glossary/apache-spark)** for distributed compute, with support for batch and streaming workloads
-- **[Kubernetes](/blog/kubernetes-native-data-engineering-architecture)** for orchestration, auto-scaling, and workload isolation
-- **Object storage** (S3, Azure Blob, MinIO) for cost-effective, durable data storage
-- **REST Catalog or Nessie** for metadata management, avoiding proprietary lock-in
-
-Everything runs in your environment. No vendor has SSH access. No proprietary formats lock you in. Open standards mean you can query the same data with Spark, Trino, Flink, or any other Iceberg-compatible engine.
-
-This is what sovereignty actually looks like: complete operational independence.
-
----
-
-## The Cost Argument Just Flipped
-
-For years, SaaS vendors pushed the narrative that self-hosted infrastructure is too expensive, too complex, and too risky. The argument was simple: cloud platforms handle operations for you, so you save on headcount and avoid the operational burden of managing infrastructure.
-
-That made sense in 2018. It doesn't in 2026.
-
-Here's why: **SaaS platforms charge a massive markup on compute.**
-
-Snowflake and Databricks both use consumption-based pricing, where you pay for [compute credits](/blog/snowflake-compute-credit) used to run queries and processes. But those credits don't map directly to underlying cloud costs. The markup can be 3x to 5x higher than what you'd pay if you provisioned the same compute directly from AWS, Azure, or Google Cloud.
-
-With IOMETE, you pay $500 per vCPU per year for the platform license. The underlying infrastructure—compute, storage, networking—is billed directly by your cloud provider or runs on your own hardware. You can apply existing cloud discounts, reserved instances, and committed use contracts. For organizations already operating in AWS or Azure with enterprise agreements, the effective cost of running a self-hosted lakehouse is [40-60% lower than equivalent SaaS workloads](/blog/fortune-500-cost-reduction-self-hosted-vs-saas-tco).
-
-Let's put numbers on it. A typical enterprise data team running Snowflake might consume $2 million per year in compute credits. Switch to IOMETE with equivalent vCPU capacity (say, 200 vCPUs at $500/year = $100K licensing), and you're paying maybe $600K in total infrastructure costs. That's a $1.4 million annual saving, recurring every year.
-
-And there's no surprise billing. SaaS platforms meter usage down to the second, which sounds efficient until you realize that query optimization, data engineering workloads, and AI model training all generate unpredictable compute spikes. Your bill can double quarter-over-quarter if usage patterns shift. With self-hosted infrastructure, you provision capacity based on predictable demand and scale when needed—no vendor markup, no surprise charges.
-
-The operational complexity argument has also collapsed. Kubernetes is now the default orchestration layer for enterprise infrastructure. If your organization is already running containerized workloads—and most are—adding a self-hosted lakehouse is a natural extension. IOMETE handles cluster provisioning, auto-scaling, and workload isolation automatically within Kubernetes. You're not managing bare-metal servers or wrestling with distributed systems from scratch.
-
-And if you're worried about breaking production during upgrades, IOMETE lets you control version rollouts. SaaS vendors push updates on their schedule, and if something breaks, you're stuck waiting for a fix. With self-hosted, you test in staging, validate compatibility, and promote to production only when you're ready.
-
-The cost equation has flipped. Self-hosted is now cheaper, more predictable, and more operationally sound than SaaS for any organization running serious data workloads.
-
----
-
-## Who's Actually Making the Move
-
-This isn't theoretical. Real enterprises are migrating off SaaS platforms right now.
-
-**Financial services** are leading the shift. Banks and insurance companies can't afford DORA violations or cross-border data transfer failures. They're [repatriating data](/blog/cloud-repatriation) to on-premise or sovereign cloud environments, and they're choosing self-hosted lakehouses that give them complete audit trails and operational resilience.
-
-**Government and defense contractors** are adopting self-hosted platforms for classified workloads. Air-gapped deployments are non-negotiable, and SaaS platforms simply can't operate in zero-connectivity environments. IOMETE runs in fully isolated networks, meeting zero-trust architecture requirements without compromise.
-
-**Healthcare organizations** subject to HIPAA are moving to self-hosted infrastructure to avoid third-party data processor agreements and ensure patient data never leaves their controlled environment. The moment PHI touches a SaaS vendor's infrastructure, you've introduced a compliance risk that can trigger audits, penalties, and reputational damage.
-
-**Manufacturing and industrial companies** are bringing IoT and operational data into lakehouses for real-time analytics. But they can't afford to send proprietary production data to external vendors. Self-hosted lakehouses let them keep sensor data, machine telemetry, and process logs entirely within their own infrastructure.
-
-Even **large tech companies** that pioneered cloud adoption are reconsidering their reliance on SaaS platforms. The EU Data Act's prohibition on vendor lock-in has forced a strategic rethink. If your data is stored in proprietary formats that only one vendor can read, you're in violation. Open standards like Apache Iceberg are now a compliance requirement, not just a best practice. Learn more about [IOMETE's deployment models](/blog/iomete-deployment-models).
-
-The pattern is clear: organizations with serious compliance obligations, sensitive data, or unpredictable workloads are choosing self-hosted architectures. They're willing to invest in infrastructure control because the alternative—regulatory fines, data breaches, or vendor lock-in—is far more expensive.
-
----
-
-## What Happens Next
-
-2026 is the tipping point. Regulatory enforcement is no longer theoretical. DORA fines are being levied. EU AI Act compliance is becoming a board-level concern. Data sovereignty is moving from a niche topic to a strategic imperative.
-
-SaaS platforms will continue to serve organizations with simple compliance requirements, low data sensitivity, and high tolerance for vendor dependency. But for enterprises operating in regulated industries, handling sensitive data, or deploying AI systems at scale, self-hosted lakehouses are one architecture these teams are moving to.
-
-The technical foundation is proven. Apache Iceberg is the dominant table format, supported by Spark, Trino, Flink, and every major query engine. Kubernetes is the standard orchestration layer. Object storage is cheap and durable. The open standards ecosystem has matured to the point where vendor lock-in is optional, not inevitable.
-
-The regulatory environment has forced the issue. DORA, the AI Act, GDPR, the US CLOUD Act, and dozens of other frameworks now require operational control, audit transparency, and data sovereignty that SaaS platforms cannot provide.
-
-And the economics have shifted. Self-hosted infrastructure is cheaper, more predictable, and more operationally sound than consumption-based SaaS pricing.
-
-The migration is already happening. Financial services, healthcare, government, defense, and manufacturing are leading the way. The question isn't whether enterprises will move to self-hosted lakehouses. The question is how fast they can execute the migration before the next audit cycle catches them in violation.
-
-If you're still running critical workloads on SaaS platforms in 2026, you're not making a technology choice. You're making a compliance gamble. And the regulators have already shown they're willing to call your bluff.
-
----
+Many enterprises run both, keeping sensitive workloads in their own environment and using managed services where the rules allow.
 
 <FAQSection faqs={[
   {
-    question: "What does \"data sovereignty\" actually mean in practice?",
-    answer: "Data sovereignty means your data is governed by the laws of the jurisdiction where it originates or resides, and that you—not a third-party vendor—control who can access it and under what legal framework. It's different from data residency, which only refers to physical storage location.",
+    question: "What does data sovereignty mean in practice?",
+    answer: "Data sovereignty means your data is governed by the laws you choose and that you control who can access it. It goes further than data residency, which only covers where data is stored. With a self-hosted platform such as IOMETE, you hold the encryption keys, manage authentication, and keep audit logs inside your own infrastructure.",
     answerContent: (
       <>
-        <p>Data sovereignty means your data is governed by the laws of the jurisdiction where it originates or resides, and that you—not a third-party vendor—control who can access it and under what legal framework. It's different from <strong>data residency</strong>, which only refers to physical storage location.</p>
-        <p>In production environments running platforms like IOMETE, sovereignty means you hold encryption keys, manage authentication, control patch cycles, and maintain audit logs entirely within your infrastructure, whether that's on-premise, in a private cloud, or in an air-gapped network.</p>
+        <p>Data sovereignty means your data is governed by the laws you choose and that you control who can access it. It goes further than <strong>data residency</strong>, which only covers where data is stored.</p>
+        <p>With a self-hosted platform such as IOMETE, you hold the encryption keys, manage authentication, and keep audit logs inside your own infrastructure.</p>
       </>
     )
   },
   {
-    question: "Can self-hosted platforms really handle the same scale as Snowflake or Databricks?",
-    answer: "Yes. The underlying technology—Apache Iceberg for table format, Apache Spark for compute, and object storage for data—is the same foundational stack that powers both SaaS and self-hosted lakehouses. The difference is who operates it.",
+    question: "Can a self-hosted lakehouse handle enterprise scale?",
+    answer: "Yes. Self-hosted lakehouses use the same building blocks as many managed platforms: open table formats, distributed compute, and object storage. The difference is who operates them. Dell Technologies runs IOMETE in production across four data centers, as described in IOMETE's published customer story.",
     answerContent: (
       <>
-        <p>Yes. The underlying technology—<strong>Apache Iceberg</strong> for table format, <strong>Apache Spark</strong> for compute, and object storage for data—is the same foundational stack that powers both SaaS and self-hosted lakehouses. The difference is who operates it.</p>
-        <p>Organizations running IOMETE on Kubernetes clusters routinely process petabyte-scale datasets with the same query performance and concurrency as SaaS platforms, but with complete operational control and predictable infrastructure costs.</p>
+        <p>Yes. Self-hosted lakehouses use the same building blocks as many managed platforms: open table formats, distributed compute, and object storage. The difference is who operates them.</p>
+        <p>Dell Technologies runs IOMETE in production across four data centers, as described in IOMETE's published customer story.</p>
       </>
     )
   },
   {
-    question: "How do you handle compliance in a self-hosted environment?",
-    answer: "Compliance becomes simpler, not harder. When you control the deployment environment, you choose which standards apply—SOC 2, HIPAA, FedRAMP, ISO 27001—and you own the attestation process.",
+    question: "Does DORA prohibit managed SaaS data platforms?",
+    answer: "No. DORA allows financial entities to use ICT third-party providers, including SaaS, as long as they manage the risk, assess concentration, and include the required contract terms such as audit rights and exit plans. A self-hosted platform such as IOMETE reduces the number of providers that operate your data infrastructure, which can simplify that work.",
     answerContent: (
       <>
-        <p>Compliance becomes simpler, not harder. When you control the deployment environment, you choose which standards apply—<strong>SOC 2, HIPAA, FedRAMP, ISO 27001</strong>—and you own the attestation process.</p>
-        <p>For DORA compliance, you can demonstrate operational resilience by controlling failover procedures and backup strategies directly. For the EU AI Act, you have direct access to audit logs showing exactly where training data came from and who accessed it.</p>
-        <p>In IOMETE deployments, compliance teams work directly with infrastructure logs rather than relying on vendor-provided audit interfaces with export limitations.</p>
+        <p>No. DORA allows financial entities to use ICT third-party providers, including SaaS, as long as they manage the risk, assess concentration, and include the required contract terms such as audit rights and exit plans.</p>
+        <p>A self-hosted platform such as IOMETE reduces the number of providers that operate your data infrastructure, which can simplify that work.</p>
       </>
     )
   },
   {
-    question: "What happens if you need to migrate from a SaaS platform?",
-    answer: "Migration follows a standard pattern: export data from the SaaS platform to object storage (S3, Azure Blob, or on-premise MinIO), convert it to Apache Iceberg tables, and point your query engines at the new catalog. Because Iceberg is an open standard, the same SQL queries work across platforms.",
+    question: "How do you migrate from a SaaS platform to a self-hosted lakehouse?",
+    answer: "Export your data to object storage, load it into Apache Iceberg tables, translate any platform-specific SQL, and rebuild access policies. Run both platforms side by side and move workloads one at a time once results match. IOMETE can run next to your current platform during this period.",
     answerContent: (
       <>
-        <p>Migration follows a standard pattern: export data from the SaaS platform to object storage (S3, Azure Blob, or on-premise MinIO), convert it to Apache Iceberg tables, and point your query engines at the new catalog. Because Iceberg is an open standard, the same SQL queries work across platforms.</p>
-        <p>Organizations migrating to IOMETE typically run <strong>dual environments</strong> during the transition—keeping the SaaS platform for critical workloads while validating the self-hosted environment—then cut over once performance and governance are verified.</p>
+        <p>Export your data to object storage, load it into Apache Iceberg tables, translate any platform-specific SQL, and rebuild access policies.</p>
+        <p>Run both platforms side by side and move workloads one at a time once results match. IOMETE can run next to your current platform during this period.</p>
       </>
     )
   },
   {
-    question: "Is self-hosted infrastructure really cheaper than SaaS?",
-    answer: "For serious workloads, yes. SaaS platforms apply a 3x to 5x markup on underlying cloud costs. A typical enterprise spending $2 million annually on Snowflake credits might pay $100K for IOMETE licensing plus $500K in direct infrastructure costs, saving $1.4 million per year.",
+    question: "Is a self-hosted lakehouse cheaper than SaaS?",
+    answer: "It depends on your workloads. Self-hosted often costs less for workloads that run many hours a day, especially when you can reuse cloud discounts or hardware. SaaS often costs less for small or occasional workloads. IOMETE's 60-day free trial runs in your own environment, so you can measure your own numbers.",
     answerContent: (
       <>
-        <p>For serious workloads, yes. SaaS platforms apply a <strong>3x to 5x markup</strong> on underlying cloud costs.</p>
-        <p>A typical enterprise spending $2 million annually on Snowflake credits might pay $100K for IOMETE licensing (200 vCPUs at $500/year) plus $500K in direct infrastructure costs, saving <strong>$1.4 million per year</strong>.</p>
-        <p>The savings come from eliminating vendor markup, using existing cloud discounts, and avoiding consumption-based billing spikes. Organizations already operating Kubernetes clusters find the incremental cost of adding a self-hosted lakehouse is minimal compared to SaaS alternatives.</p>
+        <p>It depends on your workloads. Self-hosted often costs less for workloads that run many hours a day, especially when you can reuse cloud discounts or hardware. SaaS often costs less for small or occasional workloads.</p>
+        <p>IOMETE's 60-day free trial runs in your own environment, so you can measure your own numbers.</p>
       </>
     )
   },
   {
-    question: "Can you run self-hosted lakehouses in air-gapped environments?",
-    answer: "Yes. Air-gapped deployments—common in defense, intelligence, and highly secure industries—require zero internet connectivity. SaaS platforms cannot operate in these environments by design. Self-hosted platforms like IOMETE can be fully deployed and operated in isolated networks.",
+    question: "Can a lakehouse run in an air-gapped environment?",
+    answer: "Yes, if it's self-hosted. An air-gapped network has no outside connection, so the platform and all its dependencies must run inside it. IOMETE can be installed and operated in fully isolated networks.",
     answerContent: (
       <>
-        <p>Yes. <strong>Air-gapped deployments</strong>—common in defense, intelligence, and highly secure industries—require zero internet connectivity. SaaS platforms cannot operate in these environments by design.</p>
-        <p>Self-hosted platforms like IOMETE can be fully deployed and operated in isolated networks, with all components running on controlled infrastructure. This meets zero-trust architecture requirements and ensures classified or sensitive data never touches external networks.</p>
+        <p>Yes, if it's self-hosted. An air-gapped network has no outside connection, so the platform and all its dependencies must run inside it.</p>
+        <p>IOMETE can be installed and operated in fully isolated networks.</p>
       </>
     )
   },
   {
-    question: "How do you handle updates and patches without vendor support?",
-    answer: "You control the update schedule. Self-hosted platforms let you test new versions in staging environments, validate compatibility with your workloads, and promote to production only when ready. This eliminates the risk of breaking production during vendor-scheduled updates.",
+    question: "Who controls upgrades on a self-hosted platform?",
+    answer: "You do. You test new versions in a staging environment and roll them out to production on your own schedule. IOMETE customers typically keep separate development, staging, and production environments for this reason.",
     answerContent: (
       <>
-        <p>You control the update schedule. Self-hosted platforms let you test new versions in staging environments, validate compatibility with your workloads, and promote to production only when ready. This eliminates the risk of breaking production during vendor-scheduled updates.</p>
-        <p>Organizations running IOMETE maintain separate <strong>development, staging, and production clusters</strong>, allowing thorough testing before any changes reach critical systems. For security patches, you apply them on your timeline based on risk assessment, not vendor schedules.</p>
-      </>
-    )
-  },
-  {
-    question: "What's the operational overhead compared to managed SaaS?",
-    answer: "If you're already running Kubernetes—and most enterprises are—the incremental overhead is minimal. Self-hosted lakehouses handle cluster provisioning, auto-scaling, and workload isolation automatically within Kubernetes.",
-    answerContent: (
-      <>
-        <p>If you're already running <strong>Kubernetes</strong>—and most enterprises are—the incremental overhead is minimal. Self-hosted lakehouses handle cluster provisioning, auto-scaling, and workload isolation automatically within Kubernetes.</p>
-        <p>You're not managing bare-metal servers or wrestling with distributed systems from scratch. The operational model is similar to running any other containerized application: define resource requirements, deploy via Helm charts, and monitor through standard observability tools.</p>
-        <p>Organizations running IOMETE report that operational overhead is comparable to managing other Kubernetes workloads, not the infrastructure-heavy burden of legacy on-premise systems.</p>
+        <p>You do. You test new versions in a staging environment and roll them out to production on your own schedule.</p>
+        <p>IOMETE customers typically keep separate development, staging, and production environments for this reason.</p>
       </>
     )
   }
 ]} />
 
----
+## Sources
 
-## About IOMETE
-
-IOMETE is a self-hosted data lakehouse platform built on Apache Iceberg, Apache Spark, and Kubernetes. It runs entirely within your infrastructure—on-premise, in your VPC, or in air-gapped environments—giving you complete control over data sovereignty, compliance, and cost. With transparent pricing ($500/vCPU/year), support for streaming and batch workloads, and compatibility with the full open-source lakehouse ecosystem, IOMETE is designed for enterprises that need warehouse-level performance without SaaS vendor dependency.
-
-Learn more at [iomete.com](https://iomete.com) or [schedule a demo](https://iomete.com/contact-us) to see how self-hosted lakehouse architecture can solve your compliance and cost challenges.
+- [Regulation (EU) 2022/2554 (DORA)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng)
+- [Regulation (EU) 2026/1744 (Digital Omnibus on AI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml)
+- [Regulation (EU) 2023/2854 (Data Act)](https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng)
+- [IOMETE proof-at-scale story](/blog/sovereign-lakehouse-proof-at-scale)

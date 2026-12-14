@@ -238,3 +238,7 @@ That is the difference between scheduled maintenance and automated maintenance. 
 #### IOMETE References
 - [Automated Table Maintenance on IOMETE](/resources/user-guide/table-maintenance/overview): the feature this post describes, including setup and configuration.
 - [IOMETE Data Compaction Job](/resources/open-source-spark-jobs/data-compaction): open-source Spark job for scheduled Iceberg compaction.
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Cloudera is a trademark of Cloudera, Inc. Dremio is a trademark of Dremio Corporation. AWS, AWS Glue, and Amazon Athena are trademarks of Amazon.com, Inc. or its affiliates. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

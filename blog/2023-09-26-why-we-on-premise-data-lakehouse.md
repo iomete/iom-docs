@@ -44,9 +44,9 @@ In this post I will discuss the reasoning behind focusing on on premise deployme
 
 > "If you know the enemy and know yourself, you need not fear the result of a hundred battles. If you know yourself but not the enemy, for every victory gained you will also suffer a defeat. If you know neither the enemy nor yourself, you will succumb in every battle." - Sun Tzu
 
-Companies like [Snowflake](/blog/snowflake-iomete) and [Databricks](/blog/databricks-alternatives) built magnificent brands and sales organizations. Even though we know IOMETE combines the strengths of Snowflake and Databricks - is better, faster and easier to use at less than half the cost - we realize it is hard to fight a perception that has been carefully crafted over the past decade on the back of billions of VC funding.
+Companies like [Snowflake](/blog/snowflake-iomete) and [Databricks](/blog/databricks-alternatives) built strong brands and sales organizations, backed by significant venture funding. Competing head-on with them in the cloud would mean fighting for attention in a crowded lane.
 
-The on premise market is served by companies like [Cloudera](/blog/cloudera-alternatives) and [Oracle](/blog/oracle-to-spark-migration) that have archaic architecture compared to IOMETE.
+The on premise market is served by companies like [Cloudera](/blog/cloudera-alternatives) and [Oracle](/blog/oracle-to-spark-migration), whose platforms were designed in an earlier generation of data architecture. IOMETE was built from the start on Kubernetes, Apache Spark, and Apache Iceberg.
 
 ## On premise is here to stay
 
@@ -61,7 +61,7 @@ It’s hard to get exact numbers on the on premise market. It is clear that clou
 
 ## It makes sense
 
-If we get asked “what do you do?” the shortest way to answer would be “We are Snowflake for on premise”. If we swim in the same lane as Snowflake and Databricks, we would have to answer “We are like Snowflake or Databricks but better for reasons A, B and C”. Even though it might be true, it’s just a hard sell because you get pushed in defensive mode and you are fighting against the billions of marketing spend Snowflake and Databricks used to bend perception in their favor.
+If we get asked “what do you do?” the shortest answer is “a self-hosted lakehouse for on premise”. If we swim in the same lane as Snowflake and Databricks, every conversation becomes a feature-by-feature comparison against much larger marketing budgets. Leading with what makes us different, on premise and self-hosted, is a clearer story.
 
 ## So will IOMETE not serve any cloud customers?
 
@@ -89,3 +89,7 @@ Yes, we do and will continue to do so, but we will not lead with it in our go-to
     answer: "No, on-premises is not automatically cheaper, but it can be for certain workloads, particularly large and steady ones where elastic cloud scaling is not needed. Cloud computing carries ongoing usage costs and provider margins that, at scale, can exceed the cost of running infrastructure in-house. The right choice depends on workload patterns, compliance needs, and how predictable demand is, so organizations should compare total cost for their specific case."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Cloudera is a trademark of Cloudera, Inc. Oracle is a trademark of Oracle and/or its affiliates. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*
