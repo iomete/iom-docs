@@ -3,8 +3,8 @@ title: Kubernetes Network Policies
 sidebar_label: Network Policies
 description: Learn how to configure network policies for IOMETE services in a Kubernetes cluster.
 last_update:
-  date: 11/12/2026
-  author: Rovshan Baghirov
+  date: 12/14/2026
+  author: Shahriyar Novruzov
 ---
 
 IOMETE services rely on specific network configurations to function properly in a Kubernetes cluster. These network policies govern how different components communicate securely and efficiently.
@@ -169,7 +169,9 @@ This policy ensures that all IOMETE control plane and data plane services can co
 
 As shown below, it leaves out three kinds of pods: Jupyter Container pods, Doris compute pods and the lakehouse agent's NetworkPolicy check pod. Kubernetes combines policies by allowing anything any of them allows. A policy that selected these pods would cancel the [Jupyter Containers policy](#jupyter-containers-policy) and the per-compute Doris policy, and would make the lakehouse agent report that the cluster doesn't enforce policies.
 
-Always keep the two `DoesNotExist` entries. The `NotIn` entry lists pods that another IOMETE policy covers, so each value belongs there only while that policy is on: `jupyterContainer` with the [Jupyter Containers policy](#jupyter-containers-policy), and `compute`, `sparkApp`, `scheduledSparkApp` and `eventStream` with the [Data Plane Workloads Policy](#data-plane-workloads-policy). A pod listed there without a policy of its own is matched by no policy and fully open. Remove the entry if neither policy is on.
+Always keep the two `DoesNotExist` entries and the release name entry. The `iomete.com/appType` entry lists pods that another IOMETE policy covers, so each value belongs there only while that policy is on: `jupyterContainer` with the [Jupyter Containers policy](#jupyter-containers-policy), and `compute`, `sparkApp`, `scheduledSparkApp` and `eventStream` with the [Data Plane Workloads Policy](#data-plane-workloads-policy). A pod listed there without a policy of its own is matched by no policy and fully open. Remove that entry if neither policy is on.
+
+It also skips the platform's own pods, which the [Control Plane Policy](#control-plane-policy) covers, so turn that on first. Platform pods then accept only that policy's sources, not every managed namespace, so add any other client to its `extraIngress`.
 
 ```yaml title="iomete-ingress-egress.yaml"
 apiVersion: networking.k8s.io/v1
@@ -187,6 +189,10 @@ spec:
         operator: DoesNotExist
       - key: iomete.com/network-policy-canary
         operator: DoesNotExist
+      - key: app.kubernetes.io/instance
+        operator: NotIn
+        values:
+          - <helm-release-name> # find it with: helm list -n <namespace>
   ingress:
     - from:
         - namespaceSelector:
@@ -219,7 +225,7 @@ With it:
 - Notebooks can reach DNS, your ingress controller and the internet over IPv4 and IPv6.
 - Apart from DNS, your ingress controller and any `extraEgress` entries, notebooks can't reach private, link-local (cloud metadata) or carrier-grade NAT addresses.
 
-If you applied `iomete-ingress-egress` before, it may still select every pod and cancel this policy. Re-apply the [version on this page](#iomete-namespaces-communication-policy) and check its `podSelector` uses `NotIn jupyterContainer`:
+If you applied `iomete-ingress-egress` before, it may still select every pod and cancel this policy. Turn on the [Control Plane Policy](#control-plane-policy) first, then re-apply the [version on this page](#iomete-namespaces-communication-policy) and check its `podSelector` uses `NotIn jupyterContainer`:
 
 ```bash
 kubectl get networkpolicy iomete-ingress-egress -n <namespace> -o yaml

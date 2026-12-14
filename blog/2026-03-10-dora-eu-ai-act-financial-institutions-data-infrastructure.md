@@ -4,7 +4,13 @@ description: "DORA is live and the EU AI Act high-risk deadline moved to Decembe
 slug: "dora-eu-ai-act-financial-institutions-data-infrastructure"
 authors: "aytan"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/4.png"
+topic: sovereignty
+format: guide
+series: data-sovereignty
+cover:
+  theme: reef
+  big: "Compliance checklist"
+  caption: "DORA and the EU AI Act"
 date: "03/10/2026"
 hide_table_of_contents: false
 last_update:
@@ -134,8 +140,6 @@ For DORA third-party risk purposes, IOMETE deployed on your Kubernetes cluster i
 You can read more about how self-hosted architecture affects the [CLOUD Act exposure analysis](/blog/cloud-act-reality-check) and the [encryption architecture for data at rest](/blog/iceberg-encryption-lab).
 
 The [platform architecture documentation](/blog/iomete-platform-components-enterprise-architecture) covers the control plane / data plane separation in technical detail.
-
-## FAQ
 
 <FAQSection faqs={[
   {

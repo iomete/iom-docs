@@ -5,7 +5,12 @@ slug: iomete-api-access-tokens
 authors: Mateus
 hide_table_of_contents: true
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/2.png
+topic: security
+format: guide
+cover:
+  theme: white
+  big: "API access tokens"
+  caption: "In IOMETE"
 last_update:
   date: 2026-06-04
 ---

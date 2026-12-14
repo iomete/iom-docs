@@ -5,7 +5,12 @@ slug: ldap-integration-and-automatic-sync
 authors: Soltan
 hide_table_of_contents: true
 tags2: [Engineering, Technical]
-coverImage: img/blog/thumbnails/3.png
+topic: security
+format: guide
+cover:
+  theme: geode
+  big: "LDAP integration"
+  caption: "And automatic sync"
 last_update:
   date: 2026-06-09
 ---

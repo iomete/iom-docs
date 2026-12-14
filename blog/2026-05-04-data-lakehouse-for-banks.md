@@ -4,7 +4,12 @@ description: "The architectural needs we hear most often during banking lakehous
 slug: "data-lakehouse-for-banks"
 authors: "altay"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/3.png"
+topic: architecture
+format: explainer
+cover:
+  theme: racing
+  big: "What banks need"
+  caption: "From a data lakehouse"
 date: "05/04/2026"
 hide_table_of_contents: false
 last_update:
@@ -141,8 +146,6 @@ What banks need across both contexts is the same: a data platform that runs wher
 That is the architecture worth building toward. The needs are clear. The solutions are not exotic — they are open, mature, and operating in production today.
 
 If you're assessing a banking lakehouse migration and want to talk through your specific source-system landscape and compliance posture, [get in touch](https://iomete.com/contact-us).
-
-## FAQ
 
 <FAQSection faqs={[
   {

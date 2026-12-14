@@ -5,7 +5,19 @@ keywords: [apache datafusion comet, spark query acceleration, comet spark plugin
 slug: apache-datafusion-comet-spark-acceleration
 authors: rovshan
 tags2: [Technical, Engineering]
-coverImage: img/blog/thumbnails/darkLake.png
+topic: engine
+format: benchmark
+pinned: 1
+cover:
+  theme: white
+  kicker: Benchmark
+  big: "42%"
+  size: xl
+  caption: Less time. Same SQL.
+  figure:
+    bars:
+      - { label: Spark, value: 100 }
+      - { label: Spark + Comet, value: 58, highlight: true }
 date: 09/07/2026
 hide_table_of_contents: false
 last_update:
@@ -122,8 +134,6 @@ Either decision applies to one compute and nothing else. There is no cluster-wid
 Create a compute in IOMETE 4.0, keep the Spark 4.1.3 image, and turn on Query acceleration at the bottom of the General tab. Run the SQL you already have. To bring an existing compute onto Comet, edit it, move it to a Spark 4 image if it is not on one already, and turn the switch on.
 
 For details on the compute form, see [Creating a Compute Cluster](/user-guide/compute-clusters/creating-clusters). For Comet itself, the [Apache DataFusion Comet documentation](https://datafusion.apache.org/comet/) covers the supported operators and expressions and the tuning knobs behind the defaults IOMETE picks for you.
-
-## FAQ
 
 <FAQSection faqs={[
   {

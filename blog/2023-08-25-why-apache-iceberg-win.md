@@ -4,9 +4,14 @@ description: Apache Iceberg is a table format that is quickly becoming the stand
 slug: why-apache-iceberg-is-winning-table-format
 hide_table_of_contents: true
 tags2: [Company]
+topic: iceberg
+format: explainer
 authors: piet
 banner_description: Apache Iceberg is a table format that is quickly becoming the standard for storing and managing data lake
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: racing
+  big: "Why Iceberg wins"
+  caption: "Table formats"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

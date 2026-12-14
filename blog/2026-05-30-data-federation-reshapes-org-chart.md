@@ -4,7 +4,13 @@ description: "Physical centralization isn't logical unification. A federated lak
 slug: "data-federation-reshapes-org-chart"
 authors: "altay"
 tags2: ["Educational"]
-coverImage: "img/blog/thumbnails/3.png"
+topic: architecture
+format: explainer
+cover:
+  theme: lake
+  big: "Federation and the org chart"
+  size: md
+  caption: "How teams change"
 date: "05/30/2026"
 last_update:
   date: 2026-06-08

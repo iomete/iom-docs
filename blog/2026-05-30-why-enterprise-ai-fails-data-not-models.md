@@ -4,7 +4,13 @@ description: "Most enterprise AI stalls at the demo stage because the data under
 slug: "why-enterprise-ai-fails-data-not-models"
 authors: "altay"
 tags2: ["Educational"]
-coverImage: "img/blog/thumbnails/0.png"
+topic: ai
+format: explainer
+cover:
+  theme: white
+  big: "It's the data, not the model."
+  size: md
+  caption: Enterprise AI
 date: "05/30/2026"
 last_update:
   date: 2026-06-04

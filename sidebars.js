@@ -43,8 +43,23 @@ const sidebars = {
       items: [
         "deployment/on-prem/install",
         "deployment/on-prem/verify-installation",
+        "deployment/on-prem/verify-signatures",
         "deployment/architecture-deployment",
         "deployment/storage-migration",
+        {
+          type: "category",
+          label: "IOMETE Operator",
+          collapsed: true,
+          items: [
+            "deployment/operator/index",
+            "deployment/operator/prerequisites",
+            "deployment/operator/install",
+            "deployment/operator/configuration",
+            "deployment/operator/air-gapped",
+            "deployment/operator/operations",
+            "deployment/operator/release-notes",
+          ],
+        },
         {
           type: "category",
           label: "Release Notes",
@@ -72,7 +87,9 @@ const sidebars = {
             "deployment/truststore",
             "deployment/network-policies",
             "deployment/connect-namespace",
+            "deployment/argocd",
             "deployment/nutanix-nkp",
+            "deployment/openshift",
             "deployment/kubernetes",
             "deployment/multi-cluster-setup",
           ],
@@ -165,8 +182,6 @@ const sidebars = {
         "reference/sql-quick-start/iceberg-advanced-features",
         "reference/sql-quick-start/tables-from-jdbc-csv-json",
         "reference/sql-quick-start/query-federation",
-        "reference/sql-quick-start/ms-sql-server-datasource",
-        "reference/sql-quick-start/oracle-datasource",
       ],
     },
     {

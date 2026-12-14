@@ -3,24 +3,6 @@ import React from "react";
 import { GithubLogo, YoutubeLogo } from "@phosphor-icons/react";
 import { BASE_PATH } from "../../../consts";
 
-export const latestBlogs = [
-  {
-    title: "Data as a Product for large enterprises",
-    date: "Feb 9, 2025",
-    url: "/blog/2025/02/09/data-mesh-data-product",
-  },
-  {
-    title: "Copy-on-Write Tables in Apache Iceberg",
-    date: "May 22, 2025",
-    url: "/blog/iceberg-copy-on-write-deep-dive",
-  },
-  {
-    title: "Apache Arrow explained",
-    date: "Mar 24, 2025",
-    url: "/blog/apache-arrow-format",
-  },
-];
-
 export const communities = [
   {
     title: "Public Roadmap",

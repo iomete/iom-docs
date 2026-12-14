@@ -27,7 +27,7 @@ package-lock.json
 # Claude Code — ignore contents, then whitelist shared doc-pipeline files
 .claude/*
 
-# Whitelist: doc-pipeline agents (specific files only)
+# Whitelist: doc-pipeline agents and the blog-writer agent (specific files only)
 !.claude/agents/
 .claude/agents/*
 !.claude/agents/source-extractor.md
@@ -35,6 +35,7 @@ package-lock.json
 !.claude/agents/doc-language-editor.md
 !.claude/agents/doc-review.md
 !.claude/agents/screenshot-processor.md
+!.claude/agents/blog-writer.md
 
 # Whitelist: doc-pipeline skill
 !.claude/skills/

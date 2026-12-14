@@ -5,7 +5,14 @@ keywords: [public sector data sovereignty, government data platform, national da
 slug: public-sector-data-sovereignty-platform
 authors: aytan
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/darkStone.png
+topic: sovereignty
+format: guide
+series: data-sovereignty
+cover:
+  theme: racing
+  kicker: Blueprint
+  big: "Public sector"
+  caption: Data sovereignty
 date: 08/27/2026
 hide_table_of_contents: false
 last_update:
@@ -77,8 +84,6 @@ Operations are handled by IOMETE's Field Data Engineers, which addresses the con
 ## Start with the exit test
 
 If you take one thing into the next procurement meeting, make it question three. Ask every vendor to describe, in concrete steps, how the agency reads its own data with a different engine after the contract ends. The answers separate architectures faster than any feature comparison, and they are much harder to answer with a slide.
-
-## FAQ
 
 <FAQSection faqs={[
   {

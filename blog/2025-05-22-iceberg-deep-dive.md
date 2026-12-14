@@ -2,8 +2,13 @@
 title: Copy-on-Write Tables in Apache Iceberg
 description: A deep dive into Apache Iceberg's Copy-on-Write table format, exploring metadata structure and changes during inserts, updates, and deletes.
 tags2: [Educational, Technical]
+topic: iceberg
+format: deep-dive
 slug: iceberg-copy-on-write-deep-dive
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: racing
+  big: "Copy-on-write"
+  caption: "Apache Iceberg tables"
 date: 05/22/2025
 authors: alokh
 last_update:

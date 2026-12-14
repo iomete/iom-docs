@@ -3,9 +3,14 @@ title: IOMETE Core Components Technical Architecture
 description: IOMETE's architecture is built on four fundamental layers, each providing essential capabilities for enterprise data management
 authors: vusal
 tags2: [Technical, Educational]
+topic: architecture
+format: deep-dive
 slug: iomete-core-components-technical-architecture
 image: img/blog/2025-02-17-core-components-technical-architecture/cover.png
-coverImage: img/blog/2025-02-17-core-components-technical-architecture/cover.png
+cover:
+  theme: racing
+  big: "Core components"
+  caption: "Technical architecture"
 banner_description: IOMETE's architecture is built on four fundamental layers for enterprise data management
 date: 02/17/2025
 last_update:

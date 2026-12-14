@@ -4,7 +4,12 @@ description: "How Iceberg-based lakehouses secure data at rest across SSE-S3, SS
 slug: "data-lakehouse-encryption-iceberg"
 authors: "rocco"
 tags2: ["Security", "Technical"]
-coverImage: "img/blog/thumbnails/structure-3.png"
+topic: security
+format: deep-dive
+cover:
+  theme: geode
+  big: "Encryption at rest"
+  caption: "Apache Iceberg"
 date: "12/18/2025"
 last_update:
   date: 2026-06-08
@@ -156,8 +161,6 @@ Encrypting data at rest is critical for protecting sensitive information in data
 | Client-Side Encryption | Maximum | Extreme | Zero-trust setups where storage must never see plaintext; all encryption/decryption and key management handled by applications and clients; interoperability challenges and high operational overhead |
 
 When choosing a method, consider your security requirements, regulatory obligations, trust boundaries, and operational capabilities. For most cloud and on-prem Iceberg deployments, SSE-KMS (or the cloud-equivalent CMEK) strikes a practical balance between security, control, and manageability.
-
-## FAQs
 
 <FAQSection faqs={[
   {

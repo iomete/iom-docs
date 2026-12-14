@@ -6,9 +6,14 @@ description: "On-premise vs cloud data lakehouse compared on cost model, control
 slug: on-prem-vs-cloud-data-lakehouse
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: architecture
+format: explainer
 authors: piet
 banner_description: Learn what is data mesh and how to implement it to your organization step-by-step
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: lake
+  big: "On-prem vs cloud"
+  caption: "Cost, control, compliance"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
@@ -95,5 +100,3 @@ The IOMETE data lakehouse platform unifies all your data - regardless of where y
     answer: "Yes, a hybrid data lakehouse can analyze data across on-premises data centers and cloud environments without first consolidating everything in one place. This lets organizations keep regulated data on-site while still running large-scale analytics across their full data set. The key is a platform that reads data wherever it resides. IOMETE unifies data regardless of where it resides and can analyze multi-terabyte to petabyte-scale data across on-premises and cloud environments."
   }
 ]} />
-
-<DemoCta variant="B" refId="blog-on-prem-vs-cloud-data-lakehouse" position="end" />

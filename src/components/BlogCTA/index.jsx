@@ -38,23 +38,28 @@ export function BlogCTAView({ post, variant }) {
 
   return (
     <aside className={`blog-cta blog-cta--${key}`} data-cta-variant={key}>
-      <p className="blog-cta__eyebrow">{content.eyebrow}</p>
-      <p className="blog-cta__body">
-        {content.line}{" "}
-        <Link className="blog-cta__link" to={href}>
-          {content.primary.label}
-          <span className="blog-cta__arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-      </p>
+      <div className="blog-cta__copy">
+        <p className="blog-cta__eyebrow">
+          <svg className="blog-cta__mark" viewBox="0 0 8.5 8.5" aria-hidden="true">
+            <path d="M.32,8.5h5.55c.15,0,.29-.08.37-.21l2.21-3.83c.08-.13.08-.29,0-.43L6.23.21c-.08-.13-.22-.21-.37-.21H.32c-.18,0-.32.14-.32.32v7.86c0,.18.14.32.32.32Z" />
+          </svg>
+          {content.eyebrow}
+        </p>
+        <p className="blog-cta__body">{content.line}</p>
+      </div>
+      <Link className="blog-cta__link" to={href}>
+        {content.primary.label}
+        <span className="blog-cta__arrow" aria-hidden="true">
+          →
+        </span>
+      </Link>
     </aside>
   );
 }
 
 /**
  * Slim in-article call to action. Placed mid-post by plugins/remark-blog-cta.js
- * (or by hand in MDX). One line of copy, one link: it should read as a rule in
+ * (or by hand in MDX). One line of copy, one link: it should read as a note in
  * the text, never as a banner.
  *
  * Both placements render inside the blog post body, so BlogPostProvider is

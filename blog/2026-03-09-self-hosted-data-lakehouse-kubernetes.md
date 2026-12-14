@@ -4,7 +4,13 @@ description: "A practical architecture guide for building a self-hosted data lak
 slug: "self-hosted-data-lakehouse-kubernetes"
 authors: "aytan"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/structure-3.png"
+topic: kubernetes
+format: guide
+cover:
+  theme: dark
+  big: "Lakehouse on Kubernetes"
+  size: md
+  caption: "How to build it"
 date: "03/09/2026"
 last_update:
   date: 2026-06-05
@@ -145,8 +151,6 @@ IOMETE is a self-hosted data lakehouse platform that assembles this same stack â
 It's worth distinguishing this from managed cloud SaaS platforms: IOMETE doesn't run your data on shared infrastructure. It runs on yours. Your object storage, your Kubernetes cluster, your network perimeter. The platform handles the Iceberg compaction, catalog HA, Spark version management, and upgrade sequencing â€” but the infrastructure ownership stays with you.
 
 For teams evaluating this decision, [what is IOMETE](https://iomete.com/resources/getting-started/what-is-iomete) covers the platform architecture in detail.
-
-## FAQ
 
 <FAQSection faqs={[
   {

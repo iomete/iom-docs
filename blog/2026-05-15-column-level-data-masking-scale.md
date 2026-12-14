@@ -4,7 +4,13 @@ description: "Manually configuring column-level masking table by table doesn't s
 slug: column-level-data-masking-scale
 authors: sourabh
 tags2: [Technical, Company]
-coverImage: img/blog/thumbnails/2.png
+topic: security
+format: deep-dive
+cover:
+  theme: stone
+  big: "Column masking at scale"
+  size: md
+  caption: "Tags across thousands of columns"
 date: "05/15/2026"
 hide_table_of_contents: false
 last_update:
@@ -153,8 +159,6 @@ The work of building this system is not trivial for large data estates. But it's
 For organizations in healthcare, banking, or financial services working toward GDPR, HIPAA, or DORA compliance and evaluating whether their current data platform's column-level security story holds up at scale, [get in touch](https://iomete.com/contact-us). We'd be happy to walk through your specific data estate and compliance requirements.
 
 ---
-
-## FAQ
 
 <FAQSection faqs={[
   {

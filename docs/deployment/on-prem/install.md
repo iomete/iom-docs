@@ -3,8 +3,8 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 11/05/2026
-  author: Rovshan Baghirov
+  date: 12/14/2026
+  author: Shahriyar Novruzov
 ---
 
 import Img from '@site/src/components/Img';
@@ -17,13 +17,18 @@ import YoutubeCard from "@site/src/components/YoutubeCard";
 
 This guide provides detailed instructions for deploying IOMETE on-premises within a Kubernetes environment, ensuring you have a seamless setup process.
 
-:::tip Terraform option
-There is also a [Terraform configuration](https://github.com/iomete/iomete-deployment/tree/main/terraform) that handles all the steps below in one go (Kubernetes cluster, PostgreSQL, Apache Ozone, data plane, and monitoring). This is currently available for Azure.
-:::
+## Choosing Your Installation Path
 
-:::tip Nutanix Kubernetes Platform
-Installing on Nutanix Kubernetes Platform (NKP)? Follow this guide together with [Deploying IOMETE on NKP](../nutanix-nkp.md), which covers the NKP-specific settings for Nutanix Objects, Nutanix Volumes, CloudNativePG and the built-in Traefik ingress. Istio is not needed on NKP.
-:::
+This guide installs IOMETE with Helm. Pick the path that fits your setup, and combine rows when more than one applies:
+
+| If you... | Use |
+| -- | -- |
+| Run a Kubernetes cluster, such as EKS, AKS, GKE, RKE2 or k3s | This guide |
+| Run Red Hat OpenShift | [Deploying IOMETE on OpenShift](../openshift.md), which lists the supported versions and installs IOMETE with the operator or with Helm |
+| Want an operator to install and upgrade IOMETE from a single custom resource | [IOMETE Operator](../operator/index.md), which covers Kubernetes and OpenShift |
+| Run Nutanix Kubernetes Platform (NKP) | This guide together with [Deploying IOMETE on NKP](../nutanix-nkp.md), which covers Nutanix Objects, Nutanix Volumes, CloudNativePG and Traefik in place of Istio |
+| Deploy with Argo CD | This guide up to and including **Prepare Your Values File**, then [Installing IOMETE with Argo CD](../argocd.md) |
+| Are on Azure and want everything set up in one go | The [Terraform configuration](https://github.com/iomete/iomete-deployment/tree/main/terraform), which sets up the Kubernetes cluster, PostgreSQL, Apache Ozone, the data plane and monitoring |
 
 ## Essential Requirements Before You Start
 
@@ -71,20 +76,44 @@ If you need an object storage system, you can deploy Apache Ozone, an open-sourc
 
 For metadata storage, you need a PostgreSQL database. Please follow the instructions [here](../postgresql-deployment.md).
 
-### Add IOMETE Helm Repository
+### Log In to the IOMETE Registry
 
-Add the IOMETE helm repository for access to necessary charts:
+From 4.1.0, IOMETE charts and images come from the private registry `iometerelease.azurecr.io`. You need a registry username and pull token. [Request them from IOMETE](https://iomete.com/contact-us) if you don't have them.
 
-```shell showLineNumbers title="Add the IOMETE Helm repository"
-helm repo add iomete https://chartmuseum.iomete.com
-helm repo update
-```
+1. Log in with Helm. Paste the pull token when asked:
+
+   ```shell title="Log in to the IOMETE registry"
+   helm registry login iometerelease.azurecr.io -u <registry username>
+   ```
+
+2. Create the image pull secret in `iomete-system`. Repeat it for every namespace you list under `namespaces` in your values file, since Kubernetes reads pull secrets only from the pod's own namespace:
+
+   ```shell title="Create the image pull secret"
+   read -rs IOMETE_REGISTRY_TOKEN
+   kubectl create secret docker-registry iomete-pull-secret -n iomete-system \
+     --docker-server=iometerelease.azurecr.io \
+     --docker-username=<registry username> \
+     --docker-password="$IOMETE_REGISTRY_TOKEN"
+   ```
+
+   Paste the token and press Enter. `read -rs` keeps it out of your shell history.
 
 Set the chart version you are installing. Every `helm` command below uses it, so all of them work from the same chart:
 
 ```shell title="Set the chart version"
-export IOMETE_VERSION="<chart-version>"   # for example 3.19.1
+export IOMETE_VERSION="<chart-version>"   # for example 4.1.0
 ```
+
+:::info Installing a version before 4.1.0?
+Earlier versions come from ChartMuseum and need no login or pull secret. Add the repository, and use `iomete/iomete-data-plane-enterprise` wherever this guide uses `oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise`:
+
+```shell
+helm repo add iomete https://chartmuseum.iomete.com
+helm repo update
+```
+:::
+
+IOMETE signs its charts and images. To check them before you install, see [Verifying Signatures](./verify-signatures.md).
 
 ### Prepare Your Values File
 
@@ -98,11 +127,23 @@ wget https://raw.githubusercontent.com/iomete/iomete-deployment/main/on-prem/exa
 
 This is a sample file. Edit it for your setup before you continue. For every available setting, see the [IOMETE Data Plane Enterprise](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) page on Artifact Hub.
 
+For 4.1.0 and later, add the pull secret from the previous step:
+
+```yaml title="example-data-plane-values.yaml"
+docker:
+  imagePullSecrets:
+    - name: iomete-pull-secret
+```
+
+IOMETE services and Spark pods then pull their images with it.
+
 ### Create Cluster-Level Resources
 
 IOMETE needs three sets of Kubernetes resources before its pods can start:
 
 - The `lakehouse-service-account` service account, with its Role and RoleBinding.
+- The [restricted Spark identities](#restricted-spark-identities), with their Roles, RoleBindings and admission policy.
+- The `iomete-workload-service-account` service account, for [private domains](#private-domains).
 - The Spark Operator CRDs.
 - The Spark Operator webhook and its certificate.
 
@@ -125,11 +166,13 @@ webhook:
   create: true
 ```
 
+Installing with Argo CD? Set `crds.create` and `webhook.create` to `false` instead. See [Installing IOMETE with Argo CD](../argocd.md#installing).
+
 With these set, Helm creates the resources during installation. It keeps the service account and the webhook up to date on every upgrade. It creates the CRDs only on the first installation and never updates them, so apply CRD changes yourself as described in [Upgrading the CRDs](#upgrading-the-crds).
 
 If another Helm release or an administrator already manages the Spark Operator CRDs, leave `crds.create` set to `false`. Helm 4 fails the installation when an existing CRD differs from the one in the chart.
 
-Your Helm user needs permission to create CRDs, a `MutatingWebhookConfiguration`, service accounts, Roles, RoleBindings and Secrets. If the installation fails with a `forbidden` error, set the failing switch back to `false` and use option 2 for that resource.
+Your Helm user needs permission to create CRDs, a `MutatingWebhookConfiguration`, a `ValidatingAdmissionPolicy`, a `ValidatingAdmissionPolicyBinding`, service accounts, Roles, RoleBindings and Secrets. If the installation fails with a `forbidden` error, set the failing switch back to `false` and use option 2 for that resource. For the admission policy, the switch is `serviceAccount.sparkPodPolicy`: have an administrator [apply the policy](#applying-the-admission-policy-yourself) before you install again, because Helm still creates the Spark identities without it.
 
 :::note Upgrading an existing installation
 If you created these resources by hand in an earlier installation, the chart leaves them as they are. You don't need to change anything.
@@ -141,15 +184,19 @@ Turning on `crds.create` for an existing installation creates nothing, because H
 
 A Kubernetes administrator generates the resources from the chart and applies them. The commands need [`yq`](https://github.com/mikefarah/yq) v4 and must run with the same values file you install with.
 
-1. Create the service account, Role and RoleBinding:
+1. Create the service accounts, their Roles and RoleBindings, and the Spark admission policy. `--kube-version` must match your cluster, because the chart leaves out the Spark identities below Kubernetes 1.32:
 
    ```shell
-   helm template data-plane iomete/iomete-data-plane-enterprise \
+   helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --namespace iomete-system \
      --version "$IOMETE_VERSION" \
      --values example-data-plane-values.yaml \
      --set serviceAccount.create=true \
-     | yq 'select(.metadata.name == "lakehouse-service-account" or .metadata.name == "iomete-lakehouse-role" or .metadata.name == "iomete-lakehouse-role-binding")
+     --set serviceAccount.sparkPodPolicy=true \
+     --kube-version "$(kubectl version -o yaml | yq .serverVersion.gitVersion)" \
+     | yq 'select(.metadata.name == "lakehouse-service-account" or .metadata.name == "iomete-lakehouse-role*"
+                 or .metadata.name == "spark-*-service-account" or .metadata.name == "iomete-spark-*"
+                 or .metadata.name == "iomete-workload-service-account")
            | del(.metadata.annotations."helm.sh/hook", .metadata.annotations."helm.sh/hook-weight")' \
      > lakehouse-service-account.yaml
 
@@ -159,7 +206,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
 2. Create the Spark Operator CRDs. The chart ships them as plain files, so download the chart and apply them from it. The CRD files are large, so they must be applied with `--server-side`:
 
    ```shell
-   helm pull iomete/iomete-data-plane-enterprise \
+   helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --version "$IOMETE_VERSION" \
      --untar --untardir "chart-$IOMETE_VERSION"
 
@@ -169,7 +216,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
 3. Create the webhook and its certificate:
 
    ```shell
-   helm template data-plane iomete/iomete-data-plane-enterprise \
+   helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
      --namespace iomete-system \
      --version "$IOMETE_VERSION" \
      --values example-data-plane-values.yaml \
@@ -180,29 +227,76 @@ A Kubernetes administrator generates the resources from the chart and applies th
    kubectl apply -f spark-operator-webhook.yaml
    ```
 
-4. Keep all three switches off in `example-data-plane-values.yaml`, so Helm doesn't try to create them:
+4. Keep all three switches and the admission policy off in `example-data-plane-values.yaml`, so Helm doesn't try to create them:
 
    ```yaml title="example-data-plane-values.yaml"
    serviceAccount:
      create: false
+     sparkPodPolicy: false
    crds:
      create: false
    webhook:
      create: false
    ```
 
-Helm doesn't update resources an administrator created. Repeat step 1 after you [add a namespace](../connect-namespace.md) or change `namespaces`, `docker.imagePullSecrets` or `serviceAccount.annotations`, and apply CRD changes as described in [Upgrading the CRDs](#upgrading-the-crds) when you upgrade to a new chart version. Repeat it too after you set `features.doris.enabled: true` in the values file: the Role then gains permission to manage `networkpolicies`. Without it, IOMETE refuses Doris computes with "the agent is not permitted to manage NetworkPolicies". After you apply the Role, restart the lakehouse agent so it [checks NetworkPolicy enforcement](../network-policies.md#how-iomete-checks-enforcement) again at once.
+Helm doesn't update resources an administrator created. Repeat step 1 after you [add a namespace](../connect-namespace.md) or change `namespaces`, `docker.imagePullSecrets`, `serviceAccount.annotations`, `serviceAccount.restrictSparkJobs` or `serviceAccount.sparkPodPolicy`, and apply CRD changes as described in [Upgrading the CRDs](#upgrading-the-crds) when you upgrade to a new chart version. Repeat it too after you set `features.doris.enabled: true` in the values file: the Role then gains permission to manage `networkpolicies`. Without it, IOMETE refuses Doris computes with "the agent is not permitted to manage NetworkPolicies". After you apply the Role, restart the lakehouse agent so it [checks NetworkPolicy enforcement](../network-policies.md#how-iomete-checks-enforcement) again at once.
 
 :::tip Mixing both options
 You can combine the two options. For example, let Helm create the service account and have an administrator create the CRDs and the webhook. Set each switch to `true` only for what Helm creates.
 :::
+
+#### Restricted Spark Identities
+
+From IOMETE 4.0.4 on Kubernetes 1.32 or later, Spark jobs and computes run as two restricted identities instead of `lakehouse-service-account`. Earlier chart versions ignore the settings below.
+
+- `spark-driver-service-account` can only manage its own executor pods. An admission policy enforces this.
+- `spark-executor-service-account` has no Kubernetes access.
+
+A namespace switches to them once both accounts exist there. New runs pick them up within about a minute, scheduled jobs within about 10 minutes, and running computes when they restart. Until then, Spark keeps running as `lakehouse-service-account`.
+
+| Setting | Default | What it does |
+| -- | -- | -- |
+| `serviceAccount.restrictSparkJobs` | `auto` | `auto` creates the identities unless `serviceAccount.annotations` is set. `true` always creates them, `false` never does. |
+| `serviceAccount.sparkPodPolicy` | `true` | Creates the admission policy. Set it to `false` only when an administrator applies the policy. |
+| `serviceAccount.sparkEventsReader` | `true` | Lets Spark jobs read events in every IOMETE namespace. Only the Kubernetes event collector job needs it, so set it to `false` if you don't run that job. |
+
+With workload identity (EKS, GKE or Azure), have the cloud role trust both accounts in every IOMETE namespace, then set `serviceAccount.restrictSparkJobs: true`. Otherwise Spark jobs fail with a 403 on storage.
+
+##### Private Domains
+
+A private domain is a domain managed entirely by its own owners. Its members, groups, catalogs, data security rules and data stay inside it. Its notebooks and event streams can't reach cloud credentials or the Kubernetes API.
+
+- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity, and the cloud role must never trust it. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
+- Spark jobs run as in any other domain, with the cloud identity from `serviceAccount.annotations`.
+
+On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
+
+##### Applying the Admission Policy Yourself
+
+When Helm can't create cluster-wide admission policies, set `serviceAccount.sparkPodPolicy: false` and have an administrator apply the policy before installing, so Spark drivers are never unrestricted. Run it with the same values file you install with:
+
+```shell
+helm template data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
+  --namespace iomete-system \
+  --version "$IOMETE_VERSION" \
+  --values example-data-plane-values.yaml \
+  --set serviceAccount.sparkPodPolicy=true \
+  --set serviceAccount.restrictSparkJobs=true \
+  --kube-version "$(kubectl version -o yaml | yq .serverVersion.gitVersion)" \
+  | yq 'select(.kind == "ValidatingAdmissionPolicy*")' \
+  > spark-pod-policy.yaml
+
+kubectl apply -f spark-pod-policy.yaml
+```
+
+Repeat it after you add a namespace or change `namespaces`.
 
 #### Upgrading the CRDs
 
 `helm upgrade` never updates or deletes the Spark Operator CRDs, whether Helm or an administrator created them. When the release notes for the version you are upgrading to say the CRDs changed, apply them before you run the upgrade:
 
 ```shell
-helm pull iomete/iomete-data-plane-enterprise \
+helm pull oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   --untar --untardir "chart-$IOMETE_VERSION"
 
@@ -253,12 +347,17 @@ When you later upgrade to 3.19.1 or newer, you don't need to redo anything. The 
 
 ```shell showLineNumbers title="Install the IOMETE data plane"
 helm upgrade --install -n iomete-system data-plane \
-  iomete/iomete-data-plane-enterprise \
+  oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   -f example-data-plane-values.yaml
 ```
 
-Run the same command later to upgrade.
+Run the same command later to upgrade. When you upgrade from a version before 4.1.0, first [log in to the IOMETE registry](#log-in-to-the-iomete-registry), create the pull secret and add it to your values file, or pods fail with `ImagePullBackOff`.
+
+If Helm doesn't manage your service accounts, the values file alone doesn't reach them. Before you upgrade, add the pull secret to them in every namespace:
+
+- If an administrator created them from the chart, have them repeat step 1 of [Option 2](#option-2-have-an-administrator-create-them).
+- If you created them with `kubectl`, patch them as described in [Private Docker Registry Authentication](/user-guide/k8s/private-docker-registry#you-created-the-service-account-yourself), using `iomete-pull-secret` as the secret name.
 
 ### Configure ISTIO Ingress Gateway
 

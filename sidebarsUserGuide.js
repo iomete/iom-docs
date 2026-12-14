@@ -189,6 +189,7 @@ const sidebars = {
           collapsed: false,
           items: [
             "spark-catalogs/external-jdbc",
+            "spark-catalogs/external-jdbc-drivers",
             "spark-catalogs/external-rest",
             "spark-catalogs/external-glue",
             "spark-catalogs/external-nessie",
@@ -326,6 +327,7 @@ const sidebars = {
       items: [
         "troubleshooting/troubleshooting-lakehouse-oom",
         "troubleshooting/sql-query-errors",
+        "troubleshooting/resource-quota-exceeded",
       ],
     },
   ],

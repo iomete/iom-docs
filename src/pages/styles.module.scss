@@ -3,8 +3,10 @@
 // and create a render-blocking request chain.
 
 .HeroContainer {
+  // Fills the doc column, which src/css/components/doc-item.scss narrows to
+  // 830px on this page, so the sections line up with the trial banner and
+  // the pagination below them.
   & {
-    max-width: 830px !important;
     padding: 0;
   }
 
@@ -43,10 +45,4 @@
 
 html[data-theme="dark"] h4 {
   color: var(--ifm-color-emphasis-500);
-}
-
-@media (max-width: 1400px) {
-  .HeroContainer {
-    padding: 0 16px;
-  }
 }

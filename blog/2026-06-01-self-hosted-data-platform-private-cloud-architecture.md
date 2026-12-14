@@ -3,9 +3,14 @@ title: "Self-Hosted Data Platform on Private Cloud: Architecture"
 description: "How a self-hosted data platform runs on private cloud: Kubernetes-native deployment, Apache Iceberg storage, open engines, and no vendor data plane."
 slug: self-hosted-data-platform-private-cloud-architecture
 tags2: [Technical, Company]
+topic: architecture
+format: reference
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: geode
+  big: "Private cloud"
+  caption: "Self-hosted data platform architecture"
 last_update:
   date: 2026-06-06
 ---
@@ -63,8 +68,6 @@ For regulated workloads, that demonstrable custody is frequently the whole point
 The scale evidence is in production. Dell Technologies runs a global data lake on this architecture – 70,000 vCPUs across 20+ PB, spanning 4 data centers and 14 production clusters, multi-tenant and multi-region, for over two years – and national government, central-banking, and payments platforms run the same stack in sovereign and air-gapped environments. IOMETE was named in the 2025 Gartner® Market Guide for Data Lakehouse Platforms.
 
 To zoom back out to the strategy, the [sovereign data platform pillar](/resources/blog/sovereign-data-platform-private-cloud-ai) ties the architecture to the business case; for the ML angle, see [sovereign AI on a private-cloud lakehouse](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse).
-
-## FAQ
 
 <FAQSection faqs={[
   {

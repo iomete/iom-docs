@@ -5,7 +5,12 @@ keywords: [on-premises data lakehouse, banking data architecture, apache iceberg
 slug: on-premises-lakehouse-reference-architecture-banks
 authors: aytan
 tags2: [Technical, Educational]
-coverImage: img/blog/thumbnails/lightLake.png
+topic: architecture
+format: reference
+cover:
+  theme: apricot
+  big: "Lakehouse for banks"
+  caption: On-premises
 date: 08/27/2026
 hide_table_of_contents: false
 last_update:
@@ -105,8 +110,6 @@ Operations are the part teams underestimate. Kubernetes expertise is not a prere
 - Which team owns table maintenance – because compaction and snapshot expiry are not optional at scale, as [the hidden debt in lakehouse tables](/resources/blog/hidden-debt-in-lakehouse-tables) shows.
 
 The architecture is not the hard part. The hard part is deciding these four things before the first cluster is provisioned.
-
-## FAQ
 
 <FAQSection faqs={[
   {

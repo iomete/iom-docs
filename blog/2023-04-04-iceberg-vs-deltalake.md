@@ -3,9 +3,14 @@ title: Apache Iceberg vs Delta Lake case study
 description: A case study article about IOMETE's decision to chose Apache Iceberg over Delta Lake and the unique experience and key takeaways that came out of it
 slug: apache-iceberg-delta-lake
 image: img/blog/2023-04-04-iceberg-vs-deltalake/cover.png
-coverImage: img/blog/2023-04-04-iceberg-vs-deltalake/cover.png
+cover:
+  theme: racing
+  big: "Iceberg vs Delta Lake"
+  caption: "Case study"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: iceberg
+format: deep-dive
 authors: vusal
 banner_description: Why IOMETE chooses Apache Iceberg over Delta Lake?
 ---

@@ -3,9 +3,16 @@ title: "Sovereign Data Platform: Run AI and ML on Your Private Cloud"
 description: "A sovereign data platform keeps AI and ML inside your private cloud. Here is what self-hosted sovereignty actually requires, and how to architect for it."
 slug: sovereign-data-platform-private-cloud-ai
 tags2: [Technical, Company]
+topic: sovereignty
+format: explainer
+series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: dark
+  big: "AI on your private cloud"
+  size: md
+  caption: "Sovereign data platform"
 last_update:
   date: 2026-06-08
 ---
@@ -71,8 +78,6 @@ Take any one pillar away and the AI built on top stops being trustworthy. This i
 The proof that this scales is in production, not in a benchmark. Dell Technologies runs a global enterprise data lake on IOMETE supporting telemetry, marketing, supply chain, and other domains – 70,000 vCPUs in production across 4 data centers and 14 production clusters, on 20+ PB of data, multi-tenant and multi-region, for over two years. National-scale deployments across government, central banking, and payments run on the same architecture, several of them in air-gapped or sovereign-cloud environments. IOMETE was also named in the 2025 Gartner® Market Guide for Data Lakehouse Platforms.
 
 If you are working through the same decision, the companion posts go deeper: how to [run sovereign AI and ML on a private-cloud lakehouse](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse), the architecture of a [self-hosted data platform on private cloud](/resources/blog/self-hosted-data-platform-private-cloud-architecture), and what [data sovereignty under DORA](/resources/blog/data-sovereignty-regulated-finance-dora-private-cloud) means for regulated finance specifically.
-
-## FAQ
 
 <FAQSection faqs={[
   {

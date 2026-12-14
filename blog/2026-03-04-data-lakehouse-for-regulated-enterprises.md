@@ -4,7 +4,12 @@ description: "Regulated enterprises need data lakehouse infrastructure that stay
 slug: "data-lakehouse-for-regulated-enterprises"
 authors: "aytan"
 tags2: [Educational, Company]
-coverImage: "img/blog/thumbnails/2.png"
+topic: sovereignty
+format: explainer
+cover:
+  theme: stone
+  big: "Regulated enterprises"
+  caption: "Built for their data teams"
 date: "03/04/2026"
 last_update:
   date: 2026-06-04
@@ -97,8 +102,6 @@ For a detailed look at how DORA and the EU AI Act intersect with data platform a
 *If you're evaluating data lakehouse platforms for a regulated environment, you can read the [IOMETE technical documentation](https://iomete.com/resources/getting-started/what-is-iomete) or explore how the [Apache Iceberg table format](https://iceberg.apache.org/spec/) handles data portability and schema evolution.*
 
 ---
-
-## FAQs
 
 <FAQSection faqs={[
   {

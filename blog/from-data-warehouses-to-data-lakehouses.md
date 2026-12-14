@@ -3,7 +3,12 @@ title: Data Warehouse to Lakehouse Evolution
 description: Discover the evolution from data warehouses to lakehouses in this insightful blog post, exploring the changing landscape of data technology.
 authors: vusal
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/3.png
+topic: architecture
+format: explainer
+cover:
+  theme: racing
+  big: "Warehouse → lakehouse"
+  caption: "How the architecture evolved"
 banner_description: Discover the evolution from data warehouses to lakehouses in this insightful blog post, exploring the changing landscape of data technology.
 date: 01/17/2024
 keywords:

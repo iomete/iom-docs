@@ -1,0 +1,77 @@
+@use "./mark" as *;
+
+// Ruled lists for long-form text (docs pages and blog posts): each top-level
+// item is a row between hairlines, led by a mono numeral in ordered lists and
+// by the tag mark in bullet lists. Lists nested inside an item stay plain and
+// compact, and task lists keep their checkboxes. Only lists that are direct
+// children of the container are ruled, so a list inside a tab, an admonition
+// or a table cell is left alone.
+//
+// Include it in the container that holds the Markdown, and set there:
+//   --list-ink   colour of the bullet mark
+//   --list-line  colour of the hairlines
+//   --list-lh    line height of the list's text, as a length (28px, 1.6rem)
+@mixin ruled-lists {
+  > ol,
+  > ul:not([class~="contains-task-list"]) {
+    margin: 0 0 var(--ifm-leading);
+    padding: 0;
+    border-bottom: 1px solid var(--list-line);
+    list-style: none;
+
+    > li {
+      position: relative;
+      margin: 0;
+      padding: 12px 0;
+      border-top: 1px solid var(--list-line);
+    }
+
+    // Items written as paragraphs: no gap above the first line, so it stays
+    // level with its numeral or mark.
+    li > p {
+      margin: 0 0 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    li ul,
+    li ol {
+      margin: 8px 0 0;
+      padding-left: 22px;
+
+      > li {
+        margin: 4px 0 0;
+      }
+    }
+  }
+
+  > ol > li {
+    padding-left: 32px;
+
+    // `list-item` is the list's own counter, so `start` and skipped numbers
+    // still come out right.
+    &::before {
+      content: counter(list-item, decimal-leading-zero);
+      position: absolute;
+      top: 12px;
+      left: 0;
+      font-family: "Dmmono", "Dmmono Fallback", ui-monospace, monospace;
+      font-size: 12px;
+      line-height: var(--list-lh);
+      letter-spacing: 0;
+    }
+  }
+
+  > ul:not([class~="contains-task-list"]) > li {
+    padding-left: 25px;
+
+    // Centred on the item's first line.
+    &::before {
+      @include mark(9px, var(--list-ink));
+      top: calc(12px + (var(--list-lh) - 9px) / 2);
+      left: 0;
+    }
+  }
+}

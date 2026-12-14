@@ -14,6 +14,179 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 <Mailer/>
 
+<Release version="4.1.0" date="November 30, 2026">
+  <BreakingChanges>
+    - **Private Image and Chart Registry**: From this release, IOMETE images and Helm charts are published only to a private registry. Installing or upgrading needs the pull token that comes with your license or trial, and the new chart address. Earlier versions keep using the registry they already use.
+    - **Domain Membership Is Required**: Access to a domain, including **Default**, now requires membership, directly or through a group, and domain roles apply to members only. Before upgrading, add the people and groups who need access as members. Existing role assignments are kept and apply once the person is a member.
+    - **Deprecated Data Catalog Tag Endpoints**: The deprecated tag endpoints under `/api/v1/domains/{domain}/data-catalog` and `/api/v2/domains/{domain}/data-catalog` now file a classification change request for review and answer `202`, instead of applying the change and answering `204`. Adding a tag that does not exist answers `404` instead of creating it, adding one the asset already has answers `400`, and a caller who is not a member of the domain answers `403`. Use `POST /api/v1/domains/{domainId}/governance/classification-requests` instead.
+    - **Domain Bundle Authorization**: Removed the `domainLevelBundleAuthorization` setting and the `bundle` property on the domain APIs. The setting has been off since 4.0 and the property was never filled in, so there is nothing to change. Domain access is managed with domain members and roles.
+    - **Namespace Access on Resource Groups** `BETA`: With the `resourceGroupRoles` flag on, namespaces now belong to a resource group rather than to a domain role, and a role's namespace grants no longer give deploy access. Give those users the namespace's resource group permission instead. The flag is off by default, and installs that leave it off are unchanged.
+    - **MCP Query Status No Longer Returns SQL Text**: `get_query_status` no longer returns the query's SQL statement, on both SQL API versions. An AI agent or integration that read the SQL from this call must get it from `get_query_result` or `cancel_query` instead, which are unchanged.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Private Domains**: A private domain is managed entirely by its own owners. Its members, groups, catalogs, data security rules and data stay inside the domain.
+      - **Turning It On**: Off by default. Set `features.privateDomains.enabled: true` in the data plane Helm values. While it is on, every new domain an admin creates is private. Existing domains stay as they are.
+      - **What Admins Do**: Admins create the domain, name its first owners, assign it namespaces and share global catalogs with it. They see its users read-only, and **Reset password** is disabled for those users.
+      - **What Admins No Longer See**: Admins cannot see or change the domain's members, groups, catalogs, data security rules, table maintenance settings, access tokens or queries, and cannot browse its schemas or read its data.
+      - **Owners Manage the Domain**: Owners add and remove members, create the domain's own groups and service accounts, and manage its catalogs and data security rules. Its data security rules accept only the domain's own users and groups.
+      - **External Catalogs**: Owners can add external Iceberg REST and JDBC catalogs next to the IOMETE-managed one. A REST catalog signs in with an access token or OAuth2 client credentials (`credential`, `scope` and `oauth2-server-uri`), and the connection is tested on one of the domain's running computes. Setting **Access delegation** to remote signing or vended credentials lets a catalog whose storage sits elsewhere be read without storage keys of its own.
+      - **Data Catalog**: Run the Catalog Sync marketplace job, `5.2.1` or later, inside the domain to index its own catalogs, as an owner or a domain service account that can read them.
+      - **Upgrading From 4.0.3**: An install that turned private domains on in `v4.0.3` has to set `features.privateDomains.enabled: true` when upgrading, or new private domains can no longer be created. Existing private domains keep working either way.
+    - **Restricted Kubernetes Identities for Spark Workloads**: Spark jobs and compute clusters now run under their own limited Kubernetes identity, separate from the one the platform's own services use. On by default where the Helm chart manages service accounts and no workload identity annotations are set. An admission policy enforces the limits and can be switched off. Scheduled jobs follow the change without being saved again.
+    - **Domain Owners in Settings**: A domain's owners are now managed in the **Domain Owners** row on **Settings → General Info**, where they can be assigned and removed, and ownership can be transferred. A private domain's owners manage this themselves; in other domains it stays with domain managers. Everyone else sees the owners as before.
+    - **Marketplace Job Image Aliases**: A Spark job can now follow the released version of a marketplace job by referencing it as `${marketplace-iom-catalog-sync}` rather than a fixed tag, so it picks up each new release of that job automatically.
+  </NewFeatures>
+
+  <Improvements>
+    - **Spark 4.2.1 Is the Default**: New compute clusters and Spark jobs now default to the Spark image `4.2.1-v1`, up from `4.1.3-v3`, which stays selectable. Existing computes and jobs keep the image they already use. See the [Spark release notes](./spark.md).
+    - **Marketplace Jobs**: Job templates now deploy Catalog Sync `5.2.1`. A run inside a private domain indexes only the catalogs that domain owns, and a catalog or schema the job cannot list or read is now skipped instead of being reported as empty, which used to delete its tables from the Data Catalog. The new version also runs on older platform versions. See the [Marketplace Jobs release notes](./marketplace-jobs.md).
+    - **SQL Editor**
+      - Running a statement again now refreshes that statement's own result tab instead of opening a new one, keeping its name, number, pin and position. A pinned tab is never overwritten, and **Run highlighted in new tab** is in the **Run** menu.
+      - A statement with no result, such as `INSERT`, `UPDATE`, `DELETE`, `CREATE` or `DROP`, now confirms itself with `INSERT completed successfully` instead of an empty table, and its header no longer reports `0 rows`.
+    - **SQL API V2 Errors**: A query with a mistake in it, such as a syntax error or a catalog, schema, table, column or function that does not exist, now answers `400` with the engine's own message instead of `500` and "please try again later". A write that data access rules deny answers `403` at submit. Scripts and agents that retry on server errors no longer retry these queries forever, and errors from the compute itself still answer `500`.
+    - **Data Catalog**
+      - **Search** results are now a table with Name, Catalog, Database, Provider, Columns, Rows, Classification tags, Owners and a favourite star, with the search box, filters and **Show deleted** in one toolbar and a choice of 25, 50 or 100 rows per page.
+      - The page has its own **Data Catalog** title with a documentation link above the tabs, the indexing notice has moved up beside it, and the **Favorites** and **Classification Requests** tabs show how many favourites and open requests you have.
+      - The indexing notice can now be dismissed, and stays dismissed for the person who closed it, without hiding it from anyone else using the same browser.
+    - **Spark Catalog Credentials**: The `credential` property of a Spark catalog, which carries an Iceberg REST catalog's OAuth client secret or access token, is now masked in the console and the API. Sending the mask back keeps the stored secret, and creating a catalog with a masked value is refused.
+    - **Vault Secrets on Spark Jobs**: Using Vault secrets on a Spark or streaming job now requires **Use** permission on each of those Vault configurations, for both the person saving or running the job and the user it runs as. A job saved through the API without a run-as user now runs as the person who created it. Existing jobs keep running until they are next saved.
+    - **Least-Privilege Default Role**: A new domain's default role, which every member gets, no longer lets members manage members and roles, secrets, Spark settings, the data catalog or marketplace apps; reading those is unchanged. Existing domains keep their current default role, which an admin can trim by editing it.
+    - **Access Token Expiry**: A token expired before its end date now shows the day it was expired instead of its original date, so it is cleaned up and its name can be reused on schedule. Regenerating such a token renews it for the time it was in use rather than its original length.
+    - **Duplicate Names**: Saving something whose name is already taken, such as a data security policy, now answers `409` with a message naming the value, instead of a generic database error.
+    - **Resource Group Create Permission** `BETA`: With the `resourceGroupRoles` flag on, a resource group's create permission now also lets its members create a compute, Spark job, Jupyter container or event stream in that group, alongside the domain role's existing create permission. Flag off: unchanged.
+    - **Resource Group Namespaces** `BETA`: With the `resourceGroupRoles` flag on, any member of a domain can now see the namespaces assigned to its resource groups, not only domain owners and admins, who stay the only ones who can change them. Flag off: unchanged.
+    - **User Pickers**: Owner, member, policy, resource group and service account pickers now show each person's full name next to their username, and open wide enough to keep long usernames whole.
+    - **Monitoring Stack Logs**: Pod logs collected by the monitoring stack now all reach the log store and can be queried in Grafana, where over half were silently dropped and Grafana could not read them at all, and the log collector uses far less CPU on each node. Upgrading the monitoring stack with no log storage configured now stops with a message listing the settings to add, instead of installing and storing nothing.
+    - **Browser Error Reporting**: The gateway's content security policy no longer lets a browser on a customer install send console errors to IOMETE's error tracker.
+    - **MCP Server**
+      - A missing permission now comes back as a permission error naming the permission or role, instead of reading as a sign-in problem.
+      - Where SQL Editor V2 is off, responses now say that the query ID cannot be searched for in Query Monitoring and that a restart of the SQL service can lose a running query.
+      - Sign-in and console links can now use your public address while the server calls the platform inside the cluster, with `services.mcpServer.urls.backendSplit: true`, which is off by default. A base URL that carries a user name, a query or a fragment is now refused at startup instead of quietly sending every call to `/`.
+      - Errors from `get_query_result` and `cancel_query` now name which SQL API version answered them, as the other tools' errors already did.
+    - **Spark UI for Finished Runs**: Opening the **Spark UI** of a finished Spark run now shows a loading page while Spark History prepares the application, then opens it, instead of failing with a gateway timeout on a large application. A running application opens its live Spark UI as before. While Spark History is busy, the loading page now keeps waiting and opens the Spark UI when it is ready, instead of giving up after about two minutes and asking you to refresh.
+    - **Spark Run Metrics**: A finished run whose metrics Spark History has not prepared yet now reports **Not available yet** instead of showing zero tasks, zero duration and zero bytes. A busy period on Spark History no longer leaves the runs that follow it archived without their metrics.
+    - **Workload Isolation**: Spark workloads are now more strictly isolated from the rest of the data plane.
+      - The install's `internalAuth.mode` setting now covers the lakehouse agent as well, on both built-in and separately installed data planes.
+      - Spark executors receive only the Hadoop configuration, the Java truststore and the secrets listed in `serviceAccount.sparkExecutorSecrets`.
+      - The job orchestrator worker no longer has access to the Kubernetes API. Where job logging to S3 is on, the worker restarts once during the upgrade.
+      - Spark settings that change how a workload's pods are built are now ignored, so pass credentials to jobs with IOMETE secrets. Scheduled jobs are redeployed once during the upgrade.
+    - **Group Grants Across Domains**: Granting access to a group owned by another domain, in a role assignment, a resource group role or a service account's owner or run-as groups, is now refused with `400` naming the groups to remove.
+    - **Gateway Pod Placement**: Gateway pods can now be spread across nodes with `services.gateway.podAntiAffinity.enabled: true`, off by default. It is a preference, so the gateway still starts when only one node has room for its pods.
+    - **Model Gateway Tracing**: The Model Gateway can now export a trace for each request, the call to the model provider included, to your own OpenTelemetry collector. Off by default, turn it on by setting `tracing.otlpEndpoint` to the collector's address.
+    - **Platform Security Updates**: Resolved a critical Java runtime vulnerability in all backend services, high-severity CVEs in the core, identity and data plane init services, and the Python and UI dependency CVEs in the job orchestrator. No change in behavior and no migration required.
+  </Improvements>
+
+  <BugFixes>
+    - **Spark Connect REST Service**: Fixed the service being killed as it started on nodes running the newest Linux kernels, which could block an upgrade. It sized its heap against the whole machine instead of its own memory limit. Only installs on `v3.19.2`, `v4.0.2` and later were affected.
+    - **Cancelling a Query**
+      - A query is no longer recorded as cancelled when the compute did not actually stop it, for example because it had not started yet or the cancel timed out. Such a query keeps its real status and ends **Completed**, **Failed** or **Cancelled** according to what happened, instead of hiding its result behind a permanent **Cancelled**. The console now reports that the cancel did not take and lets you try again, and cancelling someone else's query says that only its owner can.
+      - A cancel through the V1 SQL API now returns the query's real end time, which used to equal its start time.
+    - **Automatic PII Tagging**: Catalog Sync's PII detection works again on installs with the Spark workload network policy enabled, where the policy blocked the job from reaching the PII analyzer, so no PII tags were ever detected.
+    - **Schema and Table Listings**: Fixed `_` and `%` in a schema or table name being read as wildcards, so describing `sales_eu` could return `salesXeu`, listing its tables could return another schema's, and a broken schema listed as empty instead of reporting its error.
+    - **New Catalogs in the Data Catalog**: A catalog can be tagged and browsed in the Data Catalog as soon as it is created or shared with a domain, instead of answering not found or access denied for up to five minutes.
+    - **Dashboards**: Fixed dashboard widgets showing **Failed to load data** after a page reload on domains running SQL Editor V2, which ran their queries on the V1 query API and then read the saved results from V2. A widget that never receives its completion event now finishes anyway, instead of spinning for good, and gives up after ten minutes. A dashboard saved before this upgrade shows its empty state until it is refreshed once.
+    - **Resource Groups**: Resources added to a resource group before 4.0 now show their names instead of an identifier, and name search finds them. The names are filled in by a background job after the upgrade, and the resources page looks up anything still missing as it loads.
+    - **LDAP Sync**: Fixed LDAP sync stopping for the whole install when a private domain owned a group with the same name as an LDAP group. That LDAP group is now skipped and everything else syncs.
+    - **Domain Settings**: Users who are not admins can now open a domain's **Settings → General Info** and see its id, owners, description and platform settings, instead of an access denied message. If one part fails to load, the rest of the page still shows, with a retry for the part that failed.
+    - **Security Fixes**: Fixed several access check and input handling issues in the platform API. Nothing changes for normal use, and we recommend upgrading.
+    - **Jupyter Containers Turned Off**: Where Jupyter containers are turned off, the Jupyter container API now answers `409`.
+    - **Catalog Access While the Identity Service Is Down**: Fixed Spark catalog access stalling, admin catalog lists hiding catalogs and admins being refused on domain pages while the identity service was unreachable or still mid-upgrade, on installs that have never had a private domain. Introduced in `v4.0.3`.
+    - **Console**
+      - The group filter on the **Data Security** policy lists now matches mask, row filter and tag policies, where it only ever matched access policies and returned nothing on the other lists.
+      - A compute's custom Docker image can be cleared again, so the compute returns to the platform's default image on save. The stored image used to reappear as soon as it was cleared. This is a regression from the 3.x line.
+      - The health check pages show **No uptime data** for a service with no data in the last 48 hours, instead of `NaN% uptime`.
+      - User menu items show their hover state in dark mode again.
+    - **Access Token Expiry Emails**: Fixed expiry warnings never reaching some token owners. Each owner is now emailed separately, so one address the mail server rejects no longer stops the rest, and the notice goes to the owner's current email address instead of the one stored when the token was created.
+    - **Enterprise Catalog Table Rename**: Renaming an Enterprise Catalog table into a database that does not exist is now refused with a clear error and leaves the table where it was, where such a rename could lose the table. A rename that another operation beats to the destination name now answers `409`.
+    - **Data Catalog**: The **Learn more** link on the Data Catalog's empty state now opens the Catalog Sync guide, instead of a page that no longer exists.
+    - **Spark Job Concurrency**: A Spark job set to `Forbid` no longer starts a second run while the first one is still starting, which could leave two runs of the same job working at once. Runs that have been triggered but have not started yet now count as active.
+  </BugFixes>
+
+**Spark version:** [4.2.1-v1](./spark.md)
+**Iceberg version:** 1.12.0-iomete-2
+
+</Release>
+
+<Release version="4.0.3" date="November 18, 2026">
+  <BreakingChanges>
+    - **Domain Secrets API**: Removed the deprecated V1 endpoint `GET /api/v1/domains/{domain}/secrets/{key}`, which the V2 secrets API replaced in an earlier release.
+    - **LDAP Usernames That Differ Only by Case**: LDAP sync now stops when an LDAP username matches a local user's except for upper or lower case, such as `JohnDoe` and `johndoe`, and names the local users in the way. Before, the sync either failed with a database error or created a second account for the same person. Before upgrading, look for local users whose names match LDAP users apart from case. Delete each one and sync again to let LDAP manage it, then grant its roles and group memberships again, or leave it out of the LDAP user filter to keep it local.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Driver Volume**: Compute clusters and Spark jobs now have a **Driver volume** picker next to the executors' one, so the Spark driver writes its scratch files to an on-demand PVC instead of the node's local disk. Node disk stays the default and existing computes and jobs are unchanged. Single-node computes and jobs gain the most, since they have no executor pods and the executors' volume never applied to them.
+    - **Member Permissions**: User and service account pages under domain **Settings → Members** have a read-only **Permissions** `BETA` tab, listing what the member can do, which resource group or namespace it applies to, and whether it was assigned directly or inherited from a group. Filter by Domain, Resource groups or Namespaces, and search. The tab appears only when the `resourceGroupRoles` rollout flag is on, which is off by default.
+
+      <Img src="/img/getting-started/release-notes/4.0.3/member-permissions.png" alt="Permissions tab on a user's page under Settings, Members, listing each domain resource type with its View, Edit, Manage and Use permissions and the role it comes from" maxWidth="900px" />
+
+    - **OpenShift Support**: The data plane now installs on OpenShift under its default security settings, with no extra permissions needed. Installs on other platforms are unchanged.
+    - **Argo CD Installs**: IOMETE can now be installed and managed with Argo CD. See [Argo CD](../../argocd.md).
+    - **Dynatrace Logs**: The console can now show and download Spark, compute, Event Stream and Jupyter logs stored in Dynatrace. Set `logging.source: dynatrace` with your environment URL and a platform token that has the `storage:logs:read` and `storage:buckets:read` scopes. IOMETE reads logs from Dynatrace but does not send them there, so install the Dynatrace Log module on the data plane cluster to collect them. See [Logging](../../architecture-deployment.md#logging).
+  </NewFeatures>
+
+  <Improvements>
+    - **Data Plane Workloads Network Policy**: An optional network policy keeps compute clusters, Spark jobs and Event Streams away from the platform's internal services, leaving them the data plane gateway, the metastore, the lakehouse agent, DNS, the Kubernetes API and public addresses. Off by default, turn it on with `networkPolicies.dataPlaneWorkloads.enabled: true`, and first list any private address your workloads need, such as object storage, under `extraEgress`. A separate `networkPolicies.controlPlane.enabled`, also off by default, restricts who can reach the platform's own pods. See [Network Policies](../../network-policies.md).
+    - **Search Service Key**: Each install now generates its own key for the Data Catalog search service, instead of sharing one built into the chart. The key is created during the upgrade with nothing for you to change; to supply your own, set `typesenseApiKey.existingSecret`.
+    - **Data Access Policy Downloads**: Compute clusters now rebuild their data access policies only when something changed, instead of every ten seconds. Policy changes still reach running computes within seconds, with much less background load on both the computes and the platform.
+    - **Check Access**: The times on **Administration → Data Security → Check access** now report when the catalog service loaded the policies and classification tags it answered with, and the policy time is labelled **Policies loaded**. A change that has not reached the catalog service yet is now visible, instead of looking as though it failed.
+    - **Rolling Spark Event Logs**: Spark can now write its event log in parts as a run proceeds, so a long run keeps its history even when the driver is killed before it closes the log. Off by default, turn it on with the `sparkEventLogRolling` rollout flag.
+    - **System Table Storage**: The Iceberg tables IOMETE keeps for query history, activity and maintenance runs now delete superseded metadata files as they commit, instead of leaving them behind to grow without limit. Existing tables pick this up the first time the archival job runs after the upgrade.
+    - **OIDC Endpoint Discovery**: The OIDC provider form now takes one **Issuer URL** and reads the provider's discovery document through the platform, so deployed consoles show the endpoints it found instead of always reporting that the document could not be read. Override any endpoint, or enter them all by hand when the provider publishes none.
+    - **Catalog Scope**: Users no longer see table metadata or snapshots from catalogs their domain is not granted, in the Data Catalog metadata export and in the database browser. The deprecated `/api/v1/schema` API now answers `403` for users who are not members of the default domain. Users who already had access see no change.
+    - **Image Pull Policy**: `docker.pullPolicy` now defaults to `IfNotPresent` instead of `Always`, so an image is pulled only when the node does not already have it and a registry outage no longer blocks pod restarts. Jupyter, Event Stream and Spark pods now follow this setting as well, and the ones you already have keep `Always` until they are next redeployed. If you reuse a tag such as `latest` for a custom Spark image, set `docker.pullPolicy: Always` to keep picking up updates.
+    - **SQL Editor Full Screen**: Full screen for query results is now part of the page address, so a copied link opens in full screen, and the sidebar folds to its icon rail instead of disappearing. Opening another worksheet or editor tab now leaves full screen, where it used to be remembered.
+    - **Feature Flags**: **Administration → Feature Flags** now shows a `BETA` tag on flags for features that are in beta, starting with Resource group roles.
+    - **Marketplace Jobs**: Job templates now deploy Data Compaction `1.2.16` and Kafka Iceberg Stream `1.3.0`. Both move to the Spark 3.5.7 base image, which clears a large number of critical and high-severity CVEs, and both now run as user `1001` instead of `185`, so update any pod spec of your own that pins the old user. Cleanup Untracked Table Folders moves to `0.1.6`, which now also cleans a database's `<warehouse>/<database>` folder when its tables use that as well as `<warehouse>/<database>.db`, and leaves alone folders still used by tables in other databases or catalogs. Run it in dry run mode first, since it can now propose folders it did not before. See the [Marketplace Jobs release notes](./marketplace-jobs.md).
+    - **Platform Security Updates**: Resolved critical and high-severity CVEs in the backend services and in the Jupyter notebook and gateway images. No change in behavior and no migration required.
+  </Improvements>
+
+  <BugFixes>
+    - **Spark History Server**: Fixed the Spark History Server running out of heap and then serving nothing while its pod still reported **Running**. Its heap now scales with the pod's memory limit, an out-of-memory error restarts the pod, and health checks mark it unready. Set `services.sparkHistory.heapSize` to choose the heap yourself, or `services.sparkHistory.probesEnabled: false` to turn the checks off.
+    - **Spark Connect and Spark Job Restarts**: Fixed Spark Connect and Spark jobs getting stuck in **Submitted**, or restarting repeatedly for several minutes, when a failed start was retried, such as right after installing IOMETE or restarting the cluster. A job whose driver disappears, for example with its node, now follows its restart policy within about ten seconds instead of sometimes staying in **Submitted** or **Running**, and jobs already stuck that way are picked up shortly after the upgrade.
+    - **Database Explorer**
+      - Fixed a `spark_catalog` database that holds no Iceberg table failing to open. An empty `default`, or one holding only Hive or parquet tables, returned `Namespace does not exist` or listed as empty. Only installs whose shared schema server runs a Spark 3.5 image were affected.
+      - Fixed the Spark service behind the Database Explorer being evicted when its node was consolidated, which broke schema calls until it next restarted. It now carries the install's Spark pod annotations, so node eviction protection applies to it too.
+      - The Explorer no longer lists tables, opens table details or returns snapshots that data security policies hide from the user, on installs running with `arrowFlightForDbExplorer` on. A hidden table now answers as a missing one, and opening a database that holds only Hive tables can take a little longer.
+    - **Data Explorer**: Sorting the table list by **Size** or **Total Storage** now treats `0 B` tables as the smallest, instead of placing them after the largest.
+    - **S3 Browser**
+      - Browsing a bucket in a different region from the catalog's storage configuration now reports an error naming both regions, instead of a generic `500`. A wrong endpoint gets its own message, and the storage connection test's **List** check shows the same text.
+      - The bucket list now offers only the buckets in the catalog's region, so every bucket it lists opens.
+    - **Long Queries on Remote Data Planes**: Fixed a healthy long-running query on SQL Editor V2 being marked as failed while its compute was still running it, so its result was never returned. Only remote data planes (those running in a different Kubernetes cluster from the control plane) were affected.
+    - **Catalog Connection Test**: Testing an external catalog with a wrong password now uses one login attempt instead of three, so it no longer locks a database account whose policy allows three failed logins. This applies to JDBC, external Iceberg and Enterprise catalog tests.
+    - **LDAP Sync**
+      - Fixed sync failing for good once a deleted local user or group shared a name with one in LDAP. LDAP now takes the deleted record over, without restoring its old roles or group memberships.
+      - A blocked sync now names up to three of the local users or groups in the way and says how to clear them, instead of giving only a count.
+    - **Admin Webhooks**: Fixed **Administration → Webhooks** showing no results for a domain whose display name differs from its id, such as **Default Domain**.
+    - **Splunk Logs**: The **Logs** tab now reports that logs could not be read from Splunk, instead of a generic internal system error.
+    - **SSO Sign-In**: Fixed OIDC sign-in failing when the identity provider's issuer URL ends with a `/`, as Auth0's does.
+    - **Credentials in Debug Logs**: Fixed compute and SQL endpoint logs holding access tokens, storage access keys and database passwords in plain text when `spark.log.level` was set to `debug`. The Spark UI's **Environment** tab now also hides storage access key ids and database user names.
+    - **Resource Groups**: Namespaces added to a resource group on an older version now show their names in the group's resources list and on a member's **Permissions** tab, instead of an identifier. Searching and sorting by name still miss those namespaces.
+    - **Spark Connect REST Client**: Its cached Spark sessions now expire after 15 minutes instead of 3, so fewer V1 admin API requests fail because the session behind them had gone. Set `services.sparkConnect.restClient.env.sparkSessionCacheTimeoutMinutes` to choose your own timeout; a value you already set is kept.
+    - **SQL Editor**
+      - Unsaved worksheet text is no longer discarded when a save fails. The toolbar shows **Saving…**, **Saved** or **Not saved, retrying**, a failed save is retried every ten seconds, and closing the tab asks first while text is still unsaved.
+      - `SELECT`, `WHERE`, `GROUP BY`, `ORDER BY`, `HAVING`, `DISTINCT` and `LIMIT` are coloured as keywords again, instead of taking the colour of column names.
+      - Result columns have their right borders back, and the **Run** button no longer shifts while a query runs.
+      - A worksheet shows the same icon in the Worksheets tree and on its editor tab.
+      - Changing a worksheet's compute several times quickly no longer snaps the picker back to an earlier choice.
+      - A failed query's result header now shows how long the query ran and `0 rows`, with **Failed** and **Logs** at its right end as for every other status, instead of leaving the gap where the duration and row count would be. The chart view is turned off for a failed query, and its result opens on the error message.
+      - A worksheet's result header now reads `269 rows` rather than `269rows`.
+    - **Console**
+      - Relative times round down, so a run started an hour and forty minutes ago reads **an hour ago** rather than **2 hours ago**.
+      - Starting a Jupyter container from the list moves its row to **Starting** at once, instead of leaving it **Stopped** until the page is refreshed.
+      - A failed activity chart refresh on the Spark Applications page no longer freezes live updates, which left the **new applications** count growing and **Resume live updates** doing nothing.
+      - Copying on an install served over plain HTTP now copies plain text only, so a token pasted into a document no longer arrives in the console's own colours and font, and copying an empty cell clears the clipboard and reports success.
+      - Clicking inside the error dialog of a Worksheets or Database tree row no longer retries that row or moves the tree's focus.
+      - User and group tags no longer appear as blue underlined links, and still open the person's page when clicked.
+      - Vertical dividers sit centred in their row on the OIDC issuer field, audit event details, full-screen run logs and the SQL editor dialog.
+      - Values cut off in the Compute list's **Image**, **Driver**, **Executor** and **Namespace** columns, and in the Job Templates list's **Driver**, **Executor** and **Schedule** columns, now show in full on hover.
+  </BugFixes>
+
+**Spark version:** [4.1.3-v3](./spark.md)
+**Iceberg version:** 1.11.0-iomete-7
+
+</Release>
+
 <Release version="4.0.2" date="November 10, 2026">
   <BreakingChanges>
     - **V1 Schema API Routing**: Removed automatic V1 forwarding when `arrowFlightForDbExplorer` is enabled. Enable `schemaV1ForwardToV2` to retain forwarding after upgrading. Without forwarding, V1 requires the `iom-spark-connect-rest-client` service. See [Forwarding V1 Routes to V2](/resources/user-guide/sql-editor/database-explorer-api-migration#forwarding-v1-to-v2).
@@ -135,7 +308,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </BugFixes>
 
 **Spark version:** [4.1.3-v3](./spark.md)
-**Iceberg version:** 1.9.0-iomete-5
+**Iceberg version:** 1.11.0-iomete-7
 
 </Release>
 
@@ -199,7 +372,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </BugFixes>
 
 **Spark version:** [3.5.7-v7](./spark.md)
-**Iceberg version:** 1.9.0-iomete-5
+**Iceberg version:** 1.9.0-iomete-4
 
 </Release>
 
@@ -509,7 +682,28 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </Deprecations>
 
       **Spark version:** [3.5.7-v7](./spark.md)
-      **Iceberg version:** 1.9.0-iomete-5
+      **Iceberg version:** 1.9.0-iomete-4
+
+</Release>
+
+<Release version="3.19.2" date="November 23, 2026">
+  <Improvements>
+    - **Gateway Rate Limiting**: Requests with no credential now have their own rate-limit pool, so anonymous traffic can no longer use up signed-in users' allowance.
+      - Set these limits under `services.gateway.rateLimit.unauthenticated` (`rate`, `burst`, `zoneSize`).
+      - The defaults (`250r/s`, burst `250`) match the existing shared limit, so upgrades change nothing.
+      - Anonymous requests are counted per caller IP address. Behind a proxy or load balancer, that is the proxy's address, so all anonymous traffic through it shares one allowance.
+    - **Platform Security Updates**: Resolved critical and high-severity CVEs in the third-party libraries used by the IOMETE backend services, and in the console, gateway, rate limiter, socket, Hive Metastore, Typesense, Spark Operator, Spark submit service, job orchestrator, job orchestrator metrics exporter, event stream loader, Arrow Flight proxy and Jupyter notebook images. No change to features, APIs or configuration.
+      - The Spark submit service image is now set with `services.sparkOperator.submitService.imageVersion`, which defaults to `1.0.8`.
+      - The `spark-version` label that the Spark submit service sets on driver pods now reads `3.5.9`, instead of `3.5.7-IOMETE`. If you select pods by this label, update your selectors.
+  </Improvements>
+
+  <BugFixes>
+    - **Gateway Rate Limiting**: Fixed JDBC and Spark Connect users being rate-limited because of another busy user. Each JDBC session, Spark Connect token, personal access token and browser session now gets its own allowance.
+    - **Arrow Flight Proxy**: Credentials no longer appear in the proxy logs, and Spark errors are no longer reported as the compute being unreachable. This applies only when `features.sparkProxyForArrowFlight.enabled` is on.
+  </BugFixes>
+
+      **Spark version:** [3.5.9-v1](./spark.md)
+      **Iceberg version:** 1.12.0-iomete-3
 
 </Release>
 
@@ -580,7 +774,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </Deprecations>
 
       **Spark version:** [3.5.7-v7](./spark.md)
-      **Iceberg version:** 1.9.0-iomete-5
+      **Iceberg version:** 1.9.0-iomete-4
 
 </Release>
 
@@ -623,7 +817,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </BugFixes>
 
       **Spark version:** [3.5.7-v6](./spark.md)
-      **Iceberg version:** 1.9.0-iomete-5
+      **Iceberg version:** 1.9.0-iomete-4
 
 </Release>
 
@@ -671,7 +865,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </BugFixes>
 
       **Spark version:** [3.5.7-v4](./spark.md), [3.5.5-v16](./spark.md)
-      **Iceberg version:** 1.9.0-iomete-5
+      **Iceberg version:** 1.9.0-iomete-4 (Spark 3.5.7-v4), 1.9.3-iomete (Spark 3.5.5-v16)
 
 </Release>
 

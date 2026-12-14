@@ -1,3 +1,5 @@
+@use "../lists" as *;
+
 :root {
   --doc-item-container-width: 48rem;
 }
@@ -30,6 +32,13 @@
     max-width: 69rem;
     flex-grow: 1;
     min-width: 0;
+  }
+
+  // Docs home (docs/getting-started/home.mdx) only: a narrower column, so the
+  // trial banner and the pagination line up with the home sections, which
+  // fill it. Docusaurus puts the doc id on <html>, which scopes it to this page.
+  @at-root html[class~="docs-doc-id-getting-started/home"] & [class*="docItemContainer_"] {
+    max-width: 830px;
   }
 
   [class*="docMainContainer_"] {
@@ -86,5 +95,15 @@
   [class^="docItemCol_"] {
     margin-inline-start: auto;
     margin-inline-end: auto;
+  }
+
+  // Lists in a doc page's text: the same ruled rows as blog posts.
+  .theme-doc-markdown {
+    --list-ink: var(--text-primary);
+    --list-line: var(--border-primary);
+    // The page's line height (1.6) at the root font size.
+    --list-lh: 1.6rem;
+
+    @include ruled-lists;
   }
 }

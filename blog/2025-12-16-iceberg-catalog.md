@@ -4,7 +4,12 @@ description: A beginner-friendly look at Iceberg's consistency model, why immuta
 slug: apache-iceberg-acid-transactions-catalog
 authors: rocco
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/structure-2.png
+topic: iceberg
+format: deep-dive
+cover:
+  theme: reef
+  big: "ACID transactions"
+  caption: "Apache Iceberg"
 date: 12/16/2025
 last_update:
   date: 2026-06-07
@@ -103,8 +108,6 @@ Iceberg’s approach to transactions is deceptively simple: instead of coordinat
 This design allows many writers to operate concurrently, while readers always see a consistent snapshot of the data. If two writers race, only one metadata update succeeds; the other retries based on the new state. Atomicity, consistency, isolation, and durability emerge from this pattern without requiring all reads and writes to go through a central service.
 
 In this article, we intentionally simplified the model using [copy-on-write](/blog/iceberg-copy-on-write-deep-dive) and avoided optimizations such as manifest pruning, incremental updates, and deletes. In the next article, we’ll make this concrete by walking through a hands-on example, inspecting the actual Iceberg files on disk, and seeing how these concepts play out in practice.
-
-## Frequently Asked Questions
 
 <FAQSection faqs={[
   {

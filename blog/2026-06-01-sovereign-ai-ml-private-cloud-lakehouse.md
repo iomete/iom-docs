@@ -3,9 +3,14 @@ title: "Sovereign AI: Run ML on a Private-Cloud Lakehouse"
 description: "Sovereign AI keeps model training and ML on your private cloud. Here is how to run feature engineering, training, and notebooks on a self-hosted lakehouse."
 slug: sovereign-ai-ml-private-cloud-lakehouse
 tags2: [Technical, Company]
+topic: ai
+format: guide
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: apricot
+  big: "Sovereign AI"
+  caption: "ML on a private-cloud lakehouse"
 last_update:
   date: 2026-06-07
 ---
@@ -67,8 +72,6 @@ When governance lives in the platform, you do not re-implement it per ML tool. T
 This is not theoretical at scale. Dell Technologies consolidated analytics, ML, and streaming onto a single IOMETE lakehouse – 70,000 vCPUs across 20+ PB, spanning 4 data centers and 14 production clusters, multi-tenant and multi-region, in production for over two years. The same architecture runs in air-gapped government and central-banking environments where sending data to a managed AI service was never an option.
 
 For the broader picture, start with the [sovereign data platform pillar](/resources/blog/sovereign-data-platform-private-cloud-ai); for the infrastructure underneath, see the [self-hosted data platform architecture](/resources/blog/self-hosted-data-platform-private-cloud-architecture).
-
-## FAQ
 
 <FAQSection faqs={[
   {
