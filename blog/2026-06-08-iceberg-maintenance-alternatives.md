@@ -17,7 +17,7 @@ cover:
   caption: "Open source to fully managed"
 date: 06/08/2026
 last_update:
-  date: 2026-07-20
+  date: 2026-12-14
 ---
 
 import Img from '@site/src/components/Img';
@@ -168,7 +168,7 @@ The tradeoff is maturity. These are newer products with less production history 
 
 ### Ryft
 
-[Ryft](https://docs.ryft.io/) is a dedicated Iceberg table management platform focused on the full maintenance lifecycle: compaction, snapshot expiry, orphan cleanup, manifest optimization, and data reordering based on observed query patterns.
+Ryft is a dedicated Iceberg table management platform focused on the full maintenance lifecycle: compaction, snapshot expiry, orphan cleanup, manifest optimization, and data reordering based on observed query patterns.
 
 The important idea is that maintenance is not just schedule-based.
 
@@ -176,7 +176,7 @@ Ryft watches how tables are actually used. It looks at query and ingestion patte
 
 Its positioning is also intentionally broad. Ryft is engine-agnostic, catalog-agnostic, and multi-cloud. If your stack spans [Spark](https://spark.apache.org/), [Trino](https://trino.io/), [Snowflake](https://www.snowflake.com/en/), and [Athena](https://aws.amazon.com/athena/), Ryft is one of the few options that does not force you to pick a side.
 
-The caveat is that it is still early as a company. The scope is ambitious, and the multi-engine approach addresses a real gap, but teams should validate operational maturity before treating it like established infrastructure.
+The caveat is availability. [Cyera acquired Ryft](https://www.cyera.com/press-releases/cyera-acquires-ryft-to-extend-its-agentic-ai-security-platform) in April 2026 to fold it into its AI security platform, and the standalone Ryft site is no longer online. Check with Cyera whether Ryft is still sold as a separate Iceberg maintenance product before you plan around it.
 
 ### LakeOps
 
@@ -250,5 +250,5 @@ We will go deeper into the engineering behind that system in our next post.
 - [Starburst Enterprise Data Maintenance](https://docs.starburst.io/latest/data-engineering/data-maintenance.html): self-hosted scheduled maintenance with cron expressions
 
 #### Engine-Agnostic Platforms
-- [Ryft](https://docs.ryft.io/): workload-aware Iceberg table management platform
+- [Ryft](https://www.cyera.com/press-releases/cyera-acquires-ryft-to-extend-its-agentic-ai-security-platform): workload-aware Iceberg table management platform (acquired by Cyera, April 2026)
 - [LakeOps](https://lakeops.dev/): data lake control plane with Rust-based compaction engine

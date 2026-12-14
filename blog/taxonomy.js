@@ -60,7 +60,7 @@ const series = [
 const coverThemes = ["white", "stone", "lake", "apricot", "racing", "reef", "geode", "dark"];
 const coverSizes = ["xl", "lg", "md", "sm", "xs"];
 
-// Posts shown in the "Pinned by the team" stage (`pinned: 1` … `pinned: 4`).
-const pinnedSlots = 4;
+// Posts shown in the "Pinned by the team" carousel (`pinned: 1` … `pinned: 3`).
+const pinnedSlots = 3;
 
 module.exports = { topics, formats, series, coverThemes, coverSizes, pinnedSlots };

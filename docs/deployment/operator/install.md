@@ -3,11 +3,11 @@ title: Installing the IOMETE Operator
 sidebar_label: Install
 description: Install the IOMETE Operator on Kubernetes or Red Hat OpenShift, verify the installation, reach the console and remove the operator.
 last_update:
-  date: 12/09/2026
+  date: 12/11/2026
   author: Abhishek Pathania
 ---
 
-This page takes you from an empty cluster to a running IOMETE console: you install the operator, create a data plane from one custom resource, check that it came up and expose the console to your users. Before you start, prepare the database, object storage and cluster capacity listed in [Prerequisites](./prerequisites.md).
+This page takes you from an empty cluster to a running IOMETE console: you install the operator, create a data plane from one custom resource, check that it came up and expose the console to your users. Before you start, prepare the registry access, database, object storage and cluster capacity listed in [Prerequisites](./prerequisites.md).
 
 ## Installing on Kubernetes
 
@@ -15,12 +15,12 @@ On Kubernetes, you install the operator from the `install.yaml` file published f
 
 - Kubernetes 1.31 or later, and cluster-admin access to it.
 - `kubectl` pointing at that cluster, and Helm to check the installation afterwards.
-- Network access to GitHub and to the IOMETE registry, `iomete.azurecr.io`. The operator image allows anonymous pulls, so the operator needs no image pull Secret. For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
+- Network access to GitHub and to the IOMETE registries, `iomete.azurecr.io` and `iometerelease.azurecr.io`. The operator image comes from `iomete.azurecr.io` and allows anonymous pulls, so the operator needs no image pull Secret. The data plane needs the pull token from your IOMETE license, as described in [Registry Access](./prerequisites.md#registry-access). For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
 
-1. **Apply `install.yaml`.** The [iomete-artifacts repository](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator) lists the released versions. This example installs 1.0.0; set `OPERATOR_VERSION` to the latest release:
+1. **Apply `install.yaml`.** The [iomete-artifacts repository](https://github.com/iomete/iomete-artifacts/tree/main/iomete-operator) lists the released versions. This example installs 1.1.0; set `OPERATOR_VERSION` to the latest release:
 
    ```shell
-   export OPERATOR_VERSION="1.0.0"
+   export OPERATOR_VERSION="1.1.0"
 
    kubectl apply --filename "https://raw.githubusercontent.com/iomete/iomete-artifacts/main/iomete-operator/${OPERATOR_VERSION}/install.yaml"
    ```
@@ -94,7 +94,24 @@ On Red Hat OpenShift, you install the operator from the software catalog (Operat
 
 You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec` takes the values of the `iomete-data-plane-enterprise` Helm chart, listed on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise) (for the chart version of each operator release, see [Versions in Each Operator Release](./index.md#versions-in-each-operator-release)). The minimal resource below installs a data plane in the `iomete-system` namespace. For a complete example and the values the operator sets for you, see [Configuration](./configuration.md).
 
-1. **Create the credential Secrets** in the data plane namespace you created in [Namespaces](./prerequisites.md#namespaces). Anyone who can read the custom resource can read the values in it, so keep passwords and keys in Secrets and reference them from the resource:
+1. **Create the registry pull Secret** in the data plane namespace you created in [Namespaces](./prerequisites.md#namespaces), unless you added the token to the OpenShift global pull secret as described in [Adding the Token to the Global Pull Secret](../openshift.md#adding-the-token-to-the-global-pull-secret). In that case, skip this step and leave `docker` out of the resource below. The Secret holds the pull token that comes with your IOMETE license. Read the token first. Paste it and press Enter: `read -rs` shows no prompt and doesn't echo the token, so it stays out of your shell history:
+
+   ```shell
+   read -rs IOMETE_REGISTRY_TOKEN
+   ```
+
+   Then create the Secret in the data plane namespace and in every namespace you list in `spec.namespaces`, because Spark pods there pull their images with it, and remove the token from the shell. Leave out `<spark-namespace>` if you list none:
+
+   ```shell
+   for namespace in iomete-system <spark-namespace>; do
+     kubectl create secret docker-registry iomete-pull-secret --namespace "$namespace" \
+       --docker-server=iometerelease.azurecr.io --docker-username=customer-licensed \
+       --docker-password="$IOMETE_REGISTRY_TOKEN"
+   done
+   unset IOMETE_REGISTRY_TOKEN
+   ```
+
+2. **Create the credential Secrets** in the same namespace. Anyone who can read the custom resource can read the values in it, so keep passwords and keys in Secrets and reference them from the resource:
 
    ```shell
    kubectl create secret generic iomete-db-credentials --namespace iomete-system \
@@ -107,7 +124,7 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
 
    The admin credentials create the IOMETE databases, and the services use the user credentials at runtime. `iomete-s3-credentials` is only for S3-compatible storage with access keys, so skip it for Amazon S3 with an IAM role.
 
-2. **Write the custom resource.** Save this as `data-plane.yaml`:
+3. **Write the custom resource.** Save this as `data-plane.yaml`:
 
    ```yaml title="data-plane.yaml"
    apiVersion: charts.iomete.com/v1
@@ -146,6 +163,9 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
          secretKeySecret:
            name: iomete-s3-credentials
            key: secret-key
+     docker:
+       imagePullSecrets:
+         - name: iomete-pull-secret
    ```
 
    Replace:
@@ -158,7 +178,7 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
 
    This storage block fits S3-compatible storage (`s3_compatible`) and Dell ECS (`dell_ecs`). For Amazon S3, see [Complete Example](./configuration.md#complete-example), which also sets the `cloud` values Amazon S3 needs. For Google Cloud Storage or Azure, see the `storage` values on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
 
-3. **Apply the resource:**
+4. **Apply the resource:**
 
    ```shell
    kubectl apply --filename data-plane.yaml

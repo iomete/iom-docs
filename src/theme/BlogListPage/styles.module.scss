@@ -271,75 +271,103 @@ $phone: 640px;
 
 /* ---------- Pinned ---------- */
 
+// The carousel runs the full width of the window, past the 1440px site
+// wrapper. `100vw` counts the scrollbar, so clip the few pixels it would
+// otherwise add as sideways scroll. `clip` (not `hidden`) leaves the sticky
+// navbar working.
+:global(#__docusaurus):has(.Pinned) {
+  overflow-x: clip;
+}
+
 .Pinned {
+  // The middle card: the content width on a desktop, narrower below so the
+  // neighbours still show at both edges.
+  --pin-w: min(1232px, 100% - 192px);
+  --pin-gap: 24px;
+
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 24px;
-  border-radius: 4px;
-  background: var(--bl-panel);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  overflow: clip;
   color: var(--bl-panel-text);
 
+  @media (max-width: $tablet) {
+    --pin-w: min(560px, 100% - 112px);
+    --pin-gap: 16px;
+  }
   @media (max-width: $phone) {
-    padding: 20px;
+    --pin-w: calc(100% - 40px);
+    --pin-gap: 12px;
   }
 }
 .PinnedHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  box-sizing: border-box;
+  width: var(--pin-w);
+  margin: 0 auto;
+}
 
-  .Eyebrow {
-    margin: 0;
-  }
+// The neighbours fade out towards the window's edges: solid where they meet
+// the middle card, gone at the wall.
+.Viewport {
+  --pin-side: calc((100% - var(--pin-w)) / 2);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--pin-side),
+    #000 calc(100% - var(--pin-side)),
+    transparent
+  );
 }
-.PinnedNav {
+
+// Every card sits in the same grid cell, so the track is as tall as the
+// tallest one, and is moved sideways by its distance from the middle.
+.Track {
+  display: grid;
+  width: var(--pin-w);
+  margin: 0 auto;
+  touch-action: pan-y;
+}
+.Slide {
+  grid-area: 1 / 1;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  min-width: 0;
+  transform: translateX(calc(var(--pin-offset) * (100% + var(--pin-gap))));
+  transition: transform 0.6s cubic-bezier(0.3, 0, 0.1, 1);
 }
-.PinnedCount {
-  padding-right: 8px;
-}
-.Arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--bl-ink);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--bl-ink);
-  font: inherit;
+.SlideOff {
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s;
 
-  &:hover {
-    background: var(--bl-solid);
-    color: var(--bl-solid-ink);
+  // The whole card is the target; nothing inside it takes the click.
+  .Stage {
+    pointer-events: none;
   }
 }
 
 .Stage {
+  flex: 1 1 auto;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 32px;
-  align-items: start;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--bl-panel-line);
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bl-panel);
 
   @media (max-width: $tablet) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    grid-template-rows: auto 1fr;
+    gap: 8px;
   }
 }
 .StageCover {
   display: block;
+  align-self: center;
+  overflow: hidden;
+  border-radius: 4px;
 
   // The cover is a link; keep the site's link hover style off its text.
   &,
@@ -353,6 +381,11 @@ $phone: 640px;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  padding: 20px 20px 20px 0;
+
+  @media (max-width: $tablet) {
+    padding: 12px;
+  }
 }
 .StageMeta {
   display: flex;
@@ -360,47 +393,85 @@ $phone: 640px;
   flex-wrap: wrap;
   gap: 12px;
 }
+.StageTitle,
+.StageExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
 .StageTitle {
   font-size: 36px;
   line-height: 1.2;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 
-  @media (max-width: $phone) {
+  @media (max-width: 1240px) {
     font-size: 28px;
+  }
+  @media (max-width: $phone) {
+    font-size: 24px;
   }
 }
 .StageExcerpt {
-  max-width: 48ch;
-  font-size: 18px;
-  line-height: 1.33;
-  letter-spacing: -0.03em;
+  font-size: 16px;
+  line-height: 1.375;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+
+  @media (max-width: 1240px) and (min-width: #{$tablet + 1px}) {
+    display: none;
+  }
 }
 .StageFoot {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  margin-top: auto;
   padding-top: 8px;
 }
 
-// The stage fades in on each change. Two identical animations, swapped per
-// turn, because re-applying the same one would not restart it.
-@keyframes fade-a {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+// One dash per post. The button is taller than the line it draws, so it is
+// easy to hit.
+.Dashes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.Dash {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.3s;
+
+  &:hover .DashTrack {
+    background: var(--bl-text);
   }
 }
-@keyframes fade-b {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+.DashOn {
+  width: 56px;
+  cursor: default;
 }
-.FadeA {
-  animation: fade-a 0.4s cubic-bezier(0.2, 0, 0.2, 1);
+.DashTrack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bl-line);
+  transition: background-color 0.12s;
 }
-.FadeB {
-  animation: fade-b 0.4s cubic-bezier(0.2, 0, 0.2, 1);
+// Without a running timer the current dash is simply filled.
+.DashOn .DashTrack {
+  background: var(--bl-ink);
+}
+// With one, the dash is a track that fills, a step stronger than the others
+// so the current post still reads while the fill is near empty.
+.DashOn .DashTrack:has(.Progress) {
+  background: color-mix(in srgb, var(--bl-ink) 35%, transparent);
 }
 
 // Time left on the current pinned post. The duration matches DURATION_MS in
@@ -420,112 +491,6 @@ $phone: 640px;
   left: 0;
   background: var(--bl-ink);
   animation: pinned-progress 7s linear forwards;
-}
-
-.PauseBtn {
-  width: auto;
-  padding: 0 10px;
-  // .Arrow resets the font, so restate the mono label here.
-  font-family: $mono;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.Rail {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-
-  @media (max-width: $tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: $phone) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-}
-.Tab {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  overflow: hidden;
-  padding: 8px 8px 12px;
-  border: 1px solid var(--bl-panel-line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--bl-panel-text);
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
-
-  &:hover .TabTitle {
-    color: var(--bl-ink);
-  }
-}
-.TabOn {
-  border-color: var(--bl-ink);
-  background: var(--bl-bg);
-
-  .TabTitle {
-    color: var(--bl-ink);
-  }
-  .TabThumb {
-    opacity: 1;
-  }
-}
-// A 96x54 thumbnail of the post's cover: the cover is laid out 320px wide,
-// where its text is drawn at a readable size, then scaled down to fit.
-.TabThumb {
-  flex: none;
-  display: block;
-  width: 96px;
-  height: 54px;
-  overflow: hidden;
-  border-radius: 2px;
-  opacity: 0.6;
-  transition: opacity 0.2s;
-}
-.TabThumbInner {
-  display: block;
-  width: 320px;
-  transform: scale(0.3);
-  transform-origin: 0 0;
-}
-.TabText {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding-top: 2px;
-}
-.TabMeta {
-  display: flex;
-  gap: 8px;
-}
-.TabNumber {
-  color: var(--bl-ink);
-}
-.TabTitle {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.375;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  transition: color 0.12s;
-}
-.TabTrack {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  background: var(--bl-panel-line);
 }
 
 /* ---------- All posts ---------- */
@@ -1098,9 +1063,5 @@ $phone: 640px;
 @media (prefers-reduced-motion: reduce) {
   .Page * {
     transition: none !important;
-  }
-  .FadeA,
-  .FadeB {
-    animation: none;
   }
 }

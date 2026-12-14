@@ -14,7 +14,7 @@ interface PinnedPost {
   image: string | null;
 }
 
-/** The home page has room for three; the blog index shows every slot. */
+/** The home page has room for three, which is every pinned slot. */
 const SHOWN = 3;
 
 /**

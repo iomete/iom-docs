@@ -7,7 +7,6 @@ authors: aytan
 tags2: [Announcement, Company]
 topic: company
 format: company
-pinned: 4
 date: 12/05/2025
 cover:
   theme: dark
