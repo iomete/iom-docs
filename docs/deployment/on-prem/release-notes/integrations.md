@@ -19,7 +19,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 | Airflow | [`iomete-airflow-plugin`](https://pypi.org/project/iomete-airflow-plugin/) | 4.0.0 | Airflow `>=3.3.0,<4.0.0`; Python 3.11–3.13 | [Open](../../../integrations/airflow/getting-started.mdx) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/iomete-airflow-plugin) |
 | Tableau | [`tableau-connector`](https://github.com/iomete/iomete-integrations/releases?q=tableau-connector) | 0.1.0 | Tableau Desktop and Server 2024.2 and later | [Open](../../../integrations/bi/tableau/arrow-flight.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/tableau-connector) |
 | Power BI and Arrow Flight SQL ODBC | [`iomete-odbc-connector`](https://github.com/iomete/iomete-artifacts) | 24.0.0-iomete.3 | Power BI Desktop and on-premises data gateway on Windows x64 | [Open](../../../integrations/bi/power-bi/arrow-flight.md) | Closed source |
-| Arrow Flight SQL JDBC | [`flight-sql-jdbc-driver`](https://github.com/iomete/iomete-artifacts) | 19.0.0-iomete.12 | Java 11 or later; Spark `TBD` or later (`TBD` on Spark 3.5); Tableau Desktop and Server 2024.2 or later | [Open](/user-guide/driver/arrow-flight-jdbc-driver) | Closed source |
+| Arrow Flight SQL JDBC | [`flight-sql-jdbc-driver`](https://github.com/iomete/iomete-artifacts) | 19.0.0-iomete.12 | Java 11 or later; Spark `4.2.1-v2` or later (`3.5.9-v2` on Spark 3.5); Tableau Desktop and Server 2024.2 or later | [Open](/user-guide/driver/arrow-flight-jdbc-driver) | Closed source |
 
 ---
 
@@ -32,7 +32,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
   </BugFixes>
 
   <BreakingChanges>
-    - **Spark `TBD` or later required for timestamp parameters**: On a Spark compute cluster, upgrade Spark to `TBD` or later (`TBD` or later on Spark 3.5) before this driver. With earlier Spark versions, a timestamp parameter anywhere except a plain `INSERT ... VALUES (?, ...)` is read 1000 times too large: `WHERE col = ?` matches no rows, range filters match the wrong rows (also in `DELETE` and `UPDATE`), and a multi-row `INSERT` or an `UPDATE` stores a wrong value. Doris is not affected.
+    - **Spark `4.2.1-v2` or later required for timestamp parameters**: On a Spark compute cluster, upgrade Spark to `4.2.1-v2` or later (`3.5.9-v2` or later on Spark 3.5) before this driver. With earlier Spark versions, a timestamp parameter anywhere except a plain `INSERT ... VALUES (?, ...)` is read 1000 times too large: `WHERE col = ?` matches no rows, range filters match the wrong rows (also in `DELETE` and `UPDATE`), and a multi-row `INSERT` or an `UPDATE` stores a wrong value. Doris is not affected.
     - **Different values with an offset session time zone**: `getString` and `getObject` with `LocalDateTime`, `OffsetDateTime` or `ZonedDateTime` now return the session's local time instead of UTC. If you adjusted for the old UTC value, remove that adjustment when you upgrade.
   </BreakingChanges>
 </Release>
@@ -44,7 +44,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
   <BreakingChanges>
     - **Different values outside UTC**: Clients not in UTC, including Tableau, now see the correct values, which differ from what earlier drivers showed. If you adjusted for the old offset in queries, reports or code, remove that adjustment when you upgrade.
-    - **Spark `TBD` or later required for parameters on `TIMESTAMP` columns**: On a Spark compute cluster, a timestamp parameter on a `TIMESTAMP` column needs Spark `TBD` or later (`TBD` or later on Spark 3.5). With earlier Spark versions, such a parameter anywhere except a plain `INSERT ... VALUES (?, ...)` is read 1000 times too large: `WHERE col = ?` matches no rows, range filters match the wrong rows (also in `DELETE` and `UPDATE`), and a multi-row `INSERT` or an `UPDATE` stores a wrong value. `TIMESTAMP_NTZ` columns and Doris are not affected.
+    - **Spark `4.2.1-v2` or later required for parameters on `TIMESTAMP` columns**: On a Spark compute cluster, a timestamp parameter on a `TIMESTAMP` column needs Spark `4.2.1-v2` or later (`3.5.9-v2` or later on Spark 3.5). With earlier Spark versions, such a parameter anywhere except a plain `INSERT ... VALUES (?, ...)` is read 1000 times too large: `WHERE col = ?` matches no rows, range filters match the wrong rows (also in `DELETE` and `UPDATE`), and a multi-row `INSERT` or an `UPDATE` stores a wrong value. `TIMESTAMP_NTZ` columns and Doris are not affected.
   </BreakingChanges>
 </Release>
 

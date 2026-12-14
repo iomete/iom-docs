@@ -33,9 +33,9 @@ and `<release>` is the IOMETE release number
 
 ## Spark Version Requirements
 
-Driver **19.0.0-iomete.12** and later need Spark **`TBD`** or later (**`TBD`** or later on Spark 3.5) for timestamp parameters. With an earlier Spark version, a timestamp parameter is read with the wrong value, so `WHERE col = ?` matches no rows. Doris is not affected.
+Driver **19.0.0-iomete.12** and later need Spark **`4.2.1-v2`** or later (**`3.5.9-v2`** or later on Spark 3.5) for timestamp parameters. With an earlier Spark version, a timestamp parameter is read with the wrong value, so `WHERE col = ?` matches no rows. Doris is not affected.
 
-- **Upgrade Spark first, then the driver.** Spark `TBD` and later work with every driver version, including earlier IOMETE drivers and the standard Apache Arrow driver.
+- **Upgrade Spark first, then the driver.** Spark `4.2.1-v2` and `3.5.9-v2` and later work with every driver version, including earlier IOMETE drivers and the standard Apache Arrow driver.
 - **Earlier drivers keep working with earlier Spark versions** as they did before.
 
 ## Query Timeout
