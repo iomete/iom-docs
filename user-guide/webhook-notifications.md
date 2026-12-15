@@ -62,7 +62,7 @@ Any `https://` URL that accepts a `POST` with a JSON body. By default it must re
 
 <Img src="/img/guides/webhooks/webhooks-create-slack.png" alt="Create webhook drawer with Slack selected, a name and URL filled in, and a Test message delivered confirmation" maxWidth="560px" />
 
-A Generic test sent before you click **Create** is not signed, because the signing secret does not exist yet. To check your signature code, send a test from the saved webhook. Test messages are limited to about 10 a minute for each user in a domain.
+A Generic test sent before you click **Create** has no signature, because the signing secret does not exist yet, so a receiver that checks signatures rejects it. After creating, open the webhook and click **Send test message** to send a signed one. You can send about 10 test messages a minute. After that, wait a minute and try again.
 
 For a **Generic** webhook, IOMETE shows a signing secret once, right after you click **Create**. Copy it to your receiver now. You need it to [verify requests](#verifying-generic-webhook-requests).
 
