@@ -3,7 +3,7 @@ title: Webhook Notifications
 description: Send Spark job and compute alerts to Slack, Microsoft Teams, PagerDuty or your own HTTPS endpoint, verify signed requests and check webhook delivery status.
 sidebar_label: Webhooks
 last_update:
-  date: 11/03/2026
+  date: 12/15/2026
   author: Maksym Kryvchun
 ---
 
@@ -19,7 +19,9 @@ Webhooks send job and compute alerts to a Slack channel, a Microsoft Teams chann
 | **Generic** | Signed JSON to any HTTPS URL | Your own services, other on-call tools, automation |
 
 :::info Who can do what
-Domain owners and domain managers add and change webhooks. Every domain member can see them and subscribe jobs and computes to them.
+Domain owners and domain managers add and change webhooks. Every domain member can see them.
+
+To subscribe a job to a webhook, you need permission to create Spark jobs in the domain. To change or remove a job's subscription, you need permission to update that job. To subscribe a compute, you need permission to update that compute.
 :::
 
 ## Getting a Webhook URL
@@ -59,6 +61,8 @@ Any `https://` URL that accepts a `POST` with a JSON body. By default it must re
 4. Click **Create**.
 
 <Img src="/img/guides/webhooks/webhooks-create-slack.png" alt="Create webhook drawer with Slack selected, a name and URL filled in, and a Test message delivered confirmation" maxWidth="560px" />
+
+A Generic test sent before you click **Create** has no signature, because the signing secret does not exist yet, so a receiver that checks signatures rejects it. After creating, open the webhook and click **Send test message** to send a signed one. You can send about 10 test messages a minute. After that, wait a minute and try again.
 
 For a **Generic** webhook, IOMETE shows a signing secret once, right after you click **Create**. Copy it to your receiver now. You need it to [verify requests](#verifying-generic-webhook-requests).
 
