@@ -3,7 +3,7 @@ title: Webhook Notifications
 description: Send Spark job and compute alerts to Slack, Microsoft Teams, PagerDuty or your own HTTPS endpoint, verify signed requests and check webhook delivery status.
 sidebar_label: Webhooks
 last_update:
-  date: 11/03/2026
+  date: 12/15/2026
   author: Maksym Kryvchun
 ---
 
@@ -19,7 +19,9 @@ Webhooks send job and compute alerts to a Slack channel, a Microsoft Teams chann
 | **Generic** | Signed JSON to any HTTPS URL | Your own services, other on-call tools, automation |
 
 :::info Who can do what
-Domain owners and domain managers add and change webhooks. Every domain member can see them and subscribe jobs and computes to them.
+Domain owners and domain managers add and change webhooks. Every domain member can see them.
+
+To subscribe a job to a webhook, you need permission to create Spark jobs in the domain. To change or remove a job's subscription, you need permission to update that job. To subscribe a compute, you need permission to update that compute.
 :::
 
 ## Getting a Webhook URL
@@ -57,6 +59,8 @@ Any `https://` URL that accepts a `POST` with a JSON body. By default it must re
 2. Pick the **Type**, enter a **Name**, and paste the **Webhook URL**. For PagerDuty, paste the **Integration key** instead.
 3. Click **Send test message**. A green **Test message delivered** box means the URL works.
 4. Click **Create**.
+
+A Generic test sent before you click **Create** is not signed, because the signing secret does not exist yet. To check your signature code, send a test from the saved webhook. Test messages are limited to about 10 a minute for each user in a domain.
 
 <Img src="/img/guides/webhooks/webhooks-create-slack.png" alt="Create webhook drawer with Slack selected, a name and URL filled in, and a Test message delivered confirmation" maxWidth="560px" />
 
