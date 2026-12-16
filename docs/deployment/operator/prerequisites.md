@@ -3,8 +3,8 @@ title: Prerequisites for the IOMETE Operator
 sidebar_label: Prerequisites
 description: Prepare registry access, cluster capacity, PostgreSQL, object storage and namespaces before you install the IOMETE Operator.
 last_update:
-  date: 12/11/2026
-  author: Abhishek Pathania
+  date: 12/16/2026
+  author: Maksym Kryvchun
 ---
 
 Before you install the IOMETE Operator, prepare access to the IOMETE registry, the cluster capacity, the PostgreSQL database, the object storage and the namespaces the data plane runs in. The operator creates none of them, and the data plane doesn't start until all of them are in place.
@@ -17,7 +17,7 @@ The operator runs on Kubernetes and Red Hat OpenShift. See [Supported Platforms]
 
 - **Cluster-admin access.** Installing the operator adds a custom resource definition and cluster RBAC, and each data plane adds the Spark CRDs and a cluster-wide Spark mutating webhook.
 - **Access to the IOMETE image registries.** The operator image comes from `iomete.azurecr.io`, which allows anonymous pulls, so installing the operator needs no credentials. The data plane images come from the license-gated registry `iometerelease.azurecr.io`, as described in [Registry Access](#registry-access). For a cluster without internet access, see [Air-Gapped Installation](./air-gapped.md).
-- **A way to expose the console over HTTPS,** with DNS and TLS for its hostname. The data plane creates no Ingress, Route or VirtualService, so you add one yourself, such as an Istio Gateway ([Configure Ingress](../configure-ingress.md)), a Kubernetes Ingress or an OpenShift Route. See [Accessing the Console](./install.md#accessing-the-console) and, for your own domain, [Configure Custom DNS](../configure-custom-dns.md).
+- **A way to expose the console over HTTPS,** with DNS and TLS for its hostname. The data plane creates no Ingress, Route or VirtualService, so you add one yourself, such as an Istio Gateway ([Configure Ingress](../configure-ingress.md)), a Kubernetes Ingress or an OpenShift Route. See [Accessing the Console](./install.md#accessing-the-console) and, for your own domain, [Configure Custom DNS](../configure-custom-dns.md). Any load balancer or ingress in front of IOMETE must allow requests of at least the larger of `services.gateway.logDownloadTimeout` and `services.gateway.crossPlaneTimeout`, 300 seconds by default, and 3600 seconds is recommended. See [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts).
 
 ## Registry Access
 

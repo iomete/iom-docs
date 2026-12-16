@@ -3,8 +3,8 @@ title: Installing the IOMETE Operator
 sidebar_label: Install
 description: Install the IOMETE Operator on Kubernetes or Red Hat OpenShift, verify the installation, reach the console and remove the operator.
 last_update:
-  date: 12/11/2026
-  author: Abhishek Pathania
+  date: 12/16/2026
+  author: Maksym Kryvchun
 ---
 
 This page takes you from an empty cluster to a running IOMETE console: you install the operator, create a data plane from one custom resource, check that it came up and expose the console to your users. Before you start, prepare the registry access, database, object storage and cluster capacity listed in [Prerequisites](./prerequisites.md).
@@ -281,7 +281,7 @@ spec:
                   number: 80
 ```
 
-Replace `<ingress-class>` with your controller's IngressClass, `<iomete.example.com>` with the console hostname and `<tls-secret>` with a TLS Secret in `iomete-system` that holds the certificate for that hostname. ingress-nginx ends a request that gets no response within 60 seconds, so longer queries fail with `504 Gateway Timeout`, and the two annotations raise that to an hour. Set them above your longest query, or with another controller, set its equivalent timeout instead. Then apply the Ingress:
+Replace `<ingress-class>` with your controller's IngressClass, `<iomete.example.com>` with the console hostname and `<tls-secret>` with a TLS Secret in `iomete-system` that holds the certificate for that hostname. ingress-nginx ends a request that gets no response within 60 seconds, so longer queries fail with `504 Gateway Timeout`, and the two annotations raise that to an hour. Keep them above your longest query and at least the larger of `services.gateway.logDownloadTimeout` and `services.gateway.crossPlaneTimeout`, 300 seconds by default, or with another controller, set its equivalent timeout instead. See [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts). Then apply the Ingress:
 
 ```shell
 kubectl apply --filename iomete-ingress.yaml
