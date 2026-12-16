@@ -281,7 +281,7 @@ spec:
                   number: 80
 ```
 
-Replace `<ingress-class>` with your controller's IngressClass, `<iomete.example.com>` with the console hostname and `<tls-secret>` with a TLS Secret in `iomete-system` that holds the certificate for that hostname. ingress-nginx ends a request that gets no response within 60 seconds, so longer queries fail with `504 Gateway Timeout`, and the two annotations raise that to an hour. Keep them above your longest query and at 300 seconds or more, or with another controller, set its equivalent timeout instead. See [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts). Then apply the Ingress:
+Replace `<ingress-class>` with your controller's IngressClass, `<iomete.example.com>` with the console hostname and `<tls-secret>` with a TLS Secret in `iomete-system` that holds the certificate for that hostname. ingress-nginx ends a request that gets no response within 60 seconds, so longer queries fail with `504 Gateway Timeout`, and the two annotations raise that to an hour. Keep them above your longest query and at least the larger of `services.gateway.logDownloadTimeout` and `services.gateway.crossPlaneTimeout`, 300 seconds by default, or with another controller, set its equivalent timeout instead. See [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts). Then apply the Ingress:
 
 ```shell
 kubectl apply --filename iomete-ingress.yaml

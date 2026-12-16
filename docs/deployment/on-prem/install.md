@@ -39,7 +39,7 @@ Have the following ready before you start:
   - **Spark workloads:** at least one node with 4 CPU cores and 32GB of RAM for Spark drivers and executors.
 - **Object storage:** Apache Ozone, Dell ECS, IBM Cloud Object Storage, MinIO or any other S3-compatible storage, AWS S3, Azure Blob Storage, or Google Cloud Storage. If you don't have one, see [Apache Ozone deployment](../ozone-deployment.md) or [MinIO deployment](../minio-deployment.md).
 - **PostgreSQL database** for IOMETE metadata. If you don't have one, see [PostgreSQL deployment](../postgresql-deployment.md).
-- **Istio**, to give users access to the IOMETE UI. See [Configure ISTIO Ingress Gateway](../configure-ingress.md). Any load balancer in front of it must allow requests of at least 300 seconds, see [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts).
+- **Istio**, to give users access to the IOMETE UI. See [Configure ISTIO Ingress Gateway](../configure-ingress.md). Any load balancer in front of it must allow requests of at least the larger of `services.gateway.logDownloadTimeout` and `services.gateway.crossPlaneTimeout`, 300 seconds by default, see [Setting Load Balancer Timeouts](../configure-ingress.md#setting-load-balancer-timeouts).
 - **NetworkPolicy enforcement**, if you plan to run Doris computes. See [NetworkPolicy enforcement](../network-policies.md#networkpolicy-enforcement-is-a-prerequisite-for-doris-computes).
 - **Tools:**
   - `kubectl` and `helm`, set up for the target cluster.

@@ -126,9 +126,9 @@ Some IOMETE requests take minutes, such as log downloads, and some connections s
 Set the request or idle timeout on every load balancer and ingress in front of IOMETE:
 
 - **Recommended:** 3600 seconds (1 hour).
-- **Minimum:** 300 seconds (5 minutes), and always above your longest query.
+- **Minimum:** the larger of the data plane settings `services.gateway.logDownloadTimeout` and `services.gateway.crossPlaneTimeout`, which are both 300 seconds (5 minutes) by default. Also keep it above your longest query.
 
-Istio routes have no timeout by default, so with the Istio gateway on this page you only need to check the load balancer in front of Istio. Common settings:
+Istio routes have no timeout by default, so with the Istio gateway on this page you only need to check the load balancer in front of Istio. That includes the cloud load balancer the Istio gateway's `LoadBalancer` Service gets, which you set with annotations on that Service. Common settings:
 
 | Load balancer or ingress | Setting for 3600 seconds | Default |
 | -- | -- | -- |
@@ -136,6 +136,9 @@ Istio routes have no timeout by default, so with the Istio gateway on this page 
 | AWS Application Load Balancer | Connection idle timeout `idle_timeout.timeout_seconds=3600`. With the AWS Load Balancer Controller, use the Ingress annotation `alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=3600` | 60 seconds |
 | Azure Application Gateway | Request time-out `3600` in the backend settings. With the Application Gateway Ingress Controller, use the Ingress annotation `appgw.ingress.kubernetes.io/request-timeout: "3600"` | 20 seconds |
 | Google Cloud Application Load Balancer | Backend service timeout `3600`. On GKE Ingress, set `timeoutSec: 3600` in a BackendConfig and attach it to the Service with the annotation `cloud.google.com/backend-config: '{"default": "<backendconfig-name>"}'` | 30 seconds |
+| Azure Load Balancer (Istio gateway Service) | Service annotation `service.beta.kubernetes.io/azure-load-balancer-tcp-idle-timeout: "60"`, in minutes | 4 minutes |
+| AWS Classic Load Balancer (Istio gateway Service) | Service annotation `service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "3600"` | 60 seconds |
+| AWS Network Load Balancer (Istio gateway Service) | TCP listener attribute `tcp.idle_timeout.seconds=3600`. The default already meets a 300 second minimum | 350 seconds |
 
 For another product, set its request timeout and idle timeout to the same values. To check an Ingress, run `kubectl get ingress <name> --namespace <namespace> --output yaml` and confirm the annotation is there. For a cloud load balancer, confirm the value in its settings.
 
