@@ -3,8 +3,8 @@ title: Private Docker Registry
 sidebar_label: Private Docker Registry
 description: Connect private Docker registries to IOMETE so Spark jobs and other workloads can pull images from Docker Hub, AWS ECR, GCP, DigitalOcean, and Quay.io.
 last_update:
-  date: 06/30/2026
-  author: Valid Akhundov
+  date: 12/16/2026
+  author: Maksym Kryvchun
 ---
 
 import Img from '@site/src/components/Img';
@@ -17,7 +17,7 @@ Navigate to the **Admin Portal**, then open **Docker Settings** in the left side
 
 <Img src="/img/user-guide/docker-registries/docker-registries.png" alt="Docker Registries list" />
 
-Each registry entry shows its **Name**, **Host**, and the Kubernetes **Namespace** it is deployed to.
+Each registry entry shows its **Name**, **Host**, and the Kubernetes **Namespaces** it is deployed to. One registry can serve several namespaces, so you only need to add each registry once.
 
 ## Adding a Registry
 
@@ -31,11 +31,13 @@ Fill in the following fields:
 |-------|-------------|
 | **Name** | A unique identifier for this registry. Cannot be changed after creation. Deleting a registry that is referenced by running or scheduled jobs will make those jobs invalid. |
 | **Host** | The registry server URL (e.g. `docker.io` for Docker Hub). |
-| **Deploy to Kubernetes namespace** | The Kubernetes namespace where the image pull secret will be created. |
+| **Deploy to Kubernetes namespaces** | One or more namespaces, each shown with its data plane. Jobs in these namespaces can use the registry. |
 | **Username** | Your registry account username or access token. |
 | **Password** | Your registry account password or access token. |
 
 Click **Create** to save. The new registry appears in the table immediately.
+
+You can't pick a namespace that already has a registry or image pull secret with the same name. Remove it from that namespace first, or pick other namespaces.
 
 ## Editing a Registry
 
@@ -43,9 +45,15 @@ Click the **⋮** menu on any row and select **Edit**.
 
 <Img src="/img/user-guide/docker-registries/docker-registries-actions.png" alt="Registry row actions menu" />
 
-The edit dialog is pre-filled with the current values. Update any field and click **Save**.
+The edit dialog is pre-filled with the current values.
+
+1. Add or remove namespaces. Jobs in a removed namespace can no longer pull from this registry.
+2. Enter the **Password** again. It is not shown, so you need to retype it each time you save.
+3. Update any other field and click **Save**.
 
 <Img src="/img/user-guide/docker-registries/docker-registries-edit.png" alt="Edit Docker Registry dialog" />
+
+If some namespaces can't be updated, IOMETE still saves the registry and lists the namespaces that failed. Click **Save** again to retry them.
 
 ## Deleting a Registry
 
@@ -58,6 +66,18 @@ This action cannot be undone. Any Spark jobs referencing this registry will fail
 ## Using a Registry in a Spark Job
 
 When creating or editing a Spark job, go to the **Application** section and enter the full image path in the **Docker Image** field. Use the dropdown to the left of that field to select the matching private registry.
+
+The dropdown only lists registries deployed to the job's namespace. If a registry is missing, edit it and add that namespace.
+
+## Merging Registry Copies
+
+Before one registry could serve several namespaces, you may have added the same registry once per namespace. To merge these copies into one:
+
+1. Edit one of the copies, or create a new registry, and add every namespace that needs it.
+2. Point each job that uses an old copy at this registry.
+3. Delete the old copies.
+
+If a namespace holds a copy with the same name as the registry you keep, you can't add that namespace in step 1. After step 3, edit the registry again, add that namespace, and point its jobs at the registry.
 
 ## Registry-Specific Setup
 
