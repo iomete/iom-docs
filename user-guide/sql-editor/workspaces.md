@@ -179,7 +179,7 @@ Each workspace is associated with a specific storage configuration during creati
 
 ## How to Enable Workspaces
 
-From IOMETE 4.0.0, workspaces are always on and the `onboardWorkspaceRas` feature flag is no longer configurable. On 3.x, your platform administrator controls the workspace feature through that flag. To enable it, add the following to the Helm `values.yaml`:
+From IOMETE 4.0.0, workspaces are always on and the `onboardWorkspaceRas` feature flag is no longer configurable. On 3.12.x through 3.19.x, your platform administrator controls the workspace feature through that flag. To enable it, add the following to the Helm `values.yaml`:
 
 ```yaml
 features:

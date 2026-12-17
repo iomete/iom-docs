@@ -163,7 +163,7 @@ These flags control whether entire services or subsystems are deployed at all:
 | Flag | Services Deployed | Default |
 |---|---|---|
 | `eventStream` | iom-event-stream-proxy | `false` |
-| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` in 3.19.x) |
+| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` in 3.19.x GA releases) |
 | `ratelimiter` | iom-ratelimiter | `false` |
 | `jupyterContainers` | jupyter-containers ConfigMap | `true` |
 
@@ -174,7 +174,7 @@ These flags toggle features without adding or removing services:
 | Flag | Effect When Enabled | Default |
 |---|---|---|
 | `arrowFlightConnection` | Arrow Flight connections available for compute clusters | `true` |
-| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` in 3.19.x) |
+| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` in 3.19.x GA releases) |
 | `activityMonitoring` | Query monitoring and resource tracking | `true` |
 | `downloadQueryResults` | SQL query result download in UI | `true` |
 | `caseInsensitiveIcebergIdentifiers` | Iceberg table/database names are case-insensitive | `false` |
@@ -187,7 +187,7 @@ These flags toggle features without adding or removing services:
 | `onboardSparkJobRas` | Resource Access Service for Spark jobs | Always on, not configurable |
 | `onboardWorkspaceRas` | Resource Access Service for SQL workspaces | Always on, not configurable |
 | `onboardNamespaceMappingRas` | Namespace-level access control | Always on, not configurable |
-| `secretsV2` | New secrets management system | `true` (`false` in 3.19.x) |
+| `secretsV2` | New secrets management system | `true` (`false` in 3.19.x GA releases) |
 | `dataAccessAudit` | Data access audit logging | `true` |
 | `icebergMetrics` | Iceberg table metrics sent to event stream | `true` |
 | `ldapGroupInheritance` | LDAP group hierarchy inheritance | `true` |
