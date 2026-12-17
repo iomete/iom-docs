@@ -3,7 +3,7 @@ title: Deployment Architecture
 sidebar_label: Deployment Architecture
 description: Technical reference for IOMETE's Kubernetes deployment topology, complete service inventory, feature flags, and infrastructure configuration.
 last_update:
-  date: 09/30/2026
+  date: 12/17/2026
   author: Abhishek Pathania
 ---
 
@@ -169,7 +169,7 @@ These flags control whether entire services or subsystems are deployed at all:
 | `enableCollaborativeSqlEditor` | iom-collab | `false` |
 | `services.nats.enabled` | NATS cluster | `false` |
 | `eventStream` | iom-event-stream-proxy | `false` |
-| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `false` |
+| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` before 4.0.0) |
 | `ratelimiter` | iom-ratelimiter | `false` |
 | `jupyterContainers` | jupyter-containers ConfigMap | `false` |
 
@@ -180,8 +180,8 @@ These flags toggle features without adding or removing services:
 | Flag | Effect When Enabled | Default |
 |---|---|---|
 | `arrowFlightConnection` | Arrow Flight connections available for compute clusters | `true` |
-| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `false` |
-| `activityMonitoring` | Query monitoring and resource tracking | `false` |
+| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` before 4.0.0) |
+| `activityMonitoring` | Query monitoring and resource tracking | `true` |
 | `downloadQueryResults` | SQL query result download in UI | `true` |
 | `caseInsensitiveIcebergIdentifiers` | Iceberg table/database names are case-insensitive | `false` |
 | `iometeSparkLivenessProbe` | Additional liveness probe on Spark driver pods | `true` |
