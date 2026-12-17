@@ -386,7 +386,7 @@ curl -X GET 'https://your-dataplane.iomete.com/api/v2/domains/your-domain/sdk/sp
 
 **Supported time ranges:** `5m`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h`, `24h`, `2d`, `7d`, `14d`, `30d`
 
-Logs reach back at most 30 days. If a run ended more than 30 days ago, the request fails with status `410` and the message "Logs are no longer available for this run." With the SDK, this raises a `ClientError` with `.status` set to `410`. The configured log backend may keep less, so a run within 30 days can still return no lines.
+Logs go back 30 days at most. If a run ended more than 30 days ago, the request fails with status `410` and the message "Logs are no longer available for this run." In the SDK, that raises a `ClientError` with `.status` set to `410`. Your log backend may keep logs for less time, so a run from the last 30 days can still return no lines.
 
 ### Getting Run Metrics
 
