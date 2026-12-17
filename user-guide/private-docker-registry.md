@@ -37,7 +37,7 @@ Fill in the following fields:
 
 Click **Create** to save. The new registry appears in the table immediately.
 
-If a namespace you add already has a Kubernetes Secret with the registry's name, saving fails with an error that names the namespace. Remove that Secret or pick other namespaces.
+If a namespace you add already has a Kubernetes Secret with the registry's name, IOMETE saves the registry for the namespaces it can update and shows a warning listing the conflicting namespace. If no selected namespace can be updated, nothing is saved and an error names the namespace. Remove the conflicting Secret or pick other namespaces, then save again.
 
 ## Configuring a Registry
 
