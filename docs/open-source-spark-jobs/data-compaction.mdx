@@ -3,8 +3,8 @@ title: Data Compaction Job
 sidebar_label: Data Compaction
 description: Keep Iceberg tables fast by running snapshot expiration, orphan file cleanup, data file compaction, and manifest rewrites on a schedule.
 last_update:
-  date: 10/02/2026
-  author: Maksym Kryvchun
+  date: 12/18/2026
+  author: Vugar Dadalov
 ---
 
 import FlexButton from "@site/src/components/FlexButton";
@@ -23,11 +23,15 @@ Iceberg tables slow down over time as small files, old snapshots, and unused fil
 Tables in other formats, such as Hive or Parquet tables, are skipped.
 
 :::tip
-IOMETE also offers built-in [Table Maintenance](/user-guide/table-maintenance/overview) (beta), which runs these operations automatically when a table needs them. Use either the built-in feature or this job for a given table, not both.
+We recommend IOMETE's built-in [Table Maintenance](/user-guide/table-maintenance/overview) (beta) instead of this job. It runs these operations automatically when a table needs them. Use either the built-in feature or this job for a given table, not both.
 :::
 
-- **Version:** `1.2.14` (see the [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
+- **Version:** `1.2.17` (see the [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/data-compaction-job)
+
+:::warning Use Image 1.2.17 or Newer
+Images older than `1.2.17` fail at start: they change the job's [stats tables](#checking-results) as the job's user, which IOMETE no longer allows. A job keeps the image it was created with, so edit each existing job and set its **Docker image** to `iomete/iomete_data_compaction:1.2.17`, or move its tables to [Table Maintenance](/user-guide/table-maintenance/overview).
+:::
 
 ## Installation
 
@@ -52,7 +56,7 @@ Open **Job Templates** in the sidebar and click <FlexButton label='New job templ
 - **Schedule:** select **Cron** and enter `0 12 * * 0` (every Sunday at 12:00). Use any cron expression that fits your needs. Without a schedule, the job only runs when you start it.
 - **Application type:** `Python`
 - **Docker registry:** `default`
-- **Docker image:** `iomete/iomete_data_compaction:1.2.14` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
+- **Docker image:** `iomete/iomete_data_compaction:1.2.17` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
 - **Main application file:** `local:///app/driver.py`
 
 <Img
@@ -227,6 +231,48 @@ A run can show as successful even when some tables failed, because the job conti
 |---|---|
 | `spark_catalog.iomete_system_db.table_optimisation_run_metrics` | Results of each operation on each table. |
 | `spark_catalog.iomete_system_db.table_optimisation_run_errors` | Tables where an operation failed, with the error. |
+
+Only users with the **Data Security and Audit Manager** or **Read-Only Admin** [admin role](/user-guide/admin-roles), and the data plane's admin user, can read these tables. Other users can't read, change, or drop them, and no data security policy can give them access. The job doesn't need access either: it sends its results to the IOMETE event stream, which writes them.
+
+The job keeps running but its results are lost when:
+
+- The two tables don't exist yet. IOMETE doesn't create them, and the job's user can't. See [Creating the Stats Tables](#creating-the-stats-tables).
+- The internal event stream is turned off (`features.internalEventStream.enabled: false` in the data plane Helm values).
+
+### Creating the Stats Tables
+
+Sign in as the data plane's admin user (`adminUser.username` in the data plane Helm values, `admin` by default) and run these statements once in the SQL Editor. They are the job's own statements, from [`stats_emitter.py`](https://github.com/iomete/iomete-marketplace-jobs/blob/main/data-compaction-job/data_compaction_job/stats_emitter.py):
+
+```sql
+CREATE DATABASE IF NOT EXISTS spark_catalog.iomete_system_db;
+
+CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.table_optimisation_run_metrics (
+  spark_app_id VARCHAR(255),
+  catalog_name VARCHAR(255),
+  database_name VARCHAR(255),
+  table_name VARCHAR(255),
+  operation VARCHAR(50),
+  query STRING,
+  metrics MAP<STRING, STRING>,
+  start_time TIMESTAMP,
+  end_time TIMESTAMP
+)
+PARTITIONED BY (days(start_time))
+TBLPROPERTIES ('commit.retry.num-retries' = '200');
+
+CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.table_optimisation_run_errors (
+  spark_app_id VARCHAR(255),
+  catalog_name VARCHAR(255),
+  database_name VARCHAR(255),
+  table_name VARCHAR(255),
+  operation VARCHAR(50),
+  error STRING,
+  start_time TIMESTAMP,
+  end_time TIMESTAMP
+)
+PARTITIONED BY (days(start_time))
+TBLPROPERTIES ('commit.retry.num-retries' = '200');
+```
 
 ## Running the Job
 

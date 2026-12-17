@@ -2,8 +2,8 @@
 title: Compaction behavior - Copy on Write(COW) vs Merge on Read(MOR)
 description: This documentation provides details on iceberg table compaction behavior for Copy-on-Write (COW) and Merge-on-Read (MOR) tables.
 last_update:
-  date: 06/11/2024
-  author: Alokh Pullanikkatt
+  date: 12/18/2026
+  author: Vugar Dadalov
 ---
 
 import Img from '@site/src/components/Img';
@@ -130,7 +130,7 @@ We can now perform compaction on this table, as we have two snapshots available.
 :::info More details on the configuration available in the compaction job can be found [here.](../open-source-spark-jobs/data-compaction.mdx#configuration)
 :::
 
-The system tables provide detailed insights into the actions taken during compaction.
+The system tables provide detailed insights into the actions taken during compaction. Only Data Security and Audit Managers, Read-Only Admins, and the data plane's admin user can read them (see [Checking Results](../open-source-spark-jobs/data-compaction.mdx#checking-results)).
 
 <Img src="/img/tutorial/compaction-cow-mor/run-metric.png" alt="run-metric"/>
 
