@@ -55,8 +55,6 @@ Knowing which services run (and which are optional) helps you plan resource allo
 | spark-history | Deployment | Always | Spark job history UI |
 | metastore | Deployment | Always | Hive Metastore |
 | typesense | Deployment | Always | Search engine (20Gi PVC) |
-| iom-collab | Deployment | `enableCollaborativeSqlEditor` | Collaborative SQL editing |
-| nats | StatefulSet (3 replicas) | `services.nats.enabled` | JetStream messaging |
 | iom-event-stream | StatefulSet (2 replicas) | Always | Event ingestion + Iceberg writer |
 | iom-event-stream-proxy | Deployment | `eventStream` | Ingestion request routing |
 | prefect-server | Deployment | Always | Workflow orchestration |
@@ -90,7 +88,6 @@ Every request into the platform passes through the Gateway (an Nginx reverse pro
 | `/` (default), `/domains/*`, `/admin/*` | iom-app | HTTP |
 | `/catalogs/` | iom-rest-catalog | HTTP |
 | `/socket.io` | iom-socket | WebSocket |
-| `/collaboration` | iom-collab | WebSocket (feature-flagged) |
 | `/spark-history`, `/spark-ui`, `/monitoring` | iom-core | HTTP |
 | `/sso-proxy` | iom-core | HTTP |
 | `/service/(plugins\|roles\|xusers\|tags)` | iom-identity | HTTP (Ranger admin API) |
@@ -152,13 +149,12 @@ For services that handle variable load, you can turn on Horizontal Pod Autoscali
 | iom-catalog | Yes | Disabled by default |
 | iom-rest-catalog | Yes | Disabled by default |
 | spark-submit-service | Yes | Disabled by default |
-| iom-collab | Yes | Memory-based (85%) primary, CPU (80%) secondary |
 | iom-event-stream-proxy | Yes | Enabled by default (1-4 replicas, 80% CPU) |
 | iom-sql | No | Fixed at 1 replica |
 
 ## Feature Flags
 
-Feature flags control what gets deployed and how the platform behaves. Most live in `values.yaml` under `features:` and reach every service through the `data-plane` secret. A few flags use different paths (noted in the table).
+Feature flags control what gets deployed and how the platform behaves. Most live in `values.yaml` under `features:` and reach every service through the `data-plane` secret.
 
 ### Deployment Flags
 
@@ -166,12 +162,10 @@ These flags control whether entire services or subsystems are deployed at all:
 
 | Flag | Services Deployed | Default |
 |---|---|---|
-| `enableCollaborativeSqlEditor` | iom-collab | `false` |
-| `services.nats.enabled` | NATS cluster | `false` |
 | `eventStream` | iom-event-stream-proxy | `false` |
-| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` before 4.0.0) |
+| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` in 3.19.x) |
 | `ratelimiter` | iom-ratelimiter | `false` |
-| `jupyterContainers` | jupyter-containers ConfigMap | `false` |
+| `jupyterContainers` | jupyter-containers ConfigMap | `true` |
 
 ### Runtime Behavior Flags
 
@@ -180,7 +174,7 @@ These flags toggle features without adding or removing services:
 | Flag | Effect When Enabled | Default |
 |---|---|---|
 | `arrowFlightConnection` | Arrow Flight connections available for compute clusters | `true` |
-| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` before 4.0.0) |
+| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` in 3.19.x) |
 | `activityMonitoring` | Query monitoring and resource tracking | `true` |
 | `downloadQueryResults` | SQL query result download in UI | `true` |
 | `caseInsensitiveIcebergIdentifiers` | Iceberg table/database names are case-insensitive | `false` |
@@ -188,22 +182,20 @@ These flags toggle features without adding or removing services:
 | `icebergRestCatalogStrictMode` | Database must exist before creating tables | `false` |
 | `enforceUniqueIcebergTableLocations` | Tables created without an explicit `LOCATION` get a unique storage directory, so a rename + recreate of the same name can't collide and let `remove_orphan_files` delete a live table's data (tables created with an explicit `LOCATION` are unaffected) | `true` |
 | `priorityClasses` | Spark workloads use PriorityClasses | `false` |
-| `emailNotifications` | Email notifications available | `true` |
-| `sparkJobArchival` | Archival of Spark job history | `false` |
-| `onboardComputeRas` | Resource Access Service for compute clusters | `false` |
-| `onboardSparkJobRas` | Resource Access Service for Spark jobs | `false` |
-| `onboardWorkspaceRas` | Resource Access Service for SQL workspaces | `false` |
-| `onboardNamespaceMappingRas` | Namespace-level access control | `false` |
-| `domainLevelBundleAuthorization` | Domain-level bundle-based authorization | `false` |
-| `secretsV2` | New secrets management system | `false` |
-| `dataAccessAudit` | Data access audit logging | `false` |
+| `sparkJobArchival` | Archival of Spark job history | `true` |
+| `onboardComputeRas` | Resource Access Service for compute clusters | Always on, not configurable |
+| `onboardSparkJobRas` | Resource Access Service for Spark jobs | Always on, not configurable |
+| `onboardWorkspaceRas` | Resource Access Service for SQL workspaces | Always on, not configurable |
+| `onboardNamespaceMappingRas` | Namespace-level access control | Always on, not configurable |
+| `secretsV2` | New secrets management system | `true` (`false` in 3.19.x) |
+| `dataAccessAudit` | Data access audit logging | `true` |
 | `icebergMetrics` | Iceberg table metrics sent to event stream | `true` |
 | `ldapGroupInheritance` | LDAP group hierarchy inheritance | `true` |
 | `identitySoftDelete` | Soft delete for users/groups | `false` |
 | `showExecutorLogs` | Executor logs visible in UI | `true` |
 
-:::warning Prerequisite Chain
-Don't enable `domainLevelBundleAuthorization` until all four RAS flags are active (`onboardComputeRas`, `onboardSparkJobRas`, `onboardWorkspaceRas`, `onboardNamespaceMappingRas`) and you've run the migration script. Skipping this order breaks authorization.
+:::warning Upgrading With RAS Flags Off
+From 4.0.0, the chart always turns on the four `onboard*Ras` flags. If they were off before you upgraded, the console hides existing compute clusters, Spark jobs and namespaces from every user, admins included, until you run the [ras-onboarding job](https://github.com/iomete/iomete-marketplace-jobs/blob/main/ras-onboarding/README.md#upgrading-from-3x-to-40). Nothing is deleted. See the [4.0.0 release notes](./on-prem/release-notes/index.md#v4.0.0).
 :::
 
 ## Storage Configuration
@@ -287,7 +279,7 @@ Depending on your observability stack, you can route logs to one of several back
 If you run [Prometheus](https://prometheus.io/), set `monitoring.enabled` to true. This adds scrape annotations to every service pod. Metrics endpoints differ by framework:
 
 - `/q/metrics` for Quarkus services (Core, Cluster, Identity, SQL, Catalog, REST Catalog)
-- `/metrics` for everything else (Spark Operator, Collab)
+- `/metrics` for everything else (Spark Operator)
 
 ## TLS and TrustStore
 
@@ -340,6 +332,5 @@ Regardless of provider, Spark workload pods include tolerations for dedicated no
 | Spark Operator | [Kubernetes Operator](https://github.com/kubeflow/spark-operator) (Go) |
 | Event ingestion | [Rust](https://rust-lang.org) |
 | Job orchestration | [Prefect](https://www.prefect.io/) (Python) |
-| Messaging | [NATS JetStream](https://nats.io/) |
 | Search | [Typesense](https://typesense.org/) |
 | Rate limiting | [Redis](https://redis.io/) |
