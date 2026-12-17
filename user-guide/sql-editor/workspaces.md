@@ -3,8 +3,8 @@ title: Workspaces
 description: Organize SQL worksheets using workspaces with custom folders, storage backends, and access permissions in the IOMETE SQL Editor.
 sidebar_label: Workspaces
 last_update:
-  date: 09/30/2026
-  author: Mammad Mammadli
+  date: 12/17/2026
+  author: Abhishek Pathania
 ---
 
 import { DotsThreeVertical } from "@phosphor-icons/react";
@@ -179,9 +179,10 @@ Each workspace is associated with a specific storage configuration during creati
 
 ## How to Enable Workspaces
 
-Your platform administrator controls the workspace feature through the `onboardWorkspaceRas` feature flag. To enable it, add the following to the Helm `values.yaml`:
+From IOMETE 4.0.0, workspaces are always on and the `onboardWorkspaceRas` feature flag is no longer configurable. On 3.12.x through 3.19.x, your platform administrator controls the workspace feature through that flag. To enable it, add the following to the Helm `values.yaml`:
 
 ```yaml
-onboardWorkspaceRas:
-  enabled: true
+features:
+  onboardWorkspaceRas:
+    enabled: true
 ```

@@ -4,8 +4,8 @@ title_meta: "IOMETE Architecture: Control Plane, Data Planes, Kubernetes"
 sidebar_label: Architecture
 description: "How IOMETE works on Kubernetes: control plane, data planes, Spark compute, Iceberg storage, catalog and security model, and how the components connect."
 last_update:
-  date: 12/01/2026
-  author: Shahriyar Novruzov
+  date: 12/17/2026
+  author: Abhishek Pathania
 ---
 
 import Img from '@site/src/components/Img';
@@ -193,8 +193,6 @@ All services share a single [PostgreSQL](https://www.postgresql.org/) server. Th
 Several features depend on pushing updates to the browser without a page refresh:
 
 - **Socket Service**: a WebSocket relay that pushes real-time events (health check updates, job status changes) to the console
-- **Collaboration Service**: lets multiple users edit SQL in real time using CRDT-based conflict resolution (optional, feature-flagged)
-- **[NATS](https://nats.io/)**: JetStream messaging for cross-pod synchronization of collaborative editing sessions (optional)
 
 ## Job Orchestration
 

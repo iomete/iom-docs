@@ -3,7 +3,7 @@ title: Scalability
 description: Understand how IOMETE scales across Kubernetes infrastructure, platform services, compute clusters, and storage to handle growing data workloads efficiently.
 sidebar_label: Scalability
 last_update:
-  date: 03/31/2026
+  date: 12/17/2026
   author: Abhishek Pathania
 ---
 
@@ -34,7 +34,6 @@ As your user base or query volume grows, the platform services that handle API r
 | `iom-catalog` | Yes | Disabled | CPU-based |
 | `iom-rest-catalog` | Yes | Disabled | CPU-based |
 | `spark-submit-service` | Yes | Disabled | CPU-based |
-| `iom-collab` | Yes | Disabled | Memory-based (85% primary), CPU (80% secondary) |
 | `iom-event-stream-proxy` | Yes | Enabled | 1–4 replicas, CPU (80%) |
 | `iom-sql` | No | Fixed | Always 1 replica |
 

@@ -3,8 +3,8 @@ title: Secrets V2 Feature Flag
 description: What the secretsV2 feature flag controls, its prerequisites and impact area, and what to check before enabling or disabling it.
 sidebar_label: Secrets V2
 last_update:
-  date: 08/18/2026
-  author: Sourabh Jajoria
+  date: 12/17/2026
+  author: Abhishek Pathania
 ---
 
 import Tabs from '@theme/Tabs';
@@ -24,7 +24,7 @@ The console's secret selector — ["Use existing secret" / "Create new secret"](
 | ------------ | ------------------------------------ |
 | **Flag key** | `secretsV2`                          |
 | **Scope**    | Global only — no per-domain override |
-| **Default**  | Disabled                             |
+| **Default**  | Enabled (Helm chart value `features.secretsV2.enabled` is `true` from 4.0.0, `false` in 3.19.x GA releases) |
 
 ## Prerequisites
 
