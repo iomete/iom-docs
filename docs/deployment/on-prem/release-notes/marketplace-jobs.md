@@ -16,7 +16,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 | Name                     | Image                   | Version  | Link                                                                       |
 | ------------------------ | ----------------------- | -------- | -------------------------------------------------------------------------- |
-| Data Compaction          | iomete_data_compaction  | 1.2.16 | [Open ↗](/resources/open-source-spark-jobs/data-compaction)            |
+| Data Compaction          | iomete_data_compaction  | 1.2.17 | [Open ↗](/resources/open-source-spark-jobs/data-compaction)            |
 | File Streaming           | iomete-file-streaming   | 1.0.1    | [Open ↗](/resources/open-source-spark-jobs/file-streaming-job)             |
 | Catalog Sync             | iom-catalog-sync        | 5.2.2 | [Open ↗](/resources/open-source-spark-jobs/catalog-sync)               |
 | MySQL Sync               | iomete_mysql_sync       | 3.0.0    | [Open ↗](/resources/open-source-spark-jobs/mysql-db-sync)                  |
