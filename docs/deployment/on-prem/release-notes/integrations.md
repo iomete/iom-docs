@@ -39,7 +39,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
 <Release name="IOMETE Airflow Plugin" version="4.0.1" date="December 18, 2026">
   <Improvements>
-    - **Security update**: Raised the `opentelemetry-api` dependency floor to 1.45.2 (CVE-2026-126360). Upgrade with `pip install "iomete-airflow-plugin>=4.0.1"`. If a constraints file pins `opentelemetry-api` below 1.45.2, raise that pin first; otherwise pip keeps 4.0.0 and the vulnerable version.
+    - **Security update**: Raised the `opentelemetry-api` dependency floor to 1.45.2 (CVE-2026-126360). Upgrade with `pip install "iomete-airflow-plugin>=4.0.1"`. If a constraints file pins `opentelemetry-api` below 1.45.2, raise that pin too, or pip reports a dependency conflict.
   </Improvements>
 </Release>
 
