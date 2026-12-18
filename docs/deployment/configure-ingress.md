@@ -139,6 +139,10 @@ Istio routes have no timeout by default, so with the Istio gateway on this page 
 | Azure Load Balancer (Istio gateway Service) | Service annotation `service.beta.kubernetes.io/azure-load-balancer-tcp-idle-timeout: "60"`, in minutes | 4 minutes |
 | AWS Classic Load Balancer (Istio gateway Service) | Service annotation `service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "3600"` | 60 seconds |
 | AWS Network Load Balancer (Istio gateway Service) | TCP listener attribute `tcp.idle_timeout.seconds=3600`. The default already meets a 300 second minimum | 350 seconds |
+| HAProxy (on-premises) | `timeout client 3600s`, `timeout server 3600s` and `timeout tunnel 3600s` | None, but the sample config uses 50 seconds |
+| NGINX (on-premises) | `proxy_read_timeout 3600s` and `proxy_send_timeout 3600s`. With `grpc_pass`, `grpc_read_timeout 3600s` and `grpc_send_timeout 3600s`. In a `stream` server, `proxy_timeout 3600s` | 60 seconds, 10 minutes in a `stream` server |
+| F5 BIG-IP (on-premises) | Idle Timeout `3600` in the TCP or Fast L4 profile of the virtual server | 300 seconds |
+| MetalLB (Istio gateway Service) | Nothing to set. MetalLB only routes traffic to the nodes and does not hold connections | No timeout |
 
 For another product, set its request timeout and idle timeout to the same values. To check an Ingress, run `kubectl get ingress <name> --namespace <namespace> --output yaml` and confirm the annotation is there. For a cloud load balancer, confirm the value in its settings.
 
@@ -151,8 +155,8 @@ Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way 
 
 Set the load balancer up in one of these ways:
 
-- **TCP (layer 4) mode, recommended.** The load balancer forwards connections without reading them, so HTTP/2 passes through unchanged. For example, an AWS Network Load Balancer with a TCP listener, or an Azure Load Balancer.
-- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send the gRPC paths, `/spark.connect.SparkConnectService/` and `/arrow.flight.protocol.FlightService/`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On an AWS Application Load Balancer, that's a target group with protocol version `GRPC` behind an HTTPS listener. Azure Application Gateway only sends HTTP/1.1 to the backend, so use an Azure Load Balancer instead.
+- **TCP (layer 4) mode, recommended.** The load balancer forwards connections without reading them, so HTTP/2 passes through unchanged. On-premises, for example MetalLB, HAProxy with `mode tcp`, an NGINX `stream` server, or an F5 BIG-IP virtual server with a Fast L4 profile. In the cloud, an AWS Network Load Balancer with a TCP listener, or an Azure Load Balancer.
+- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send the gRPC paths, `/spark.connect.SparkConnectService/` and `/arrow.flight.protocol.FlightService/`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On NGINX, send those paths with `grpc_pass`. On HAProxy, add `proto h2` to the backend `server` line, or `alpn h2` when the backend uses TLS. On an AWS Application Load Balancer, that's a target group with protocol version `GRPC` behind an HTTPS listener. Azure Application Gateway only sends HTTP/1.1 to the backend, so use an Azure Load Balancer instead.
 
 In both modes, set the idle timeout longer than your longest query, since a gRPC connection can stay quiet while a query runs. See [Setting Load Balancer Timeouts](#setting-load-balancer-timeouts) for common products.
 
