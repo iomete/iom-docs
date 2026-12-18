@@ -145,7 +145,7 @@ For another product, set its request timeout and idle timeout to the same values
 ---
 ## Passing gRPC Through a Load Balancer
 
-Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway. The console, REST API and Hive JDBC driver use plain HTTP, so they keep working when a load balancer in front of IOMETE breaks gRPC.
+Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway.
 
 **Symptom:** Arrow Flight or Spark Connect clients fail or drop at random while the console works. Check both the load balancer's mode and its idle timeout, as described below.
 
