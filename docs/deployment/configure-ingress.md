@@ -179,8 +179,8 @@ Keep all other paths on HTTP/1.1 for the console and notebooks.
 
 | Load balancer | How to set it up |
 | -- | -- |
-| NGINX | Send the two paths with `grpc_pass` |
-| HAProxy | Add `proto h2` to the backend `server` line, or `alpn h2` when the backend uses TLS |
+| NGINX | Enable HTTP/2 on the listening server (`http2 on;`) and send the two paths with `grpc_pass` |
+| HAProxy | Add `alpn h2,http/1.1` to the frontend `bind` line. Send the two paths to a separate backend, and add `proto h2` to its `server` line, or `alpn h2` when the backend uses TLS |
 | AWS Application Load Balancer | A target group with protocol version `GRPC`, behind an HTTPS listener |
 | Azure Application Gateway | Not supported, it only sends HTTP/1.1 to the backend. Use an Azure Load Balancer in TCP mode |
 
