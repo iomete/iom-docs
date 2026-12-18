@@ -29,8 +29,8 @@ We recommend IOMETE's built-in [Table Maintenance](/user-guide/table-maintenance
 - **Version:** `1.2.17` (see the [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/data-compaction-job)
 
-:::warning Use Image 1.2.17 or Newer
-Images older than `1.2.17` fail at start: they change the job's [stats tables](#checking-results) as the job's user, which IOMETE no longer allows. A job keeps the image it was created with, so edit each existing job and set its **Docker image** to `iomete/iomete_data_compaction:1.2.17`, or move its tables to [Table Maintenance](/user-guide/table-maintenance/overview).
+:::note
+A job keeps the image it was created with. To move an existing job to `1.2.17`, edit it and set its **Docker image** to `iomete/iomete_data_compaction:1.2.17`.
 :::
 
 ## Installation
@@ -231,48 +231,6 @@ A run can show as successful even when some tables failed, because the job conti
 |---|---|
 | `spark_catalog.iomete_system_db.table_optimisation_run_metrics` | Results of each operation on each table. |
 | `spark_catalog.iomete_system_db.table_optimisation_run_errors` | Tables where an operation failed, with the error. |
-
-Only users with the **Data Security and Audit Manager** or **Read-Only Admin** [admin role](/user-guide/admin-roles), and the data plane's admin user, can read these tables. Other users can't read, change, or drop them, and no data security policy can give them access. The job doesn't need access either: it sends its results to the IOMETE event stream, which writes them.
-
-The job keeps running but its results are lost when:
-
-- The two tables don't exist yet. IOMETE doesn't create them, and the job's user can't. See [Creating the Stats Tables](#creating-the-stats-tables).
-- The internal event stream is turned off (`features.internalEventStream.enabled: false` in the data plane Helm values).
-
-### Creating the Stats Tables
-
-Sign in as the data plane's admin user (`adminUser.username` in the data plane Helm values, `admin` by default) and run these statements once in the SQL Editor. They are the job's own statements, from [`stats_emitter.py`](https://github.com/iomete/iomete-marketplace-jobs/blob/main/data-compaction-job/data_compaction_job/stats_emitter.py):
-
-```sql
-CREATE DATABASE IF NOT EXISTS spark_catalog.iomete_system_db;
-
-CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.table_optimisation_run_metrics (
-  spark_app_id VARCHAR(255),
-  catalog_name VARCHAR(255),
-  database_name VARCHAR(255),
-  table_name VARCHAR(255),
-  operation VARCHAR(50),
-  query STRING,
-  metrics MAP<STRING, STRING>,
-  start_time TIMESTAMP,
-  end_time TIMESTAMP
-)
-PARTITIONED BY (days(start_time))
-TBLPROPERTIES ('commit.retry.num-retries' = '200');
-
-CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.table_optimisation_run_errors (
-  spark_app_id VARCHAR(255),
-  catalog_name VARCHAR(255),
-  database_name VARCHAR(255),
-  table_name VARCHAR(255),
-  operation VARCHAR(50),
-  error STRING,
-  start_time TIMESTAMP,
-  end_time TIMESTAMP
-)
-PARTITIONED BY (days(start_time))
-TBLPROPERTIES ('commit.retry.num-retries' = '200');
-```
 
 ## Running the Job
 
