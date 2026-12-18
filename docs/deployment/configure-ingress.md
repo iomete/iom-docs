@@ -3,7 +3,7 @@ title: Configure ISTIO Ingress
 sidebar_label: Configure Ingress
 description: Configure ISTIO as an ingress controller on a Kubernetes cluster and configure it for use with IOMETE
 last_update:
-  date: 12/16/2026
+  date: 12/18/2026
   author: Maksym Kryvchun
 ---
 
@@ -141,6 +141,20 @@ Istio routes have no timeout by default, so with the Istio gateway on this page 
 | AWS Network Load Balancer (Istio gateway Service) | TCP listener attribute `tcp.idle_timeout.seconds=3600`. The default already meets a 300 second minimum | 350 seconds |
 
 For another product, set its request timeout and idle timeout to the same values. To check an Ingress, run `kubectl get ingress <name> --namespace <namespace> --output yaml` and confirm the annotation is there. For a cloud load balancer, confirm the value in its settings.
+
+---
+## Passing gRPC Through a Load Balancer
+
+Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway. The console, REST API and JDBC clients use plain HTTP, so they keep working when a load balancer drops HTTP/2 on the way.
+
+**Symptom:** Arrow Flight or Spark Connect connections work sometimes and drop at other times, while the console works. If you see this, check the load balancer in front of IOMETE.
+
+Set that load balancer up in one of these ways:
+
+- **TCP (layer 4) mode, recommended.** The load balancer forwards connections without reading them, so HTTP/2 passes through unchanged. For example, an AWS Network Load Balancer with a TCP listener, or an Azure Load Balancer.
+- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send only the gRPC paths, `/spark.connect.*` and `/arrow.flight.protocol.FlightService/*`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On an AWS Application Load Balancer, that's a separate target group with protocol version `GRPC`. Azure Application Gateway always uses HTTP/1.1 to the backend, so use TCP mode there.
+
+In both modes, set the idle timeout longer than your longest query, since a gRPC connection can stay quiet while a query runs. See [Setting Load Balancer Timeouts](#setting-load-balancer-timeouts) for common products.
 
 ---
 ## Follow-Up Steps

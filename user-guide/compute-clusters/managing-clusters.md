@@ -36,6 +36,8 @@ Need to hook up a BI tool or application? The **Connections** tab provides ready
 
 Available types include **Python**, **JDBC**, **DBT**, **Tableau**, **Power BI**, **Superset**, **Metabase**, **Redash**, and **Spark Connect**. If the Arrow Flight module is enabled, **Arrow Flight** appears as well.
 
+Spark Connect and Arrow Flight use gRPC. If their connections drop while the console works, see [Passing gRPC Through a Load Balancer](/deployment/configure-ingress#passing-grpc-through-a-load-balancer).
+
 <Img src="/img/user-guide/compute-clusters/detail-connections.png" alt="Compute cluster detail -- Connections tab" />
 
 ### Logs Tab
