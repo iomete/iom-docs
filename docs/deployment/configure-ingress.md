@@ -145,14 +145,14 @@ For another product, set its request timeout and idle timeout to the same values
 ---
 ## Passing gRPC Through a Load Balancer
 
-Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway. The console, REST API and JDBC clients use plain HTTP, so they keep working when a load balancer drops HTTP/2 on the way.
+Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway. The console, REST API and Hive JDBC driver use plain HTTP, so they keep working when a load balancer in front of IOMETE breaks gRPC.
 
-**Symptom:** Arrow Flight or Spark Connect connections work sometimes and drop at other times, while the console works. If you see this, check the load balancer in front of IOMETE.
+**Symptom:** Arrow Flight or Spark Connect clients fail or drop at random while the console works. Check both the load balancer's mode and its idle timeout, as described below.
 
-Set that load balancer up in one of these ways:
+Set the load balancer up in one of these ways:
 
 - **TCP (layer 4) mode, recommended.** The load balancer forwards connections without reading them, so HTTP/2 passes through unchanged. For example, an AWS Network Load Balancer with a TCP listener, or an Azure Load Balancer.
-- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send only the gRPC paths, `/spark.connect.*` and `/arrow.flight.protocol.FlightService/*`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On an AWS Application Load Balancer, that's a separate target group with protocol version `GRPC`. Azure Application Gateway always uses HTTP/1.1 to the backend, so use TCP mode there.
+- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send the gRPC paths, `/spark.connect.SparkConnectService/` and `/arrow.flight.protocol.FlightService/`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On an AWS Application Load Balancer, that's a target group with protocol version `GRPC` behind an HTTPS listener. Azure Application Gateway only sends HTTP/1.1 to the backend, so use an Azure Load Balancer instead.
 
 In both modes, set the idle timeout longer than your longest query, since a gRPC connection can stay quiet while a query runs. See [Setting Load Balancer Timeouts](#setting-load-balancer-timeouts) for common products.
 
