@@ -7,13 +7,13 @@ last_update:
   author: Maksym Kryvchun
 ---
 
-Starting with 4.1.0, IOMETE ships a new release every week. The first release of each month is an **STS (short-term support) release**:
+Starting with 4.1.0, the first release of each month is an **STS (short-term support) release**:
 
 - It is supported for 3 months from its release date.
 - It gets security and critical fixes as patch releases, for example 4.3.1.
-- Other weekly releases get fixes only through the next release.
+- Other releases get fixes only through the next release.
 
-If you upgrade less often than every week, install an STS release, and move to a newer STS release before support for yours ends.
+If you don't upgrade to every release, install an STS release, and move to a newer STS release before support for yours ends.
 
 {/* supported-releases:start */}
 
