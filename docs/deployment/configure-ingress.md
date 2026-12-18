@@ -151,14 +151,38 @@ For another product, set its request timeout and idle timeout to the same values
 
 Arrow Flight and Spark Connect clients use gRPC, which needs HTTP/2 all the way from the client to the IOMETE gateway.
 
-**Symptom:** Arrow Flight or Spark Connect clients fail or drop at random while the console works. Check both the load balancer's mode and its idle timeout, as described below.
+**Symptom:** Arrow Flight or Spark Connect clients fail or drop at random while the console works.
 
-Set the load balancer up in one of these ways:
+**Fix:** set the load balancer up in one of the two modes below. In either mode, also set its idle timeout longer than your longest query, since a gRPC connection can stay quiet while a query runs. See [Setting Load Balancer Timeouts](#setting-load-balancer-timeouts).
 
-- **TCP (layer 4) mode, recommended.** The load balancer forwards connections without reading them, so HTTP/2 passes through unchanged. On-premises, for example MetalLB, HAProxy with `mode tcp`, an NGINX `stream` server, or an F5 BIG-IP virtual server with a Fast L4 profile. In the cloud, an AWS Network Load Balancer with a TCP listener, or an Azure Load Balancer.
-- **HTTP (layer 7) mode with HTTP/2 to the backend.** Many HTTP load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. Send the gRPC paths, `/spark.connect.SparkConnectService/` and `/arrow.flight.protocol.FlightService/`, over HTTP/2 or gRPC, and keep the rest on HTTP/1.1 for the console and notebooks. On NGINX, send those paths with `grpc_pass`. On HAProxy, add `proto h2` to the backend `server` line, or `alpn h2` when the backend uses TLS. On an AWS Application Load Balancer, that's a target group with protocol version `GRPC` behind an HTTPS listener. Azure Application Gateway only sends HTTP/1.1 to the backend, so use an Azure Load Balancer instead.
+### Using TCP Mode (Recommended)
 
-In both modes, set the idle timeout longer than your longest query, since a gRPC connection can stay quiet while a query runs. See [Setting Load Balancer Timeouts](#setting-load-balancer-timeouts) for common products.
+In TCP (layer 4) mode, the load balancer forwards connections without reading them, so HTTP/2 passes through unchanged.
+
+| Load balancer | How to set it up |
+| -- | -- |
+| MetalLB | Works as is |
+| HAProxy | `mode tcp` |
+| NGINX | A `stream` server |
+| F5 BIG-IP | A virtual server with a Fast L4 profile |
+| AWS Network Load Balancer | A TCP listener |
+| Azure Load Balancer | Works as is |
+
+### Using HTTP Mode
+
+Many HTTP (layer 7) load balancers accept HTTP/2 from clients but send HTTP/1.1 to the backend, which breaks gRPC. To use HTTP mode, send these two paths to the backend over HTTP/2:
+
+- `/spark.connect.SparkConnectService/`
+- `/arrow.flight.protocol.FlightService/`
+
+Keep all other paths on HTTP/1.1 for the console and notebooks.
+
+| Load balancer | How to set it up |
+| -- | -- |
+| NGINX | Send the two paths with `grpc_pass` |
+| HAProxy | Add `proto h2` to the backend `server` line, or `alpn h2` when the backend uses TLS |
+| AWS Application Load Balancer | A target group with protocol version `GRPC`, behind an HTTPS listener |
+| Azure Application Gateway | Not supported, it only sends HTTP/1.1 to the backend. Use an Azure Load Balancer in TCP mode |
 
 ---
 ## Follow-Up Steps
