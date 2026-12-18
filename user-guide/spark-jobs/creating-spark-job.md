@@ -116,7 +116,7 @@ To run the job, go to the **Applications** tab and click the **Run** button. A n
 
 <Img src="/img/guides/spark-job/job-list.png" alt="Spark Job applications list showing a completed run with status and duration"/>
 
-You can monitor the run status directly in the applications list. Click on a run to view its logs, metrics, and events.
+You can monitor the run status directly in the applications list. Click on a run to view its logs, metrics, and events. The **Log range** selector on the **Logs** tab goes back 14 days at most. For older logs, use **Download**, which goes back 30 days. From 4.2.0, for a run that ended more than 30 days ago, the **Logs** tab shows "Logs are no longer available for this run."
 
 <Img src="/img/guides/spark-job/job-run-view.png" alt="Spark Job Run Details"/>
 
