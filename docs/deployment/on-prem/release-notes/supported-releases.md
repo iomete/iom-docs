@@ -13,8 +13,6 @@ Starting with 4.1.0, IOMETE ships a new release every week. The first release of
 - It gets security and critical fixes as patch releases, for example 4.3.1.
 - Other weekly releases get fixes only through the next release.
 
-Releases from before this schedule, 4.0.x and 3.19.x, stay supported until February 28, 2027. A release not listed below is no longer supported.
-
 If you upgrade less often than every week, install an STS release, and move to a newer STS release before support for yours ends.
 
 {/* supported-releases:start */}
