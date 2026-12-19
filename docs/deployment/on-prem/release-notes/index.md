@@ -3,7 +3,7 @@ title: IOMETE Release Notes
 sidebar_label: Platform
 description: Get latest release notes for IOMETE. Learn about new features, enhancements, and bug fixes in each release.
 last_update:
-  date: 11/11/2026
+  date: 12/18/2026
   author: Shashank Chaudhary
 ---
 
@@ -15,6 +15,10 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 <Mailer/>
 
 <Release version="4.1.0" date="November 30, 2026">
+  <ReleaseDescription>
+    This is an STS (short-term support) release, supported until February 28, 2027. See [Supported Releases](./supported-releases.md).
+  </ReleaseDescription>
+
   <BreakingChanges>
     - **Private Image and Chart Registry**: From this release, IOMETE images and Helm charts are published only to a private registry. Installing or upgrading needs the pull token that comes with your license or trial, and the new chart address. Earlier versions keep using the registry they already use.
     - **Domain Membership Is Required**: Access to a domain, including **Default**, now requires membership, directly or through a group, and domain roles apply to members only. Before upgrading, add the people and groups who need access as members. Existing role assignments are kept and apply once the person is a member.
