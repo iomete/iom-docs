@@ -35,13 +35,13 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
 
 <Release name="Spark" version="4.2.1-vX" date="TBD">
   <BreakingChanges>
-    - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service accounts that run [Table Maintenance](/user-guide/table-maintenance/catalog-configuration) or the [Data Compaction Job](../../../open-source-spark-jobs/data-compaction.mdx), or those operations fail. See [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions) for every procedure.
+    - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service account of [Table Maintenance](/user-guide/table-maintenance/catalog-configuration), for Rewrite Data Files and Rewrite Manifest Files. Without it, those operations fail. For the other procedures, see [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
   </BreakingChanges>
 </Release>
 
 <Release name="Spark" version="3.5.9-vX" date="TBD">
   <BreakingChanges>
-    - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service accounts that run [Table Maintenance](/user-guide/table-maintenance/catalog-configuration) or the [Data Compaction Job](../../../open-source-spark-jobs/data-compaction.mdx), or those operations fail. See [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions) for every procedure.
+    - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service account of [Table Maintenance](/user-guide/table-maintenance/catalog-configuration), for Rewrite Data Files and Rewrite Manifest Files. The [Data Compaction Job](../../../open-source-spark-jobs/data-compaction.mdx) has an image of its own; its **Run as user** needs the permission once that image is based on this version. Without it, those operations fail. For the other procedures, see [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
   </BreakingChanges>
 </Release>
 

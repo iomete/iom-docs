@@ -38,7 +38,7 @@ See [Catalog Owner Domain](#catalog-owner-domain) to assign one.
 :::warning Resource Requirements
 - The compute cluster must be active when a maintenance job runs. If it's stopped or disabled, the operation fails.
 - The service account must have `CONSUME` permission on the chosen compute cluster. Otherwise, the save is rejected with a permission error. See [Granting Access to Users and Groups](/user-guide/ras/resource-bundles#granting-access-to-users-and-groups) to assign the required permission.
-- The service account must have the `Alter Table` permission on the tables included in maintenance. Without it, Rewrite Data Files and Rewrite Manifest Files fail on those tables. The save doesn't check this. For the Spark images this applies to, and what else Rewrite Data Files needs, see [Required Permissions](/reference/iceberg-tables/iceberg-procedures#required-permissions).
+- From Spark images `4.2.1-vX` and `3.5.9-vX`, the service account must have the `Alter Table` permission on the tables included in maintenance. Without it, Rewrite Data Files and Rewrite Manifest Files fail on those tables. The save doesn't check this. For what else Rewrite Data Files needs, see [Required Permissions](/reference/iceberg-tables/iceberg-procedures#required-permissions).
 - Changing or removing the catalog's owner domain disables maintenance, and resources from the previous domain no longer apply. Re-enable maintenance and select new resources after the change.
 :::
 

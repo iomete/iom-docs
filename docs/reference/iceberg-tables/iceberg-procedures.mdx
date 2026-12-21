@@ -42,16 +42,17 @@ From Spark images `4.2.1-vX` and `3.5.9-vX`, a procedure runs only if the user w
 
 | Procedure | Permissions |
 | --- | --- |
-| `expire_snapshots`, `remove_orphan_files`, `rewrite_data_files`, `rewrite_manifests` | `Alter Table` |
+| `expire_snapshots`, `remove_orphan_files`, `rewrite_data_files`, `rewrite_position_delete_files`, `rewrite_manifests`, `rewrite_table_path`, `compute_partition_stats` | `Alter Table` |
+| `compute_table_stats` | `Alter Table` and `Select` |
 | `rollback_to_snapshot`, `rollback_to_timestamp`, `set_current_snapshot`, `cherrypick_snapshot`, `publish_changes`, `fast_forward` | `Alter Table`, `Insert`, `Update` and `Delete` |
 | `add_files` | `Alter Table` and `Insert` on the table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
 | `snapshot` | `Create Table` on the new table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
-| `migrate` | `Alter Table`, `Create Table` and `Drop Table` on the table, and `Create Table` on its backup table |
+| `migrate` | `Alter Table`, `Create Table` and `Drop Table` on the table, and `Create Table` on its backup table (`<table>_BACKUP_`, unless you set `backup_table_name`) |
 | `register_table` | `Create Table` |
 | `create_changelog_view` | `Select` |
 | `ancestors_of` | Any permission on the table |
 
-`rewrite_data_files` also runs queries on a catalog that Iceberg creates for itself. A user whose policies don't cover all databases needs `Select` and `Insert` on `default_rewrite_catalog.default` in Spark 4.2, or on `default_cache_iceberg.default` in Spark 3.5. Earlier images need this too.
+`rewrite_data_files` and `rewrite_position_delete_files` also run queries on a catalog that Iceberg creates for itself. A user whose policies don't cover every catalog needs `Select` and `Insert` on the `default` database of that catalog: `default_rewrite_catalog` on Spark 4 images, `default_cache_iceberg` on Spark 3.5 images. Earlier images need this too.
 
 See [Access Policy](/user-guide/data-security/access-policy) to grant permissions.
 
@@ -510,7 +511,7 @@ To leave the original table intact while testing, use [`snapshot`](#snapshot) to
 | `table`             | ✔        | string               | Name of the table to migrate                                                        |
 | `properties`        |          | map\<string, string> | Properties for the new Iceberg table                                                |
 | `drop_backup`       |           | boolean              | When true, the backup table created during migration is dropped (defaults to false) |
-| `backup_table_name` |           | string               | Name of the backup table (defaults to the original table name with `_backup` suffix)  |
+| `backup_table_name` |           | string               | Name of the backup table (defaults to the original table name with `_BACKUP_` suffix)  |
 | `parallelism`       |           | int                  | Number of threads to use for file reading (defaults to 1)                           |
 
 #### Output

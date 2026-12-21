@@ -30,7 +30,7 @@ IOMETE also offers built-in [Table Maintenance](/user-guide/table-maintenance/ov
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/data-compaction-job)
 
 :::warning Required permission
-The job's **Run as user** must have the `Alter Table` permission on every table the job processes. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful (see [Checking Results](#checking-results)). For the Spark images this applies to, and what else rewriting data files needs, see [Required Permissions](../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
+Once the job's image is based on Spark `3.5.9-vX` or later, its **Run as user** must have the `Alter Table` permission on every table the job processes. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful (see [Checking Results](#checking-results)). For what else rewriting data files needs, see [Required Permissions](../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
 :::
 
 ## Installation
