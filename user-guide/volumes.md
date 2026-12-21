@@ -57,6 +57,12 @@ However, HostPath comes with important limitations and risks:
 Because of these drawbacks, for most workloads, it is recommended to use safer alternatives such as EmptyDir,
 PersistentVolumeClaims (PVCs), or tmpfs.
 
+:::warning Pods run as root
+When a Host Path volume is attached, the Spark driver and executor pods run as root so they can read and write the
+mounted directory. Clusters that block root pods, such as OpenShift, reject these workloads. On such clusters, use
+[EmptyDir](#emptydir) or [On Demand PVC](#on-demand-pvc) instead.
+:::
+
 **Configuration**:
 
 - Provide directory on host(node) to be mounted to the pods.
