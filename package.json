@@ -57,7 +57,7 @@
     "**/glob/minimatch": "^11.0.18",
     "**/serve-handler/minimatch": "^11.0.18",
     "**/qs": "^6.17.2",
-    "**/webpack-bundle-analyzer/ws": "^7.5.15",
+    "**/webpack-bundle-analyzer/ws": "^7.5.16",
     "**/sockjs/uuid": "^11.1.1",
     "**/sockjs/websocket-driver": "^0.8.3",
     "**/tinypool": "^2.2.0",
