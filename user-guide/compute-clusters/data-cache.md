@@ -73,7 +73,7 @@ The data cache is part of a cluster's configuration. You can turn it on when you
 3. On the **General** tab, find the **Data cache** field in the **Executors** card. On a single-node cluster, it's in the **Node** card, because the driver runs every task there.
 4. Pick the volume. The list shows only volumes that meet the requirements, plus **Disabled**.
 5. On the **Docker settings** tab, check that the image is Spark `4.2.1-v2` or newer.
-6. Save the cluster. An existing cluster may show **Restart required**, and the cache takes effect at its next start.
+6. Save the cluster. The cache takes effect at the cluster's next start.
 
 {/* 📸 SCREENSHOT NEEDED: Cluster form, General tab, Executors card with the Data cache field open, listing Disabled and two volumes. Save as /img/user-guide/compute-clusters/data-cache-field.png (+ -dark.png) */}
 
