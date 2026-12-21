@@ -202,6 +202,8 @@ Ensure your NFS server is properly configured with correct export permissions an
 You can utilize node types in [Compute Clusters](./compute-clusters/overview) and [Spark Jobs](./spark-jobs/creating-spark-job.md).
 Let's navigate to the [Cluster create](./compute-clusters/creating-clusters) page. Here, you'll find options for `Volume` which include volume selections.
 
+A compute cluster can also keep its [data cache](./compute-clusters/data-cache.md) on a volume. The data cache needs an On Demand PVC or EmptyDir volume with a **Max size** of at least 2 GiB.
+
 <Img src="/img/user-guide/volumes/select-volume.png" alt="Lakehouse Volume select" maxWidth="600px"/>
 
 ## Delete volume
