@@ -44,6 +44,8 @@ From Spark images `4.2.1-v2` and `3.5.9-v2`, a procedure runs only if the user w
 | --- | --- |
 | `expire_snapshots`, `remove_orphan_files`, `rewrite_data_files`, `rewrite_position_delete_files`, `rewrite_manifests`, `rewrite_table_path`, `compute_partition_stats` | `Alter Table` |
 | `compute_table_stats` | `Alter Table` and `Select` |
+| `rewrite_data_files_plan` (Spark 4 images only) | `Alter Table`, and `Select` on every column with no data mask or row filter |
+| `rewrite_data_files_task` (Spark 4 images only) | `Alter Table` |
 | `rollback_to_snapshot`, `rollback_to_timestamp`, `set_current_snapshot`, `cherrypick_snapshot`, `publish_changes`, `fast_forward` | `Alter Table`, `Insert`, `Update` and `Delete` |
 | `add_files` | `Alter Table` and `Insert` on the table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
 | `snapshot` | `Create Table` on the new table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
