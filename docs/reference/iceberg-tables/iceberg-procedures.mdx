@@ -3,8 +3,8 @@ title: Iceberg Spark Procedures for Snapshot and Metadata
 sidebar_label: Iceberg Procedures
 description: Iceberg Spark Procedures Usage Procedures that can be used from any configured Iceberg catalog with CALL in the namespace system
 last_update:
-  date: 10/01/2026
-  author: Abhishek Pathania
+  date: 12/21/2026
+  author: Shahriyar Novruzov
 ---
 
 
@@ -35,6 +35,25 @@ When passing arguments by position, only the ending arguments may be omitted if 
 ```sql
 CALL catalog_name.system.procedure_name(arg_1, arg_2, ... arg_n)
 ```
+
+### Required Permissions
+
+From Spark images `4.2.1-vX` and `3.5.9-vX`, a procedure runs only if the user who calls it has these permissions. Without them, the call fails with a permission error. Earlier images don't check them.
+
+| Procedure | Permissions |
+| --- | --- |
+| `expire_snapshots`, `remove_orphan_files`, `rewrite_data_files`, `rewrite_manifests` | `Alter Table` |
+| `rollback_to_snapshot`, `rollback_to_timestamp`, `set_current_snapshot`, `cherrypick_snapshot`, `publish_changes`, `fast_forward` | `Alter Table`, `Insert`, `Update` and `Delete` |
+| `add_files` | `Alter Table` and `Insert` on the table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
+| `snapshot` | `Create Table` on the new table. On the source table, `Delete` and `Select` on every column, with no data mask or row filter |
+| `migrate` | `Alter Table`, `Create Table` and `Drop Table` on the table, and `Create Table` on its backup table |
+| `register_table` | `Create Table` |
+| `create_changelog_view` | `Select` |
+| `ancestors_of` | Any permission on the table |
+
+`rewrite_data_files` also runs queries on a catalog that Iceberg creates for itself. A user whose policies don't cover all databases needs `Select` and `Insert` on `default_rewrite_catalog.default` in Spark 4.2, or on `default_cache_iceberg.default` in Spark 3.5. Earlier images need this too.
+
+See [Access Policy](/user-guide/data-security/access-policy) to grant permissions.
 
 <br />
 

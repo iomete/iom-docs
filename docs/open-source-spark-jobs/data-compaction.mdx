@@ -30,7 +30,7 @@ IOMETE also offers built-in [Table Maintenance](/user-guide/table-maintenance/ov
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/data-compaction-job)
 
 :::warning Required permission
-The job's **Run as user** must have the `Alter` permission on every table the job processes. See [Access Policy](/user-guide/data-security/access-policy) to grant it. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful. See [Checking Results](#checking-results).
+The job's **Run as user** must have the `Alter Table` permission on every table the job processes. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful (see [Checking Results](#checking-results)). For the Spark images this applies to, and what else rewriting data files needs, see [Required Permissions](../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
 :::
 
 ## Installation
@@ -44,7 +44,7 @@ Open **Job Templates** and click **Marketplace**. Find the **data-compaction** c
   alt="Deploy data-compaction from the Marketplace"
 />
 
-The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)), then click **Create**.
+The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)). The job runs as you unless you set **Run as user** to another account, such as a service account with the `Alter Table` permission. Then click **Create**.
 
 ### Manual Setup
 
@@ -54,6 +54,7 @@ Open **Job Templates** in the sidebar and click <FlexButton label='New job templ
 
 - **Name:** any name you like, for example `data-compaction`
 - **Schedule:** select **Cron** and enter `0 12 * * 0` (every Sunday at 12:00). Use any cron expression that fits your needs. Without a schedule, the job only runs when you start it.
+- **Run as user:** a user or service account with the `Alter Table` permission on the tables to compact. Defaults to you.
 - **Application type:** `Python`
 - **Docker registry:** `default`
 - **Docker image:** `iomete/iomete_data_compaction:1.2.14` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))

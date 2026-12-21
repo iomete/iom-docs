@@ -106,7 +106,7 @@ import FAQSection from '@site/src/components/FAQSection';
     answerContent: (
       <>
         <p>The operation aborts if orphan files exceed 30% of total files. This safeguard prevents accidental mass deletion.</p>
-        <p>First, check for misconfiguration or data corruption — a high orphan ratio is unusual under normal conditions. Once verified, run <code>remove_orphan_files</code> manually via the SQL Editor to clean up the files directly.</p>
+        <p>First, check for misconfiguration or data corruption — a high orphan ratio is unusual under normal conditions. Once verified, run <code>remove_orphan_files</code> manually via the SQL Editor to clean up the files directly. You need the <code>Alter Table</code> permission on the table.</p>
       </>
     )
   },
