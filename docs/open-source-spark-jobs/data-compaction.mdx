@@ -44,7 +44,7 @@ Open **Job Templates** and click **Marketplace**. Find the **data-compaction** c
   alt="Deploy data-compaction from the Marketplace"
 />
 
-The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)). The job runs as you unless you set **Run as user** to another account, such as a service account with the `Alter Table` permission. Then click **Create**.
+The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)). The job runs as you unless you set **Run as user** to a service account you manage. That account needs the `Alter Table` permission. Then click **Create**.
 
 ### Manual Setup
 
@@ -54,7 +54,7 @@ Open **Job Templates** in the sidebar and click <FlexButton label='New job templ
 
 - **Name:** any name you like, for example `data-compaction`
 - **Schedule:** select **Cron** and enter `0 12 * * 0` (every Sunday at 12:00). Use any cron expression that fits your needs. Without a schedule, the job only runs when you start it.
-- **Run as user:** a user or service account with the `Alter Table` permission on the tables to compact. Defaults to you.
+- **Run as user:** you, or a service account you manage, with the `Alter Table` permission on the tables to compact. Defaults to you.
 - **Application type:** `Python`
 - **Docker registry:** `default`
 - **Docker image:** `iomete/iomete_data_compaction:1.2.14` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
