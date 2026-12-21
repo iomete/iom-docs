@@ -7,7 +7,7 @@ last_update:
   author: Maksym Kryvchun
 ---
 
-Starting with 4.1.0, the first release of each month is an **STS (short-term support) release**:
+Starting with 4.1.0, the first minor release of each month is an **STS (short-term support) release**:
 
 - It is supported for 3 months from its release date.
 - It gets security and critical fixes as patch releases, for example 4.3.1.
@@ -23,5 +23,7 @@ If you don't upgrade to every release, install an STS release, and move to a new
 | 4.0.x and 3.19.x | Earlier | February 28, 2027 |
 
 {/* supported-releases:end */}
+
+The 4.0.x and 3.19.x lines are an exception while the policy starts. They are supported until the same date as 4.1.0.
 
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.
