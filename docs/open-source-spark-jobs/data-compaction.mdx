@@ -3,8 +3,8 @@ title: Data Compaction Job
 sidebar_label: Data Compaction
 description: Keep Iceberg tables fast by running snapshot expiration, orphan file cleanup, data file compaction, and manifest rewrites on a schedule.
 last_update:
-  date: 10/02/2026
-  author: Maksym Kryvchun
+  date: 12/21/2026
+  author: Shahriyar Novruzov
 ---
 
 import FlexButton from "@site/src/components/FlexButton";
@@ -28,6 +28,10 @@ IOMETE also offers built-in [Table Maintenance](/user-guide/table-maintenance/ov
 
 - **Version:** `1.2.14` (see the [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/data-compaction-job)
+
+:::warning Required permission
+The job's **Run as user** must have the `Alter` permission on every table the job processes. See [Access Policy](/user-guide/data-security/access-policy) to grant it. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful. See [Checking Results](#checking-results).
+:::
 
 ## Installation
 
