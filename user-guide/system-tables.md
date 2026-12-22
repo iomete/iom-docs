@@ -28,11 +28,19 @@ The five tables on this page record platform activity, data access decisions and
 
 To let a dashboard or report read these tables, give its user one of the two roles above.
 
-`activity_monitoring_compute_cluster`, where activity monitoring archives every finished SQL query, is closed the same way from 4.2.0. Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before.
+From 4.2.0, the platform's own archives in `iomete_system_db` are closed the same way:
 
-Table maintenance doesn't run on the closed tables. IOMETE keeps the five tables on this page compacted and expires their snapshots itself.
+| Table | Contents |
+| --- | --- |
+| `activity_monitoring_compute_cluster` | Every finished SQL query, with its text, user and domain. |
+| `activity_monitoring_spark_jobs` | Spark job run history, with each run's configuration. |
+| `maintenance_evaluation_runs`, `maintenance_execution_runs`, `maintenance_sql_runs` | [Table Maintenance](./table-maintenance/deployment.md#archival-configuration) run history. |
 
-Before 4.2.0, these tables follow your data security policies, and the default policy lets every user read, change and drop them. If you created them by hand on an older version, add a data security policy that limits these five tables to the users who need them.
+Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before.
+
+Table maintenance doesn't run on the closed tables. IOMETE keeps them compacted and expires their snapshots itself.
+
+Before 4.2.0, these tables follow your data security policies, and the default policy lets every user read, change and drop them. On an older version, add a data security policy that limits them to the users who need them.
 
 ## Enabling System Tables
 
