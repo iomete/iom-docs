@@ -21,7 +21,7 @@ This guide walks you through your first dbt project on IOMETE.
 
 Before you start, make sure you have:
 
-- A running IOMETE compute cluster whose driver node type has at least 4 GiB of memory. See [Compute Clusters](/user-guide/compute-clusters/overview) for setup details and [Compute Sizing](./dbt-configuration-reference.md#compute-sizing) for larger projects.
+- A running IOMETE compute cluster (see [Compute Clusters](/user-guide/compute-clusters/overview) for setup details). A driver with 4 GiB of memory is enough to start with, and [Compute Sizing](./dbt-configuration-reference.md#compute-sizing) explains when to go larger.
 - Python 3.10–3.12.
 
 ## Setting Up Sample Data

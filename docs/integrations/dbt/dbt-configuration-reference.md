@@ -53,18 +53,14 @@ dbt_project:
 
 ## Compute Sizing
 
-Use a driver [node type](/user-guide/node-types/default-node-types) with at least **4 GiB** of memory for dbt. The default `driver-small` node type meets this. Smaller drivers can run out of memory and restart during a run.
+dbt does not need a large driver. We recommend one with at least **4 GiB** of memory, so the default `driver-small` [node type](/user-guide/node-types/default-node-types) is a good place to start. Anything smaller can run out of memory partway through a run.
 
-Choose a larger driver if your project has more than about 100 models, if dbt runs overlap, or if other users share the compute cluster.
+We have tested this with projects of up to 100 models. If yours is larger, or if several dbt runs or other users share the same compute cluster, go one size up. Executors depend on how much data your models process, and [Node Type Sizing](/user-guide/node-types/node-type-sizing) can help you choose them.
 
-If the driver runs out of memory during dbt runs, move to a larger driver. Lowering `threads` reduces the load, but it doesn't make a 1 GiB driver large enough.
+If you are on an older version, there are two more things to do:
 
-This guidance comes from tests with projects of up to 100 models on Spark 3.5.9 and 4.2.1. Older versions need one more step:
-
-- **IOMETE 4.1.0 and earlier**: set `spark.driver.memoryOverheadFactor` to `0.4` in the compute cluster's Spark config. Otherwise the driver has too little memory outside the Java heap.
-- **dbt-iomete 1.12.0 and earlier**: upgrade the adapter. Versions 1.8.2 through 1.12.0 open a separate connection for every existing table when a run starts, which puts much more load on the driver.
-
-Executor size depends on how much data your models process. See [Node Type Sizing](/user-guide/node-types/node-type-sizing).
+- **IOMETE 4.1.0 or earlier**: set `spark.driver.memoryOverheadFactor` to `0.4` in the compute cluster's Spark config, so the driver has enough memory outside the Java heap.
+- **dbt-iomete 1.8.2 to 1.12.0**: upgrade the adapter, because newer versions put much less load on the driver when a run starts.
 
 ## Model Settings
 
