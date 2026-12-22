@@ -3,8 +3,8 @@ title: Getting started with DBT
 sidebar_label: Getting Started
 description: Learn how to set up the dbt-iomete adapter, connect to your IOMETE lakehouse, and run your first dbt transformation.
 last_update:
-  date: 11/05/2026
-  author: Turkel Mammadli
+  date: 12/22/2026
+  author: Abhishek Pathania
 ---
 
 import Img from '@site/src/components/Img';
@@ -21,7 +21,7 @@ This guide walks you through your first dbt project on IOMETE.
 
 Before you start, make sure you have:
 
-- A running IOMETE compute cluster (see [Compute Clusters](/user-guide/compute-clusters/overview) for setup details).
+- A running IOMETE compute cluster whose driver node type has at least 4 GiB of memory. See [Compute Clusters](/user-guide/compute-clusters/overview) for setup details and [Compute Sizing](./dbt-configuration-reference.md#compute-sizing) for larger projects.
 - Python 3.10–3.12.
 
 ## Setting Up Sample Data
