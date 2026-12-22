@@ -56,6 +56,7 @@ Who can see and interact with a cluster depends on permissions granted to users 
 
 - [Creating a Cluster](./creating-clusters.md): walk through the six-tab creation form.
 - [Managing Clusters](./managing-clusters.md): view cluster details, monitor state, and run lifecycle actions.
+- [Data Cache](./data-cache.md): keep table data on executor disks so repeated queries skip object storage.
 
 ## Related Resources
 

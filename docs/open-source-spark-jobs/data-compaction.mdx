@@ -3,7 +3,7 @@ title: Data Compaction Job
 sidebar_label: Data Compaction
 description: Keep Iceberg tables fast by running snapshot expiration, orphan file cleanup, data file compaction, and manifest rewrites on a schedule.
 last_update:
-  date: 12/18/2026
+  date: 12/22/2026
   author: Vugar Dadalov
 ---
 
@@ -33,6 +33,10 @@ We recommend IOMETE's built-in [Table Maintenance](/user-guide/table-maintenance
 A job keeps the image it was created with. To move an existing job to `1.2.17`, edit it and set its **Docker image** to `iomete/iomete_data_compaction:1.2.17`.
 :::
 
+:::warning Required permission
+Once the job's image is based on Spark `3.5.9-v2` or later, its **Run as user** must have the `Alter Table` permission on every table the job processes. Without it, the operations on that table are refused with a permission error, but the run itself can still show as successful (see [Checking Results](#checking-results)). For what else rewriting data files needs, see [Required Permissions](../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
+:::
+
 ## Installation
 
 ### Marketplace
@@ -44,7 +48,7 @@ Open **Job Templates** and click **Marketplace**. Find the **data-compaction** c
   alt="Deploy data-compaction from the Marketplace"
 />
 
-The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)), then click **Create**.
+The job form opens pre-filled with recommended defaults and a weekly schedule. Review the config file (see [Configuration](#configuration)). The job runs as you unless you set **Run as user** to a service account you manage. That account needs the `Alter Table` permission. Then click **Create**.
 
 ### Manual Setup
 
@@ -54,6 +58,7 @@ Open **Job Templates** in the sidebar and click <FlexButton label='New job templ
 
 - **Name:** any name you like, for example `data-compaction`
 - **Schedule:** select **Cron** and enter `0 12 * * 0` (every Sunday at 12:00). Use any cron expression that fits your needs. Without a schedule, the job only runs when you start it.
+- **Run as user:** you, or a service account you manage, with the `Alter Table` permission on the tables to compact. Defaults to you.
 - **Application type:** `Python`
 - **Docker registry:** `default`
 - **Docker image:** `iomete/iomete_data_compaction:1.2.17` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))

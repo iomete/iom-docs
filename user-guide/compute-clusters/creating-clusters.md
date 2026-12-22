@@ -56,6 +56,8 @@ This is where you set identity, sizing, and scaling for the cluster.
   You're only billed for executors in the `Running` state. Scale-up takes 10 to 15 seconds with a hot pool, or 1 to 2 minutes otherwise.
   :::
 
+- **Data cache** (optional, beta): A volume on which each executor keeps the Iceberg data it reads, so repeated queries skip object storage. On a single-node cluster, the driver keeps it. Appears only while the `dataCache` feature flag is on. See [Data Cache](./data-cache.md).
+
 <Img src="/img/user-guide/compute-clusters/create-general.png" alt="Create compute cluster -- General tab" maxWidth="700px" />
 
 ## Configurations Tab

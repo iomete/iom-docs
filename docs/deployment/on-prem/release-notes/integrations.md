@@ -3,8 +3,8 @@ title: Integration Release Notes
 sidebar_label: Integrations
 description: Release notes for IOMETE integrations, including dbt-iomete, the IOMETE Airflow Plugin, the IOMETE Tableau connector, the IOMETE Power BI connector, and the Arrow Flight SQL ODBC and JDBC drivers.
 last_update:
-  date: 12/15/2026
-  author: Shahriyar Novruzov
+  date: 12/18/2026
+  author: Abhishek Pathania
 ---
 
 import { Release, NewFeatures, Improvements, BugFixes, BreakingChanges } from '@site/src/components/Release';
@@ -16,7 +16,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 | Integration | Package | Version | Compatibility | Guide | Source |
 | --- | --- | --- | --- | --- | --- |
 | dbt | [`dbt-iomete`](https://pypi.org/project/dbt-iomete/) | 1.12.0 | dbt Core 1.12.x; Python 3.10–3.12 | [Open](../../../integrations/dbt/getting-started-with-iomete-dbt.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/dbt-iomete) |
-| Airflow | [`iomete-airflow-plugin`](https://pypi.org/project/iomete-airflow-plugin/) | 4.0.0 | Airflow `>=3.3.0,<4.0.0`; Python 3.11–3.13 | [Open](../../../integrations/airflow/getting-started.mdx) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/iomete-airflow-plugin) |
+| Airflow | [`iomete-airflow-plugin`](https://pypi.org/project/iomete-airflow-plugin/) | 4.0.1 | Airflow `>=3.3.0,<4.0.0`; Python 3.11–3.13 | [Open](../../../integrations/airflow/getting-started.mdx) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/iomete-airflow-plugin) |
 | Tableau | [`tableau-connector`](https://github.com/iomete/iomete-integrations/releases?q=tableau-connector) | 0.1.0 | Tableau Desktop and Server 2024.2 and later | [Open](../../../integrations/bi/tableau/arrow-flight.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/tableau-connector) |
 | Power BI and Arrow Flight SQL ODBC | [`iomete-odbc-connector`](https://github.com/iomete/iomete-artifacts) | 24.0.0-iomete.3 | Power BI Desktop and on-premises data gateway on Windows x64 | [Open](../../../integrations/bi/power-bi/arrow-flight.md) | Closed source |
 | Arrow Flight SQL JDBC | [`flight-sql-jdbc-driver`](https://github.com/iomete/iomete-artifacts) | 19.0.0-iomete.12 | Java 11 or later; Spark `4.2.1-v2` or later (`3.5.9-v2` on Spark 3.5); Tableau Desktop and Server 2024.2 or later | [Open](/user-guide/driver/arrow-flight-jdbc-driver) | Closed source |
@@ -35,6 +35,12 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
     - **Spark `4.2.1-v2` or later required for timestamp parameters**: On a Spark compute cluster, upgrade Spark to `4.2.1-v2` or later (`3.5.9-v2` or later on Spark 3.5) before this driver. With earlier Spark versions, a timestamp parameter anywhere except a plain `INSERT ... VALUES (?, ...)` is read 1000 times too large: `WHERE col = ?` matches no rows, range filters match the wrong rows (also in `DELETE` and `UPDATE`), and a multi-row `INSERT` or an `UPDATE` stores a wrong value. Doris is not affected.
     - **Different values with an offset session time zone**: `getString` and `getObject` with `LocalDateTime`, `OffsetDateTime` or `ZonedDateTime` now return the session's local time instead of UTC. If you adjusted for the old UTC value, remove that adjustment when you upgrade.
   </BreakingChanges>
+</Release>
+
+<Release name="IOMETE Airflow Plugin" version="4.0.1" date="December 18, 2026">
+  <Improvements>
+    - **Security update**: Raised the `opentelemetry-api` dependency floor to 1.45.2 (CVE-2026-126360). Upgrade with `pip install "iomete-airflow-plugin>=4.0.1"`. If a constraints file pins `opentelemetry-api` below 1.45.2, raise that pin too, or pip reports a dependency conflict.
+  </Improvements>
 </Release>
 
 <Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.11" date="November 30, 2026">
