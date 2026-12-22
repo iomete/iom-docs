@@ -42,7 +42,7 @@ const sidebars = {
           type: "category",
           label: "AI",
           collapsed: true,
-          items: ["ai/model-providers"],
+          items: ["ai/model-providers", "ai/agents"],
         },
         {
           type: "category",
