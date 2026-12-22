@@ -3,7 +3,12 @@ title: Local Enterprise AI Development with IOMETE Platform
 description: Build AI locally without losing data control using IOMETE's self-hosted lakehouse platform.
 slug: local-enterprise-ai-development-iomete
 tags2: [Educational, Company]
-coverImage: img/blog/thumbnails/1.png
+topic: ai
+format: guide
+cover:
+  theme: stone
+  big: "Local enterprise AI"
+  caption: "Development on IOMETE"
 date: 12/10/2025
 authors: ujjawal
 last_update:
@@ -234,8 +239,6 @@ With IOMETE's self-hosted lakehouse platform, you run production-grade AI worklo
 The organizations getting ahead with AI aren't the ones sending data to third-party services. They're the ones building internal AI capabilities that compound over time. Every model you train, every feature you engineer, every pipeline you build becomes a permanent asset within your control.
 
 If you're evaluating options for your AI infrastructure, consider starting with the workloads that handle your most sensitive data. A self-hosted platform like IOMETE can help you build AI systems that deliver value without compromising on security or control.
-
-## FAQ
 
 <FAQSection faqs={[
   {

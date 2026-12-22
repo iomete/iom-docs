@@ -4,9 +4,14 @@ description: The small files problem, metadata bloat, and catalog fragmentation 
 slug: apache-iceberg-production-antipatterns-2026
 authors: aytan
 tags2: ["Technical", "Company"]
+topic: iceberg
+format: guide
 hide_table_of_contents: true
 date: 01/17/2026
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: lake
+  big: "Iceberg anti-patterns"
+  caption: "What breaks in production"
 last_update:
   date: 2026-06-09
 ---
@@ -287,8 +292,6 @@ The difference isn't the technology. It's how you operate it.
 
 ---
 
-## Frequently Asked Questions
-
 <FAQSection faqs={[
   {
     question: "How do you know when it's time to run compaction?",
@@ -386,5 +389,3 @@ The difference isn't the technology. It's how you operate it.
 IOMETE is a self-hosted data lakehouse platform built on Apache Iceberg, [Apache Spark](/glossary/apache-spark), and [Kubernetes](/blog/kubernetes-native-data-engineering-architecture). It runs entirely within your infrastructure—[on-premise](/blog/how-to-build-on-prem-data-lakehouse), in your VPC, or in air-gapped environments—giving you complete control over [data sovereignty](/blog/data-residency-vs-data-sovereignty), compliance, and cost. With automated Iceberg maintenance, table health monitoring, and workload-aware optimization policies, IOMETE eliminates the operational burden of running production lakehouse workloads at scale.
 
 Learn more at [iomete.com](https://iomete.com) or [schedule a demo](https://iomete.com/contact-us) to see how IOMETE handles Iceberg operations in production environments.
-
-<DemoCta variant="A" refId="blog-apache-iceberg-production-antipatterns-2026" position="end" />

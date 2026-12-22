@@ -57,6 +57,12 @@ However, HostPath comes with important limitations and risks:
 Because of these drawbacks, for most workloads, it is recommended to use safer alternatives such as EmptyDir,
 PersistentVolumeClaims (PVCs), or tmpfs.
 
+:::warning Pods run as root
+When a Host Path volume is attached, the Spark driver and executor pods run as root so they can read and write the
+mounted directory. Clusters that block root pods, such as OpenShift, reject these workloads. On such clusters, use
+[EmptyDir](#emptydir) or [On Demand PVC](#on-demand-pvc) instead.
+:::
+
 **Configuration**:
 
 - Provide directory on host(node) to be mounted to the pods.
@@ -195,6 +201,8 @@ Ensure your NFS server is properly configured with correct export permissions an
 
 You can utilize node types in [Compute Clusters](./compute-clusters/overview) and [Spark Jobs](./spark-jobs/creating-spark-job.md).
 Let's navigate to the [Cluster create](./compute-clusters/creating-clusters) page. Here, you'll find options for `Volume` which include volume selections.
+
+A compute cluster can also keep its [data cache](./compute-clusters/data-cache.md) on a volume. The data cache needs an On Demand PVC or EmptyDir volume with a **Max size** of at least 2 GiB.
 
 <Img src="/img/user-guide/volumes/select-volume.png" alt="Lakehouse Volume select" maxWidth="600px"/>
 

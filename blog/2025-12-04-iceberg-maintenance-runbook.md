@@ -4,14 +4,20 @@ description: "A practical, engineering-safe guide to keep Apache Iceberg tables 
 slug: iceberg-maintenance-runbook
 authors: aytan
 tags2: [Engineering, Technical]
-coverImage: img/blog/thumbnails/4.png
+topic: iceberg
+format: guide
+series: iceberg-maintenance
+cover:
+  theme: lake
+  big: "The maintenance runbook"
+  size: md
+  caption: "Snapshots, orphan files, metadata"
 date: 12/04/2025
 last_update:
   date: 2026-06-04
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
-import DemoCta from '@site/src/components/DemoCta';
 
 Keeping [Iceberg](/blog/cheat-sheet-for-apache-iceberg) tables fast and consistent requires understanding how metadata layers work and running maintenance in the right order. This runbook explains the mental model, the safe lifecycle (expire snapshots -> remove orphan files -> rewrite manifests), common failure modes, and how IOMETE automates the entire pipeline for regulated, self-hosted environments.
 
@@ -109,8 +115,6 @@ Apache Iceberg keeps old metadata files to preserve snapshot history. The safe m
 
 Metadata is Iceberg's superpower when maintained correctly. With a clear snapshot lifecycle, conservative retention, and the right task ordering, tables stay fast and predictable at scale. IOMETE adds automation, observability, and guardrails so teams do not rely on brittle cron jobs or manual cleanup.
 
-## FAQs
-
 <FAQSection faqs={[
   {
     question: "Why do old metadata.json files stay in my Iceberg table?",
@@ -141,5 +145,3 @@ Metadata is Iceberg's superpower when maintained correctly. With a clear snapsho
     answer: "It automates expiration, orphan cleanup, manifest compaction, and monitoring with workload-aware safety checks."
   }
 ]} />
-
-<DemoCta variant="A" refId="blog-iceberg-maintenance-runbook" position="end" />

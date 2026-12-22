@@ -1,33 +1,22 @@
-import React, { useRef, useState } from "react";
-
-import axios from "axios";
+import React, { useEffect, useRef } from "react";
 
 import styles from "./styles.module.scss";
-
-const url =
-  "https://assets.mailerlite.com/jsonp/1088246/forms/131631455744821036/subscribe?fields[email]=";
+import { MAILERLITE_FORMS, useMailerLite } from "./useMailerLite";
 
 const Mailer = () => {
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { status, subscribe: send } = useMailerLite(MAILERLITE_FORMS.releaseNotes);
+  const isSuccess = status === "success";
+  const loading = status === "loading";
 
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (isSuccess && inputRef.current) inputRef.current.value = "";
+  }, [isSuccess]);
+
   const subscribe = () => {
     if (!inputRef.current) return;
-
-    const email = inputRef.current.value;
-    const getUrl = url + encodeURIComponent(email);
-
-    setLoading(true);
-
-    axios.get(getUrl).then(function (response) {
-      setLoading(false);
-      if (response.data.success) {
-        setIsSuccess(true);
-        inputRef.current!.value = "";
-      }
-    });
+    send(inputRef.current.value);
   };
 
   return (

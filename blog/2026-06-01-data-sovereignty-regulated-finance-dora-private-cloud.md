@@ -3,9 +3,15 @@ title: "Data Sovereignty for Regulated Finance: DORA & Private Cloud"
 description: "Data sovereignty for banks under DORA and the EU AI Act: why a self-hosted, private-cloud lakehouse answers infrastructure-control requirements."
 slug: data-sovereignty-regulated-finance-dora-private-cloud
 tags2: [Technical, Company]
+topic: sovereignty
+format: guide
+series: data-sovereignty
 authors: [aytan]
 hide_table_of_contents: false
-coverImage: img/blog/thumbnails/1.png
+cover:
+  theme: reef
+  big: "Regulated finance"
+  caption: "DORA & private cloud"
 last_update:
   date: 2026-08-27
 ---
@@ -63,8 +69,6 @@ Features come and go; architecture is durable. When a regulated institution eval
 This is the architecture behind real modernizations: tier-1 commercial banks and national central banks migrating from long-running Oracle warehouses to a sovereign lakehouse on Iceberg, with anomaly detection on transactional payment data running in production. None of those institutions could send that data to a managed AI service, which is the entire point.
 
 To finish the cluster: the [pillar on sovereign data platforms](/resources/blog/sovereign-data-platform-private-cloud-ai) frames the strategy, [sovereign AI and ML](/resources/blog/sovereign-ai-ml-private-cloud-lakehouse) covers the model side, and the [self-hosted architecture post](/resources/blog/self-hosted-data-platform-private-cloud-architecture) covers the infrastructure.
-
-## FAQ
 
 <FAQSection faqs={[
   {

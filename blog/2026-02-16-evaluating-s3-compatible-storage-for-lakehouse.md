@@ -5,7 +5,13 @@ description: "MinIO alternatives for an on-prem lakehouse: Ceph RGW, SeaweedFS, 
 slug: "evaluating-s3-compatible-storage-for-lakehouse"
 authors: "Shashank"
 tags2: ["Technical", "Engineering"]
-coverImage: "img/blog/thumbnails/structure-2.png"
+topic: architecture
+format: deep-dive
+cover:
+  theme: apricot
+  big: "Ceph, SeaweedFS, Garage"
+  size: md
+  caption: "Self-hosted S3 storage compared"
 date: "02/16/2026"
 last_update:
   date: 2026-10-01
@@ -351,5 +357,3 @@ This is by design. The storage layer is the one piece of infrastructure that sho
 ---
 
 If you're evaluating object storage for a self-hosted lakehouse deployment, [get in touch](https://iomete.com/contact-us) — we've helped teams navigate this decision across a range of scales and infrastructure constraints.
-
-<DemoCta variant="B" refId="blog-evaluating-s3-compatible-storage-for-lakehouse" position="end" />

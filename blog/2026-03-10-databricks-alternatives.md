@@ -5,7 +5,13 @@ slug: databricks-alternatives
 authors: aytan
 hide_table_of_contents: false
 tags2: [Educational, Company]
-coverImage: img/blog/thumbnails/1.png
+topic: migration
+format: explainer
+cover:
+  theme: geode
+  big: "Databricks alternatives"
+  size: md
+  caption: "Self-hosted, 2026"
 date: "03/10/2026"
 last_update:
   date: 2026-06-06
@@ -151,8 +157,6 @@ If your current platform uses a proprietary format, the migration involves:
 For standard Spark workloads and well-structured datasets, individual domain migrations typically complete in days to weeks per domain — the primary variable is how much pipeline code uses platform-specific APIs versus portable Spark APIs. Environments with heavy use of proprietary runtime extensions require more evaluation upfront.
 
 The IOMETE platform's Iceberg-native architecture means the target state for migrated tables is standard Apache Iceberg. Any Iceberg-compatible tooling you use today or add in the future reads the same files.
-
-## FAQ
 
 <FAQSection faqs={[
   {

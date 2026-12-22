@@ -1,8 +1,263 @@
+// FAQ accordion (see index.jsx). The heading block sits beside the questions
+// when the section is wide enough and above them when it is not: the layout
+// wraps on its own width, so the same component fits the full-width tail of a
+// blog post, a docs column and a phone.
+
 .faq-section {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-  
-  h2 {
-    margin-bottom: 1.5rem;
+  --faq-ink: var(--base-950);
+  --faq-text: var(--base-700);
+  --faq-link: var(--base-800);
+  --faq-line: var(--base-200);
+  --faq-hover: var(--stone-50);
+
+  container-type: inline-size;
+  margin: 48px 0 0;
+  padding-top: 48px;
+  border-top: 1px solid var(--faq-line);
+  color: var(--faq-text);
+  font-family: Inter, "Inter Fallback", var(--ifm-font-family-base);
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+
+  [data-theme="dark"] & {
+    --faq-ink: var(--base-50);
+    --faq-text: var(--base-300);
+    --faq-link: var(--base-200);
+    --faq-line: var(--base-800);
+    --faq-hover: var(--base-900);
+  }
+
+  &__layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 120px;
+  }
+
+  &__intro {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: "Dmmono", "Dmmono Fallback", "DM Mono", monospace;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  &__mark {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    fill: var(--fluoro-400);
+  }
+
+  // Two classes, so the page's own `.markdown h2` rules do not win.
+  & &__title {
+    margin: 0;
+    font-family: Archivo, "Archivo Fallback", var(--ifm-font-family-base);
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 40px;
+    letter-spacing: 0;
+    color: var(--faq-ink);
+  }
+
+  // The heading's "#" link (shown on hover when the title carries an anchor)
+  // is taken out of the flow, so it never pushes the title onto a second line.
+  &__title .hash-link {
+    position: absolute;
+  }
+
+  & &__more {
+    max-width: 320px;
+    margin: 0;
+  }
+
+  a {
+    font-weight: 500;
+    color: var(--faq-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--faq-ink);
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex: 2 1 560px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  a,
+  button {
+    &:focus-visible {
+      outline: 2px solid var(--faq-ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.faq-item {
+  overflow: hidden;
+  border: 1px solid var(--faq-line);
+  border-radius: 4px;
+
+  & &__heading {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  &__button {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    background: transparent;
+    color: var(--faq-ink);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--faq-hover);
+    }
+
+    // The item clips its corners, so the ring is drawn inside the button.
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__number {
+    flex: none;
+    font-family: "Dmmono", "Dmmono Fallback", "DM Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--faq-text);
+  }
+
+  &__question {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  &__chevron {
+    flex: none;
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0.2, 1);
+  }
+
+  &--open &__chevron {
+    transform: rotate(180deg);
+  }
+
+  // Closed: a zero-height grid row, hidden so nothing inside takes focus.
+  // The answer stays in the document.
+  &__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.2s cubic-bezier(0.2, 0, 0.2, 1),
+      visibility 0s 0.2s;
+  }
+
+  &--open &__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  &__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__answer {
+    margin: 0 16px;
+    padding: 16px 0 20px;
+    border-top: 1px solid var(--faq-line);
+
+    > * {
+      max-width: 600px;
+    }
+
+    p,
+    ul,
+    ol {
+      margin: 0 0 12px;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      font-weight: 500;
+      color: var(--faq-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__panel,
+    &__chevron {
+      transition: none;
+    }
+  }
+}
+
+// Narrow section (docs column, phone): tighter rhythm, smaller title.
+@container (max-width: 700px) {
+  .faq-section__layout {
+    gap: 32px;
+  }
+
+  .faq-section__intro {
+    gap: 16px;
+  }
+
+  .faq-section .faq-section__title {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .faq-section__list {
+    gap: 12px;
+  }
+
+  .faq-item__button {
+    gap: 12px;
+  }
+
+  // A full-height touch target for the one link in the heading block.
+  .faq-section__more a {
+    display: inline-block;
+    padding: 11px 0;
   }
 }

@@ -1,0 +1,172 @@
+// The site's CTA banner (CtaBanner in index.jsx): the 60-day free trial banner
+// and the DemoCta banners. A filled card on the page surface with a faint
+// hex grid fading in on the right, a Dmmono eyebrow with the brand mark,
+// a light Archivo title, an Inter body at the page's body size, then a fluoro
+// button with a text link beside it.
+// Depends on .iomete-btn from DemoCta/style.scss.
+
+.trial-banner {
+  --tb-title: var(--base-950);
+  --tb-muted: var(--base-700);
+  --tb-mark: var(--base-950);
+  --tb-hex: url("./hex-light.png");
+
+  position: relative;
+  overflow: hidden;
+  margin: 3rem 0;
+  padding: 2.375rem 2.5rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.25rem;
+  background: var(--primary--background);
+  font-family: Inter, "Inter Fallback", var(--ifm-font-family-base);
+
+  [data-theme="dark"] & {
+    --tb-title: var(--base-50);
+    --tb-muted: var(--base-300);
+    --tb-mark: var(--fluoro-400);
+    --tb-hex: url("./hex-dark.png");
+  }
+
+  // Placed by hand inside a page's text (DemoCta), where the surrounding
+  // paragraphs already give it room.
+  &--inline {
+    margin: 2rem 0;
+  }
+
+  // Hex grid artwork, faded in from the left so it never sits under the copy.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30rem;
+    pointer-events: none;
+    background: var(--tb-hex) right center / 30rem auto no-repeat;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 55%);
+    mask-image: linear-gradient(to right, transparent 0, #000 55%);
+  }
+
+  &__copy {
+    position: relative;
+  }
+
+  &__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: "Dmmono", "Dmmono Fallback", "DM Mono", monospace;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--tb-muted);
+  }
+
+  &__mark {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    fill: var(--tb-mark);
+  }
+
+  &__title {
+    margin: 0.75rem 0 0;
+    font-family: Archivo, "Archivo Fallback", var(--ifm-font-family-base);
+    font-size: 2rem;
+    font-weight: 300;
+    line-height: 2.5rem;
+    letter-spacing: 0;
+    text-wrap: balance;
+    color: var(--tb-title);
+  }
+
+  &__body {
+    max-width: 35rem;
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--tb-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  a.trial-banner__btn {
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  &__arrow {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s;
+  }
+
+  a.trial-banner__btn:hover .trial-banner__arrow,
+  a.trial-banner__link:hover .trial-banner__arrow {
+    transform: translateX(2px);
+  }
+
+  a.trial-banner__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--tb-title);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--tb-title);
+      text-decoration: none;
+    }
+
+    &:hover .trial-banner__label {
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+      border-radius: 0.25rem;
+    }
+  }
+
+  &__label {
+    text-decoration: underline;
+    text-decoration-color: var(--border-secondary);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  @media (max-width: 996px) {
+    padding: 1.75rem 1.25rem;
+
+    &::before {
+      opacity: 0.6;
+    }
+
+    &__title {
+      font-size: 1.625rem;
+      line-height: 2rem;
+    }
+  }
+}

@@ -5,7 +5,13 @@ slug: oracle-to-spark-migration
 authors: shafi
 hide_table_of_contents: true
 tags2: [Educational, Company]
-coverImage: img/blog/thumbnails/1.png
+topic: migration
+format: guide
+cover:
+  theme: racing
+  kicker: Migration guide
+  big: "Oracle → IOMETE"
+  caption: "On Apache Spark"
 last_update:
   date: 2026-06-03
 ---

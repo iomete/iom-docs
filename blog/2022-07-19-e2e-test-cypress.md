@@ -5,8 +5,13 @@ description: This blog post discusses our selection and subsequent use of Cypres
 authors: mikayil
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: company
+format: engineering
 image: img/blog/2022-07-19-e2e-test-cypress/before-cypress.png
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: dark
+  big: "E2E tests with Cypress"
+  caption: "Angular"
 banner_description: Nowadays, it is an industry standard to write tests for your code. Such popularity is not just a trend, it is backed by the observation that tests bring stability and scalability to code.
 ---
 

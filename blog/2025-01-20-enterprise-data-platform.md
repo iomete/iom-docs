@@ -5,7 +5,13 @@ slug: building-enterprise-data-platform
 authors: vusal
 hide_table_of_contents: true
 tags2: [Educational]
-coverImage: img/blog/2025-01-20-enterprise-data-platform/cover.png
+topic: architecture
+format: guide
+cover:
+  theme: dark
+  big: "Enterprise data platform"
+  size: md
+  caption: "How to build one"
 banner_description: Simplify and scale enterprise data management with IOMETE's intuitive, powerful platform.
 last_update:
   date: 2026-06-07

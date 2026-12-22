@@ -2,7 +2,7 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 11/24/2026
+  date: 12/22/2026
   author: Vugar Dadalov
 ---
 
@@ -15,7 +15,7 @@ From version 4.2.0, IOMETE creates the system tables for you, all of them, wheth
 
 A table starts receiving data once its producer feature flag is on (see the summary below).
 
-Before 4.2.0, run the `CREATE TABLE` statement for each table you want (provided below). Until a table exists, the events written to it are lost and the services that send them log errors. Your queries, commits, and data access still succeed.
+Before 4.2.0, run the `CREATE TABLE` statement for each table you want (provided below). Leave out `PARTITIONED BY`, and don't change the table's partitioning later. IOMETE decides how the table is partitioned and sets it up itself. If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed.
 :::
 
 ## Who Can Read the System Tables
@@ -83,8 +83,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.platform_event_logs (
   payload STRING COMMENT 'Additional event data in JSON format',
   token_id STRING COMMENT 'ID of the access token used, NULL for session logins',
   token_masked STRING COMMENT 'Masked access token, for example iomt_ABC…XYZ')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 For requests made with an access token, `token_id` and `token_masked` record which token was used, so you can tell a user's tokens apart and trace a leaked one. The full token is never stored. Requests from a session login leave both columns NULL.
@@ -98,7 +97,7 @@ WHERE user_id = '<user id>' AND token_masked = 'iomt_ABC…XYZ'
 ORDER BY occurred_at DESC;
 ```
 
-From 4.2.0, IOMETE adds them to a table you created before these columns existed. Before 4.2.0, add them yourself. Until they exist, events are still recorded, just without the token:
+From 4.2.0, IOMETE adds these columns to an existing table itself. On earlier versions, if you created this table before these columns existed, add them. Until you do, events are still recorded, just without the token:
 
 ```sql
 ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
@@ -156,8 +155,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
   serviceType INT COMMENT 'Type of service',
   serviceName STRING COMMENT 'Name of the service',
   policyVersion BIGINT COMMENT 'Version of the policy')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 If you created this table by hand before 4.2.0, `eventCount`, `seqNum` and `policyVersion` may be `INT`. IOMETE never changes the type of a column you have, and the table keeps working. To match the layout above, widen them as the data plane admin user:
@@ -211,8 +209,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.iceberg_commit_report 
   added_equality_deletes BIGINT COMMENT 'Number of equality delete entries added',
   removed_equality_deletes BIGINT COMMENT 'Number of equality delete entries removed',
   total_equality_deletes BIGINT COMMENT 'Total equality delete entries after commit')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 ---
@@ -252,8 +249,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.iceberg_scan_report (
   indexed_delete_files BIGINT COMMENT 'Number of indexed delete files',
   equality_delete_files BIGINT COMMENT 'Number of equality delete files',
   positional_delete_files BIGINT COMMENT 'Number of positional delete files')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```
 
 ---
@@ -294,6 +290,5 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.query_archive (
   performance_metrics STRING COMMENT 'Spark execution metrics in JSON format',
   cancelled_by STRING COMMENT 'ID of the user who cancelled the query, if cancelled',
   created_at BIGINT COMMENT 'When the query record was created, in epoch milliseconds')
-USING iceberg
-PARTITIONED BY (days(__ts__), __write_id__);
+USING iceberg;
 ```

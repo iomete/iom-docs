@@ -2,8 +2,14 @@
 title: Optimize CPU and memory usage for Kubernetes deployments
 description: Optimize Kubernetes resource management by understanding application needs, setting appropriate CPU and memory limits, implementing autoscaling, and regularly reviewing configurations to ensure efficient and stable deployments.
 tags2: [Educational, Technical]
+topic: kubernetes
+format: guide
+series: kubernetes-native
 slug: kubernetes-cpu-memory-optimize
-coverImage: img/blog/thumbnails/2.png
+cover:
+  theme: geode
+  big: "CPU & memory"
+  caption: "Kubernetes deployments"
 date: 03/28/2025
 authors: ruslan
 last_update:

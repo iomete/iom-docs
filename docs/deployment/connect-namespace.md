@@ -3,7 +3,7 @@ title: Install Data-Plane to Kubernetes Namespace
 sidebar_label: Install Data-Plane (Namespace)
 description: Learn how to install and connect a new Data-Plane to IOMETE Control-Plane.
 last_update:
-  date: 11/20/2026
+  date: 12/09/2026
   author: Maksym Kryvchun
 ---
 
@@ -42,9 +42,13 @@ namespaces:
   - data-plane-ns
 ```
 
+### Create the Image Pull Secret
+
+From 4.1.0, create the IOMETE image pull secret in the new namespace, as in step 2 of [Log In to the IOMETE Registry](./on-prem/install.md#log-in-to-the-iomete-registry), with `-n data-plane-ns`. Pods in the namespace can't pull IOMETE images without it. Do the same for any other secret under `docker.imagePullSecrets` in `values.yaml`.
+
 ### Create the Service Account and Role
 
-The new namespace needs `lakehouse-service-account` with its Role and RoleBinding. The same steps create the [restricted Spark identities](./on-prem/install.md#restricted-spark-identities) there. With workload identity, have the cloud role trust them in the new namespace before you upgrade.
+The new namespace needs `lakehouse-service-account` with its Role and RoleBinding. The same steps create the [restricted Spark identities](./on-prem/install.md#restricted-spark-identities) there, plus `iomete-workload-service-account`, which needs no cloud trust. With workload identity, have the cloud role trust the Spark identities in the new namespace before you upgrade.
 
 - **If `serviceAccount.create` is `true` in `values.yaml`**, skip this step. The Helm upgrade below creates them.
 - **If it is `false`**, have a Kubernetes administrator re-create the file from step 1 of [Option 2 in the install guide](./on-prem/install.md#option-2-have-an-administrator-create-them) and apply it before you upgrade. The file covers every namespace listed in `values.yaml`, so it includes the new one.
@@ -65,17 +69,23 @@ kubectl patch mutatingwebhookconfiguration spark-operator-iomete-system \
 
 If the webhook was created with `gencerts.sh`, skip this step. The `iomete.com/managed=true` label you added to the namespace is enough.
 
+### Apply Network Policies
+
+If you use the `iomete-ingress-egress` policy from [Network Policies](./network-policies.md#iomete-namespaces-communication-policy), apply it to the new namespace too. Doris computes can run in connected namespaces, so use the version shown there, which leaves Doris compute pods out.
+
 ### Upgrade IOMETE
 
 Use the chart version you already run, so the upgrade doesn't move you to a newer release:
 
 ```shell showLineNumbers
-export IOMETE_VERSION="<chart-version>"   # the version you installed, for example 3.19.1
+export IOMETE_VERSION="<chart-version>"   # the version you installed, for example 4.1.0
 
-helm upgrade --install -n iomete-system data-plane iomete/iomete-data-plane-enterprise \
+helm upgrade --install -n iomete-system data-plane oci://iometerelease.azurecr.io/charts/iomete-data-plane-enterprise \
   --version "$IOMETE_VERSION" \
   -f values.yaml
 ```
+
+For versions before 4.1.0, use `iomete/iomete-data-plane-enterprise` as the chart.
 
 ### Installing 3.19.0 or Earlier
 

@@ -3,8 +3,8 @@ title: Table Maintenance FAQs
 description: Frequently asked questions about IOMETE table maintenance — configuration, troubleshooting, and operational behavior.
 sidebar_label: FAQs
 last_update:
-  date: 09/30/2026
-  author: Shashank Chaudhary
+  date: 12/21/2026
+  author: Shahriyar Novruzov
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
@@ -106,7 +106,7 @@ import FAQSection from '@site/src/components/FAQSection';
     answerContent: (
       <>
         <p>The operation aborts if orphan files exceed 30% of total files. This safeguard prevents accidental mass deletion.</p>
-        <p>First, check for misconfiguration or data corruption — a high orphan ratio is unusual under normal conditions. Once verified, run <code>remove_orphan_files</code> manually via the SQL Editor to clean up the files directly.</p>
+        <p>First, check for misconfiguration or data corruption — a high orphan ratio is unusual under normal conditions. Once verified, run <code>remove_orphan_files</code> manually via the SQL Editor to clean up the files directly. From Spark images <code>4.2.1-v2</code> and <code>3.5.9-v2</code>, you need the <code>Alter Table</code> permission on the table.</p>
       </>
     )
   },

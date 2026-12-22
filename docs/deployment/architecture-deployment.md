@@ -3,8 +3,8 @@ title: Deployment Architecture
 sidebar_label: Deployment Architecture
 description: Technical reference for IOMETE's Kubernetes deployment topology, complete service inventory, feature flags, and infrastructure configuration.
 last_update:
-  date: 09/30/2026
-  author: Abhishek Pathania
+  date: 12/22/2026
+  author: Shashank Chaudhary
 ---
 
 This reference describes how IOMETE maps onto Kubernetes: the Helm chart structure, the full service inventory, feature flags, and infrastructure options. For a conceptual overview of each service, see the [Architecture Overview](../getting-started/architecture.md). For installation steps, see the [On-Premises Deployment Guide](./on-prem/install.md).
@@ -55,8 +55,6 @@ Knowing which services run (and which are optional) helps you plan resource allo
 | spark-history | Deployment | Always | Spark job history UI |
 | metastore | Deployment | Always | Hive Metastore |
 | typesense | Deployment | Always | Search engine (20Gi PVC) |
-| iom-collab | Deployment | `enableCollaborativeSqlEditor` | Collaborative SQL editing |
-| nats | StatefulSet (3 replicas) | `services.nats.enabled` | JetStream messaging |
 | iom-event-stream | StatefulSet (2 replicas) | Always | Event ingestion + Iceberg writer |
 | iom-event-stream-proxy | Deployment | `eventStream` | Ingestion request routing |
 | prefect-server | Deployment | Always | Workflow orchestration |
@@ -90,7 +88,6 @@ Every request into the platform passes through the Gateway (an Nginx reverse pro
 | `/` (default), `/domains/*`, `/admin/*` | iom-app | HTTP |
 | `/catalogs/` | iom-rest-catalog | HTTP |
 | `/socket.io` | iom-socket | WebSocket |
-| `/collaboration` | iom-collab | WebSocket (feature-flagged) |
 | `/spark-history`, `/spark-ui`, `/monitoring` | iom-core | HTTP |
 | `/sso-proxy` | iom-core | HTTP |
 | `/service/(plugins\|roles\|xusers\|tags)` | iom-identity | HTTP (Ranger admin API) |
@@ -152,13 +149,12 @@ For services that handle variable load, you can turn on Horizontal Pod Autoscali
 | iom-catalog | Yes | Disabled by default |
 | iom-rest-catalog | Yes | Disabled by default |
 | spark-submit-service | Yes | Disabled by default |
-| iom-collab | Yes | Memory-based (85%) primary, CPU (80%) secondary |
 | iom-event-stream-proxy | Yes | Enabled by default (1-4 replicas, 80% CPU) |
 | iom-sql | No | Fixed at 1 replica |
 
 ## Feature Flags
 
-Feature flags control what gets deployed and how the platform behaves. Most live in `values.yaml` under `features:` and reach every service through the `data-plane` secret. A few flags use different paths (noted in the table).
+Feature flags control what gets deployed and how the platform behaves. Most live in `values.yaml` under `features:` and reach every service through the `data-plane` secret.
 
 ### Deployment Flags
 
@@ -166,12 +162,10 @@ These flags control whether entire services or subsystems are deployed at all:
 
 | Flag | Services Deployed | Default |
 |---|---|---|
-| `enableCollaborativeSqlEditor` | iom-collab | `false` |
-| `services.nats.enabled` | NATS cluster | `false` |
 | `eventStream` | iom-event-stream-proxy | `false` |
-| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `false` |
+| `sparkProxyForArrowFlight` | spark-proxy-server (per-namespace) | `true` (`false` in 3.19.x GA releases) |
 | `ratelimiter` | iom-ratelimiter | `false` |
-| `jupyterContainers` | jupyter-containers ConfigMap | `false` |
+| `jupyterContainers` | jupyter-containers ConfigMap | `true` |
 
 ### Runtime Behavior Flags
 
@@ -180,30 +174,28 @@ These flags toggle features without adding or removing services:
 | Flag | Effect When Enabled | Default |
 |---|---|---|
 | `arrowFlightConnection` | Arrow Flight connections available for compute clusters | `true` |
-| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `false` |
-| `activityMonitoring` | Query monitoring and resource tracking | `false` |
+| `arrowFlightForDbExplorer` | DB Explorer uses Arrow Flight instead of Spark Connect REST | `true` (`false` in 3.19.x GA releases) |
+| `activityMonitoring` | Query monitoring and resource tracking | `true` |
 | `downloadQueryResults` | SQL query result download in UI | `true` |
 | `caseInsensitiveIcebergIdentifiers` | Iceberg table/database names are case-insensitive | `false` |
 | `iometeSparkLivenessProbe` | Additional liveness probe on Spark driver pods | `true` |
 | `icebergRestCatalogStrictMode` | Database must exist before creating tables | `false` |
 | `enforceUniqueIcebergTableLocations` | Tables created without an explicit `LOCATION` get a unique storage directory, so a rename + recreate of the same name can't collide and let `remove_orphan_files` delete a live table's data (tables created with an explicit `LOCATION` are unaffected) | `true` |
 | `priorityClasses` | Spark workloads use PriorityClasses | `false` |
-| `emailNotifications` | Email notifications available | `true` |
-| `sparkJobArchival` | Archival of Spark job history | `false` |
-| `onboardComputeRas` | Resource Access Service for compute clusters | `false` |
-| `onboardSparkJobRas` | Resource Access Service for Spark jobs | `false` |
-| `onboardWorkspaceRas` | Resource Access Service for SQL workspaces | `false` |
-| `onboardNamespaceMappingRas` | Namespace-level access control | `false` |
-| `domainLevelBundleAuthorization` | Domain-level bundle-based authorization | `false` |
-| `secretsV2` | New secrets management system | `false` |
-| `dataAccessAudit` | Data access audit logging | `false` |
+| `sparkJobArchival` | Archival of Spark job history | `true` |
+| `onboardComputeRas` | Resource Access Service for compute clusters | Always on, not configurable |
+| `onboardSparkJobRas` | Resource Access Service for Spark jobs | Always on, not configurable |
+| `onboardWorkspaceRas` | Resource Access Service for SQL workspaces | Always on, not configurable |
+| `onboardNamespaceMappingRas` | Namespace-level access control | Always on, not configurable |
+| `secretsV2` | New secrets management system | `true` (`false` in 3.19.x GA releases) |
+| `dataAccessAudit` | Data access audit logging | `true` |
 | `icebergMetrics` | Iceberg table metrics sent to event stream | `true` |
 | `ldapGroupInheritance` | LDAP group hierarchy inheritance | `true` |
 | `identitySoftDelete` | Soft delete for users/groups | `false` |
 | `showExecutorLogs` | Executor logs visible in UI | `true` |
 
-:::warning Prerequisite Chain
-Don't enable `domainLevelBundleAuthorization` until all four RAS flags are active (`onboardComputeRas`, `onboardSparkJobRas`, `onboardWorkspaceRas`, `onboardNamespaceMappingRas`) and you've run the migration script. Skipping this order breaks authorization.
+:::warning Upgrading With RAS Flags Off
+From 4.0.0, the chart always turns on the four `onboard*Ras` flags. If they were off before you upgraded, the console hides existing compute clusters, Spark jobs and namespaces from every user, admins included, until you run the [ras-onboarding job](https://github.com/iomete/iomete-marketplace-jobs/blob/main/ras-onboarding/README.md#upgrading-from-3x-to-40). Nothing is deleted. See the [4.0.0 release notes](./on-prem/release-notes/index.md#v4.0.0).
 :::
 
 ## Storage Configuration
@@ -219,10 +211,12 @@ All table data, Spark event logs, and SQL results live in object storage, making
 | Dell ECS (deprecated) | `dell_ecs` | `s3a://` | endpoint, accessKey, secretKey |
 | AWS S3 | `aws_s3` | `s3a://` | IAM role, cloud.region |
 | Google Cloud Storage | `gcs` | `gs://` | GCP service account |
-| Azure Blob (Gen1) | `azure_gen1` | `wasbs://` | storageAccountName, storageAccountKey |
-| Azure Data Lake (Gen2) | `azure_gen2` | `abfs://` | storageAccountName, storageAccountKey |
+| Azure Blob (Gen1) | `azure_gen1` | `wasbs://` | storageAccountName, storageAccountKey or storageAccountKeySecret |
+| Azure Data Lake (Gen2) | `azure_gen2` | `abfs://` | storageAccountName, storageAccountKey or storageAccountKeySecret |
 
 From 3.19.1, use `s3_compatible` for any S3-compatible storage and set its endpoint and keys under `storage.s3CompatibleSettings`. The `minio` and `dell_ecs` types and their `storage.minioSettings` and `storage.dellEcsSettings` blocks are deprecated.
+
+To keep the Azure storage account key out of `values.yaml`, create a Kubernetes Secret in the release namespace and point `storage.azureSettings.storageAccountKeySecret` at it (`name` and `key`) instead of setting `storageAccountKey`. If both are set, the Secret is used. After rotating the key in the Secret, run `helm upgrade` and restart the data plane pods, since they read the key only at startup.
 
 **Object storage paths**:
 
@@ -230,9 +224,13 @@ From 3.19.1, use `s3_compatible` for any S3-compatible storage and set its endpo
 |---|---|
 | `data/` | Lakehouse table data |
 | `iomete-assets/spark-history/` | Spark event logs |
-| `iomete-assets/sql-results/` | SQL query results |
+| `iomete-assets/sql-results/` | Query results of the V1 SQL API, for all domains |
+| `iomete-assets/arrow-fetch/<query id>/` | Query results written by computes, except in private domains from 4.2.0 |
+| `iomete-assets/domain-results/<domain>/<query id>/` | From 4.2.0, query results written by computes in a [private domain](./on-prem/install.md#private-domains) |
 | `iomete-assets/sql-editor/worksheets/` | SQL editor worksheet content |
 | `ranger/audit` | Ranger audit logs (when HDFS audit is enabled) |
+
+A private domain's compute that was already running during the upgrade to 4.2.0 keeps writing to `arrow-fetch/` until it restarts. If your bucket has a cleanup (lifecycle) rule on `iomete-assets/arrow-fetch/`, set the same rule on `iomete-assets/domain-results/`.
 
 ### Database
 
@@ -285,7 +283,7 @@ Depending on your observability stack, you can route logs to one of several back
 If you run [Prometheus](https://prometheus.io/), set `monitoring.enabled` to true. This adds scrape annotations to every service pod. Metrics endpoints differ by framework:
 
 - `/q/metrics` for Quarkus services (Core, Cluster, Identity, SQL, Catalog, REST Catalog)
-- `/metrics` for everything else (Spark Operator, Collab)
+- `/metrics` for everything else (Spark Operator)
 
 ## TLS and TrustStore
 
@@ -338,6 +336,5 @@ Regardless of provider, Spark workload pods include tolerations for dedicated no
 | Spark Operator | [Kubernetes Operator](https://github.com/kubeflow/spark-operator) (Go) |
 | Event ingestion | [Rust](https://rust-lang.org) |
 | Job orchestration | [Prefect](https://www.prefect.io/) (Python) |
-| Messaging | [NATS JetStream](https://nats.io/) |
 | Search | [Typesense](https://typesense.org/) |
 | Rate limiting | [Redis](https://redis.io/) |

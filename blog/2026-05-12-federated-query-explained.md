@@ -4,7 +4,12 @@ description: "Federated query joins data across databases, files, and lakehouses
 slug: "federated-query-explained"
 authors: "aytan"
 tags2: [Educational, Engineering]
-coverImage: "img/blog/thumbnails/3.png"
+topic: engine
+format: explainer
+cover:
+  theme: lake
+  big: "Federated query"
+  caption: "How it works. When to use it."
 date: "05/12/2026"
 hide_table_of_contents: false
 last_update:
@@ -130,8 +135,6 @@ Third, are the connectors you actually need to use mature, or are you depending 
 Federation, used surgically, removes a real class of pipeline work. Used as a default architecture, it pushes operational risk into places it doesn't belong.
 
 If you'd like to talk through how this fits a specific environment, our team handles these conversations directly: [iomete.com/contact-us](https://iomete.com/contact-us).
-
-## FAQs
 
 <FAQSection faqs={[
   {

@@ -43,14 +43,30 @@ const sidebars = {
       items: [
         "deployment/on-prem/install",
         "deployment/on-prem/verify-installation",
+        "deployment/on-prem/verify-signatures",
         "deployment/architecture-deployment",
         "deployment/storage-migration",
+        {
+          type: "category",
+          label: "IOMETE Operator",
+          collapsed: true,
+          items: [
+            "deployment/operator/index",
+            "deployment/operator/prerequisites",
+            "deployment/operator/install",
+            "deployment/operator/configuration",
+            "deployment/operator/air-gapped",
+            "deployment/operator/operations",
+            "deployment/operator/release-notes",
+          ],
+        },
         {
           type: "category",
           label: "Release Notes",
           collapsed: false,
           items: [
             "deployment/on-prem/release-notes/index",
+            "deployment/on-prem/release-notes/supported-releases",
             "deployment/on-prem/release-notes/spark",
             "deployment/on-prem/release-notes/marketplace-jobs",
             "deployment/on-prem/release-notes/integrations",
@@ -74,6 +90,7 @@ const sidebars = {
             "deployment/connect-namespace",
             "deployment/argocd",
             "deployment/nutanix-nkp",
+            "deployment/openshift",
             "deployment/kubernetes",
             "deployment/multi-cluster-setup",
           ],

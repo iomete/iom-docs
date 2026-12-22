@@ -13,6 +13,11 @@ import { DEMO_PATH } from "./src/components/DemoCta/paths.js";
 const remarkImageDimensions = require("./plugins/remark-image-dimensions");
 // Places the slim in-article CTA in the middle of blog posts.
 const remarkBlogCTA = require("./plugins/remark-blog-cta");
+// Appends the 60-day free trial banner to blog posts and docs pages. See plugins/remark-trial-banner.js
+const remarkTrialBanner = require("./plugins/remark-trial-banner");
+// Splits a blog post into its prose and its full-width tail (trial banner,
+// FAQ) for the post page layout. See plugins/remark-blog-layout.js
+const remarkBlogLayout = require("./plugins/remark-blog-layout");
 // Release-notes pages render version headings in JSX, so build their TOC from
 // <Release> elements. See plugins/remark-release-toc.js
 const remarkReleaseToc = require("./plugins/remark-release-toc");
@@ -90,22 +95,12 @@ const config = {
           routeBasePath: "/",
           sidebarPath: "./sidebars.js",
           breadcrumbs: true,
-          beforeDefaultRemarkPlugins: [remarkImageDimensions],
+          beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkTrialBanner],
           remarkPlugins: [remarkReleaseToc],
         },
-        blog: {
-          blogSidebarCount: 0,
-          postsPerPage: "ALL",
-          showReadingTime: true,
-          showLastUpdateTime: true,
-          // blogListComponent: "/blog/index.js",
-          blogTagsPostsComponent: "/src/theme/BlogListPage/index.js",
-          blogTitle: "IOMETE Blog",
-          blogDescription:
-            "Modern lakehouse platform built on Apache Iceberg and Apache Spark. Cloud, on-premises and hybrid deployment.",
-          onUntruncatedBlogPosts: "ignore",
-          beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkBlogCTA],
-        },
+        // The blog runs on plugins/blog-plugin.js (see `plugins` below), which
+        // wraps the stock blog plugin to add the post index.
+        blog: false,
 
         theme: {
           customCss: [
@@ -305,13 +300,31 @@ const config = {
         path: 'user-guide',
         routeBasePath: 'user-guide',
         sidebarPath: './sidebarsUserGuide.js',
-        beforeDefaultRemarkPlugins: [remarkImageDimensions],
+        beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkTrialBanner],
       },
     ],
     [
       '@docusaurus/plugin-client-redirects',
       {
         redirects: userGuideRedirects,
+      },
+    ],
+    [
+      "./plugins/blog-plugin.js",
+      {
+        blogSidebarCount: 0,
+        postsPerPage: 15,
+        // Blog posts only; glossary entries keep the stock post page.
+        blogPostComponent: "@site/src/theme/BlogArticlePage",
+        showReadingTime: true,
+        showLastUpdateTime: true,
+        blogTitle: "IOMETE Blog",
+        blogDescription:
+          "Modern lakehouse platform built on Apache Iceberg and Apache Spark. Cloud, on-premises and hybrid deployment.",
+        onUntruncatedBlogPosts: "ignore",
+        beforeDefaultRemarkPlugins: [remarkImageDimensions, remarkBlogCTA, remarkTrialBanner],
+        // After the default plugins, so it wraps the finished tree.
+        remarkPlugins: [remarkBlogLayout],
       },
     ],
     "docusaurus-plugin-sass",

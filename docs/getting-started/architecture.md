@@ -4,12 +4,11 @@ title_meta: "IOMETE Architecture: Control Plane, Data Planes, Kubernetes"
 sidebar_label: Architecture
 description: "How IOMETE works on Kubernetes: control plane, data planes, Spark compute, Iceberg storage, catalog and security model, and how the components connect."
 last_update:
-  date: 10/01/2026
-  author: Shashank Chaudhary
+  date: 12/17/2026
+  author: Abhishek Pathania
 ---
 
 import Img from '@site/src/components/Img';
-import DemoCta from '@site/src/components/DemoCta';
 
 IOMETE is a Data Lakehouse Platform for AI and Analytics built on [Apache Spark](https://spark.apache.org/), [Apache Iceberg](https://iceberg.apache.org/), and [Kubernetes](https://kubernetes.io/). It deploys as a [Helm](https://helm.sh/) chart into a Kubernetes cluster and uses object storage ([AWS S3](https://aws.amazon.com/s3/), [Google Cloud Storage](https://cloud.google.com/storage), [Azure Blob/ADLS](https://azure.microsoft.com/en-us/products/storage/blobs), [Apache Ozone](https://ozone.apache.org/), [Dell ECS](https://www.dell.com/en-us/dt/storage/ecs/index.htm), [MinIO](https://min.io/)) as its data layer. From a single console, you can manage compute clusters, run Spark jobs, query data with SQL, browse the data catalog, and enforce security policies.
 
@@ -141,7 +140,7 @@ Dedicated [JupyterLab](https://jupyterlab.readthedocs.io/) environments for inte
 
 ### Event Streams
 
-Real-time data ingestion endpoints powered by Papyrus, a Rust-based ingestion engine. Each event stream receives HTTP POST requests and writes data to Iceberg tables. This is an optional feature that an administrator must enable. See [Event Streams](/user-guide/event-stream).
+Real-time data ingestion endpoints powered by a Rust-based ingestion engine. Each event stream receives HTTP POST requests and writes data to Iceberg tables. This is an optional feature that an administrator must enable. See [Event Streams](/user-guide/event-stream).
 
 ## Security Architecture
 
@@ -194,8 +193,6 @@ All services share a single [PostgreSQL](https://www.postgresql.org/) server. Th
 Several features depend on pushing updates to the browser without a page refresh:
 
 - **Socket Service**: a WebSocket relay that pushes real-time events (health check updates, job status changes) to the console
-- **Collaboration Service**: lets multiple users edit SQL in real time using CRDT-based conflict resolution (optional, feature-flagged)
-- **[NATS](https://nats.io/)**: JetStream messaging for cross-pod synchronization of collaborative editing sessions (optional)
 
 ## Job Orchestration
 
@@ -213,5 +210,3 @@ Understanding the deployment topology helps you plan infrastructure, estimate re
 For details on how IOMETE is deployed on Kubernetes (including the Helm chart structure, service inventory, feature flags, and infrastructure requirements), see the [Deployment Architecture](../deployment/architecture-deployment) reference.
 
 For step-by-step installation instructions, see the [On-Premises Deployment Guide](../deployment/on-prem/install).
-
-<DemoCta variant="B" page="architecture" position="end" />

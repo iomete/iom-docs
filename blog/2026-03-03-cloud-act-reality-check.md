@@ -4,7 +4,14 @@ description: "Jurisdiction follows the provider, not the data. Your encryption m
 slug: "cloud-act-reality-check"
 authors: "rocco"
 tags2: ["Security", "Compliance"]
-coverImage: "img/blog/thumbnails/4.png"
+topic: sovereignty
+format: explainer
+series: data-sovereignty
+series_order: 3
+cover:
+  theme: lake
+  big: "CLOUD Act"
+  caption: "A reality check"
 date: "03/03/2026"
 last_update:
   date: 2026-06-03

@@ -4,9 +4,14 @@ description: IOMETE's managed Spark platform makes it easy to get started with d
 slug: managed-spark
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: engine
+format: explainer
 authors: aytan
 banner_description: How to automate cluster scaling
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: reef
+  big: "Managed Spark"
+  caption: "For the data lakehouse"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

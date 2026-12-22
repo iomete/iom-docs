@@ -3,9 +3,14 @@ title: Cloud-prem data lakehouse platform
 description: Learn what cloud-prem lakehouse platform and the differences between on-premise and cloud architectures and how to choose the right platform for your organization's needs
 slug: cloud-prem-lakehouse
 image: img/blog/2023-04-24-cloudprem/what-is-cloud-prem-lakehouse-platform.png
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: white
+  big: "Cloud-prem"
+  caption: "Data lakehouse platform"
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: architecture
+format: explainer
 authors: aytan
 banner_description: What is the cloud-prem data analytics platform? How to choose the right platform?
 ---
@@ -81,7 +86,7 @@ IOMETE platform for on-premises comes with the following main system components
 
 ![Cloud-prem lakehouse architecture](/img/blog/2023-04-24-cloudprem/cloud-prem-lakehouse-architecture.png)
 
-Additionally, IOMETE offers secure processing of both on-premises and cloud data by creating and scaling up the compute cluster, allowing your data to be accessible only by clusters within your own account. As new data sets and workloads are introduced, the data teams face increasing pressure. However, with cloud services, they can effectively collect, organize, and make the data available for processing. Various personas like data engineers, data analysts, and data scientists can use our platform, each with its own specific needs and roles. A variety of methods are available to secure stored data with the IOMETE data platform, along with the ability to create and scale compute clusters within the user's account (on-demand capacity). It supports APIs, JDBC, ORC, CSV, [Parquet](/glossary/parquet), JSON, and [Apache Spark](/glossary/apache-spark) optimized for on-premises and cloud deployments, as well as JDBC, ORC, CSV, Parquet, and JSON formats. We simplify your big data platform by offering open-source engines and a single-user interface. No matter which size your organization is you can setup IOMETE. We offer [Free forever Plan](https://iomete.com/pricing#comparison) that offers one lakehouse with separate storage and compute. If you are not sure which plan is better fit for you book [a free demo call](https://calendly.com/iomete/iomete-discovery-call) so our team will help you to get started.
+Additionally, IOMETE offers secure processing of both on-premises and cloud data by creating and scaling up the compute cluster, allowing your data to be accessible only by clusters within your own account. As new data sets and workloads are introduced, the data teams face increasing pressure. However, with cloud services, they can effectively collect, organize, and make the data available for processing. Various personas like data engineers, data analysts, and data scientists can use our platform, each with its own specific needs and roles. A variety of methods are available to secure stored data with the IOMETE data platform, along with the ability to create and scale compute clusters within the user's account (on-demand capacity). It supports APIs, JDBC, ORC, CSV, [Parquet](/glossary/parquet), JSON, and [Apache Spark](/glossary/apache-spark) optimized for on-premises and cloud deployments, as well as JDBC, ORC, CSV, Parquet, and JSON formats. We simplify your big data platform by offering open-source engines and a single-user interface. No matter which size your organization is you can setup IOMETE. You can evaluate it with a [60-day free trial](https://iomete.com/pricing/free-trial) that gives you the full platform on your own infrastructure. If you are not sure which plan is better fit for you book [a free demo call](https://calendly.com/iomete/iomete-discovery-call) so our team will help you to get started.
 
 ---
 

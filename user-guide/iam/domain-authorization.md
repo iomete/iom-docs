@@ -11,7 +11,7 @@ import Img from '@site/src/components/Img';
 The **Domain Authorization** feature transitions domain security from a role-mapping model to a granular permission model within the **Resource Authorization System (RAS)**. This change simplifies and unifies how access is granted to domains and their associated resources.
 
 :::warning Deprecated
-This feature is deprecated and applies to **IOMETE 3.16.x through the last release that includes the `domainLevelBundleAuthorization` flag**. The flag is always off from **4.0** and will be removed. New and upgraded environments manage domain access with domain roles and members only.
+This feature is deprecated and applies to **IOMETE 3.16.x through 3.19.x**. From **4.0**, the `domainLevelBundleAuthorization` flag is always off, and **4.1.0** removed it. New and upgraded environments manage domain access with domain roles and members only.
 :::
 
 :::info Feature Flag

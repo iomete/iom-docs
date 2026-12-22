@@ -6,9 +6,15 @@ description: Maximum data security and control, which are critical for businesse
 slug: on-prem-data-engineering-ml-ai
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: ai
+format: explainer
 authors: piet
 banner_description: Embracing IOMETE's Innovative Approach
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: racing
+  big: "On-premise data engineering"
+  size: md
+  caption: "ML & AI"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

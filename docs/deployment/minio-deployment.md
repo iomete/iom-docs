@@ -3,8 +3,8 @@ title: Deploy Minio & Prepare Buckets
 sidebar_label: Minio Deployment
 description:  Deploy Minio and prepare buckets for the IOMETE deployment.
 last_update:
-  date: 08/15/2024
-  author: Vusal Dadalov
+  date: 12/09/2026
+  author: Abhishek Pathania
 ---
 
 ## Test Minio deployment
@@ -28,7 +28,14 @@ This Minio deployment is for testing purposes only. For production, please use y
 ## Prepare Lakehouse Bucket
 
 
-This bucket will store the data lakehouse (data lake).
+This bucket will store the data lakehouse (data lake). The Minio deployment above doesn't create it. Create it from a pod inside the cluster, which works on any cluster:
+
+```shell
+kubectl run mc --namespace iomete-system --rm --attach --restart=Never --image=cgr.dev/chainguard/minio-client \
+  --env=MC_HOST_m=http://admin:password@minio:9000 -- mb --ignore-existing m/lakehouse
+```
+
+Alternatively, use the AWS CLI on the node that runs Minio, which serves it on the node's port 9000:
 
 ```shell showLineNumbers
 # export access key and secret key

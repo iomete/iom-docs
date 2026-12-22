@@ -3,8 +3,8 @@ title: Custom Java Truststore
 sidebar_label: Custom Java Truststore
 description: Create and use a `truststore.jks` file with custom CA certificates to prevent certificate errors when accessing known websites.
 last_update:
-  date: 04/28/2024
-  author: Vusal Dadalov
+  date: 12/09/2026
+  author: Abhishek Pathania
 ---
 **Creating and Using `truststore.jks` with Custom CA Certificates**
 
@@ -22,8 +22,11 @@ Use the following command to create a `truststore.jks` file that includes defaul
 
 ```bash showLineNumbers
 keytool -importkeystore -srckeystore $JAVA_HOME/lib/security/cacerts \
-  -destkeystore truststore.jks -deststoretype JKS -keyalg RSA
+  -destkeystore truststore.jks -deststoretype JKS -keyalg RSA \
+  -srcstorepass changeit -deststorepass changeit -noprompt
 ```
+
+`-srcstorepass` is the password of the Java `cacerts` file, `changeit` unless someone changed it, and `-deststorepass` sets the password of the new `truststore.jks`.
 
 ### 2. Add Custom CA Certificate to `truststore.jks`
 
@@ -34,7 +37,19 @@ keytool -import -alias your_ca -keystore truststore.jks \
   -file your_ca.cer -storepass changeit -noprompt
 ```
 
+`keytool -import` reads only the first certificate in a file. A CA bundle with several certificates, such as an Amazon RDS regional bundle, needs one import per certificate, so split it first:
+
+```bash
+awk '/BEGIN CERTIFICATE/ {n++} n {print > ("your_ca-" n ".pem")}' your_ca.pem
+for cert in your_ca-*.pem; do
+  keytool -import -alias "${cert%.pem}" -keystore truststore.jks \
+    -file "$cert" -storepass changeit -noprompt
+done
+```
+
 ### 3. Create a Kubernetes Secret with the `truststore.jks` File
+
+Services that don't run on Java can't read `truststore.jks`. They read a PEM bundle from the same Secret instead, the file that `javaTrustStore.caCertFileName` names. `iom-socket` uses it to check the database certificate when the database connection uses TLS, so build `ca.crt` as described in [Setting CA Certificates for the MCP Server](#setting-ca-certificates-for-the-mcp-server), add `--from-file=ca.crt` to the command below and set `javaTrustStore.caCertFileName: ca.crt`.
 
 After creating the `truststore.jks` file with your custom CA certificate, create a Kubernetes secret to use this truststore in IOMETE platform. Use the following commands to delete any existing secret and create a new one:
 
@@ -48,11 +63,11 @@ kubectl create secret generic java-truststore \
 
 From IOMETE 4.0.2, the MCP server reads its CA certificates from the `caCertificates` Helm setting. Other services move to it over time; until then they keep using the `javaTrustStore` Helm setting (`javaTrustStore.enabled: true`), which reads the Secret from step 3, so keep that set too.
 
-The MCP server needs a PEM bundle with the public root CAs plus every private CA it connects to. That includes your database's CA when `database.ssl.enabled` is `true`, even if a cloud provider issued it.
+The MCP server needs a PEM bundle with the public root CAs plus every private CA it connects to. That includes your database's CA when the database connection uses TLS (`database.ssl.enabled: true` and `database.ssl.mode` not `disable`), even if a cloud provider issued it.
 
 If `javaTrustStore.caCertFileName` already names a file with this bundle, skip to the Helm values below and set `pemKey` to that name.
 
-Otherwise, save your CAs as PEM in `your_ca.crt` (convert a DER `.cer` with `openssl x509 -inform der -in your_ca.cer -out your_ca.crt`). Then build the bundle, using your system's public bundle path:
+Otherwise, save your CAs as PEM in `your_ca.crt` (convert a DER `.cer` with `openssl x509 -inform der -in your_ca.cer -out your_ca.crt`). Then build the bundle, using your system's public bundle path: `/etc/ssl/certs/ca-certificates.crt` on Debian and Ubuntu, `/etc/pki/tls/certs/ca-bundle.crt` on RHEL and `/etc/ssl/cert.pem` on macOS:
 
 ```bash
 cat /etc/ssl/certs/ca-certificates.crt your_ca.crt > ca.crt
@@ -85,7 +100,7 @@ caCertificates:
   pemKey: ca.crt
 ```
 
-With `database.ssl.enabled: true`, the MCP server checks the database certificate against this bundle, even with `database.ssl.mode: require`.
+In that case, the MCP server checks the database certificate against this bundle only. The bundle must hold a CA the certificate chains to, one per chain if the pooler and `database.directHost` differ.
 
 After you change the bundle, a `helm upgrade` restarts the MCP server. If you deploy manifests rendered with `helm template`, restart it yourself:
 
@@ -93,7 +108,9 @@ After you change the bundle, a `helm upgrade` restarts the MCP server. If you de
 kubectl rollout restart deployment/iom-mcp-server -n iomete-system
 ```
 
-`services.mcpServer.iometeTls` is deprecated. It still works and is ignored once `caCertificates` is set. Keep it while you may still install a version older than 4.0.2: older versions ignore `caCertificates`. If your bundle is in a ConfigMap or inline in `iometeTls`, copy the PEM into the Secret as above and add the public root CAs: `caCertificates` reads only a Secret.
+`services.mcpServer.iometeTls` is deprecated and will be removed in a future release. It still works until then, and the MCP server ignores it once `caCertificates` is set. If your bundle is in a ConfigMap or inline in `iometeTls`, copy the PEM into the Secret as above and add the public root CAs: `caCertificates` reads only a Secret.
+
+Keep `iometeTls` set while you may still install a version older than 4.0.2, because older versions ignore `caCertificates`. Then remove it. Before you upgrade to a release that drops it, set `caCertificates`: that release no longer reads `iometeTls`.
 
 ## Conclusion
 

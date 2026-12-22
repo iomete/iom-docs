@@ -33,6 +33,7 @@ const sidebars = {
             "compute-clusters/overview",
             "compute-clusters/creating-clusters",
             "compute-clusters/managing-clusters",
+            "compute-clusters/data-cache",
             "compute-clusters/troubleshooting",
           ],
         },
@@ -136,6 +137,7 @@ const sidebars = {
         "feature-flags/sql-editor-v2",
         "feature-flags/resource-group-roles",
         "feature-flags/schema-v1-forward-to-v2",
+        "feature-flags/data-cache",
       ],
     },
     {
@@ -327,6 +329,7 @@ const sidebars = {
       items: [
         "troubleshooting/troubleshooting-lakehouse-oom",
         "troubleshooting/sql-query-errors",
+        "troubleshooting/resource-quota-exceeded",
       ],
     },
   ],

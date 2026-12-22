@@ -5,15 +5,26 @@ slug: cheat-sheet-for-apache-iceberg
 authors: fuad
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: iceberg
+format: guide
 image: img/blog/2022-08-25-cheat-sheet/iceberg-cheat-sheet.jpeg
-coverImage: img/blog/thumbnails/3.png
+cover:
+  theme: white
+  big: "Spark SQL cheat sheet"
+  size: xs
+  caption: "For Apache Iceberg"
+  figure:
+    code:
+      - "CREATE TABLE db.events ("
+      - "  id BIGINT,"
+      - "  ts TIMESTAMP"
+      - ") USING iceberg;"
 banner_description: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance.
 desc: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance.
 featured_content: Apache Iceberg is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and table maintenance
 ---
 
 import MiniCard from "@site/src/components/MiniCard";
-import DemoCta from '@site/src/components/DemoCta';
 
 [Apache Iceberg](/reference/iceberg-tables/getting-started) is a high-performance format for huge analytic tables. It has built-in metadata tables for inspection and procedures for data compaction and [table maintenance](/reference/iceberg-tables/maintenance). Also, its snapshot architecture making it easy time-travel over data versions.
 
@@ -243,5 +254,3 @@ CALL spark_catalog.system. rewrite_manifests('db.sample')
 Learn more details in: [Apache Iceberg documentation](https://iceberg.apache.org/docs/latest/)
 
 Learn more about [IOMETE](https://iomete.com/)
-
-<DemoCta variant="A" refId="blog-cheat-sheet-for-apache-iceberg" position="end" />

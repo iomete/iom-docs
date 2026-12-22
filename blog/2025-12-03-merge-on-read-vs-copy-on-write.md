@@ -4,7 +4,12 @@ description: A practical decision guide for Iceberg teams on when to pick MOR or
 slug: merge-on-read-vs-copy-on-write
 authors: aytan
 tags2: [Educational, Technical]
-coverImage: img/blog/thumbnails/3.png
+topic: iceberg
+format: deep-dive
+cover:
+  theme: white
+  big: "MoR vs CoW"
+  caption: "Merge-on-read vs copy-on-write"
 date: 12/03/2025
 last_update:
   date: 2026-06-03
@@ -99,8 +104,6 @@ Copy-on-Write keeps reads fast and operations simple by physically rewriting fil
 ## Conclusion
 
 MOR vs COW is an operational choice, not a philosophical one. MOR delivers fast writes but demands disciplined maintenance and carries read-amplification risk. COW brings slower writes but stable reads and simpler operations. Most teams overuse MOR and underestimate the cleanup it requires; IOMETE closes that gap with automated compaction, delete-file rewrites, snapshot management, table-health UI, and guardrails for predictable performance. To evaluate IOMETE on your own infrastructure, visit [contact us](https://iomete.com/contact-us).
-
-## FAQs
 
 <FAQSection faqs={[
   {

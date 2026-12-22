@@ -295,6 +295,7 @@ Keep these rules in mind:
 
 ## Related Resources
 
+- [Resolving Exceeded Resource Quotas](./troubleshooting/resource-quota-exceeded.md): free up quota by stopping unused workloads, or request an increase.
 - [Priority Classes](./priority-class/overview.md): control scheduling order and scope quotas per workload type.
 - [Job Orchestrator](./spark-jobs/job-orchestrator.md): how Spark job runs wait for quota.
 - [Namespace Permissions](./iam/ras/ras-permissions.md#namespace): who can deploy into a namespace.

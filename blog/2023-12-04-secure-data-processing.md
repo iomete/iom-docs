@@ -6,9 +6,14 @@ slug: secure-data-processing
 image: img/blog/2023-05-27-secure-data-processing/secure-data-processing.jpg
 hide_table_of_contents: true
 tags2: [Engineering]
+topic: security
+format: guide
 authors: lakshmi
 banner_description: First hand experience on how to securely process and analyse data in cost-friendly way
-coverImage: img/blog/thumbnails/0.png
+cover:
+  theme: dark
+  big: "Secure data processing"
+  caption: "Architecture"
 ---
 
 import FAQSection from '@site/src/components/FAQSection';

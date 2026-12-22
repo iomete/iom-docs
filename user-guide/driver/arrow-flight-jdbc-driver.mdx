@@ -3,7 +3,7 @@ title: Arrow Flight SQL JDBC Driver
 sidebar_label: Arrow Flight SQL JDBC Driver
 description: IOMETE's Arrow Flight SQL JDBC driver, a fork of the standard driver adding proxy support, query timeout, named parameters, BI catalog scoping, and default string column lengths.
 last_update:
-  date: 2026-11-17
+  date: 2026-12-15
   author: Abhishek Pathania
 ---
 
@@ -21,6 +21,8 @@ It's functionally identical to the upstream driver, with a few IOMETE-specific a
 
 It also supports standard mutual TLS and can present a client certificate when your endpoint requires one. See [Client Certificates (mTLS)](#client-certificates-mtls).
 
+If connections fail or drop while the console works, check the load balancer in front of IOMETE. See [Passing gRPC Through a Load Balancer](/deployment/configure-ingress#passing-grpc-through-a-load-balancer).
+
 ## Download the Driver
 
 IOMETE maintains its own build of the Arrow Flight SQL driver. 
@@ -30,6 +32,13 @@ Driver artifacts follow the naming convention `flight-sql-jdbc-driver-<upstream>
 where `<upstream>` is the Arrow Flight SQL version 
 and `<release>` is the IOMETE release number 
 (e.g. `flight-sql-jdbc-driver-19.0.0-iomete.3.jar`).
+
+## Spark Version Requirements
+
+Driver **19.0.0-iomete.11** and later need Spark **`4.2.1-v2`** or later (**`3.5.9-v2`** or later on Spark 3.5) for timestamp parameters: 19.0.0-iomete.11 for parameters on `TIMESTAMP` columns, 19.0.0-iomete.12 and later for all timestamp parameters. With an earlier Spark version, such a parameter is read with the wrong value, so `WHERE col = ?` matches no rows. Doris is not affected.
+
+- **Upgrade Spark first, then the driver.** Spark `4.2.1-v2` and `3.5.9-v2` and later work with every driver version, including earlier IOMETE drivers and the standard Apache Arrow driver.
+- **19.0.0-iomete.10 and earlier keep working with earlier Spark versions** as they did before.
 
 ## Query Timeout
 
