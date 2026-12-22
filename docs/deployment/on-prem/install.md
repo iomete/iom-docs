@@ -3,8 +3,8 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 12/14/2026
-  author: Shahriyar Novruzov
+  date: 12/22/2026
+  author: Shashank Chaudhary
 ---
 
 import Img from '@site/src/components/Img';
@@ -270,6 +270,13 @@ A private domain is a domain managed entirely by its own owners. Its members, gr
 - Spark jobs run as in any other domain, with the cloud identity from `serviceAccount.annotations`.
 
 On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
+
+From 4.2.0, a private domain's storage is also kept apart from other domains:
+
+- **Shared catalogs are read only.** Computes, jobs and event streams in a private domain can read an IOMETE-managed global catalog granted to the domain, but can't create, change, rename or drop tables, views or namespaces in it. `spark_catalog` stays writable.
+- **Tables stay in their catalog's folder.** These workloads can't put a table, view or namespace outside its catalog's folder, or write to or alter a table or view already stored outside it. This also applies in the domain's own catalogs and in `spark_catalog`.
+- **Catalog folders can't overlap.** An IOMETE-managed catalog that a private domain owns or is granted needs a storage folder that overlaps no other catalog's, in a bucket other than the platform's own (`storage.bucketName`). Creating a catalog, changing its folder or granting it is refused if it would break this rule. Existing catalogs and grants stay as they are. Catalogs that no private domain owns or is granted can still share a folder.
+- **Query results have their own folder.** Computes write them to `iomete-assets/domain-results/<domain>/`. If you have a storage cleanup rule for query results, [extend it to this folder](../architecture-deployment.md#object-storage).
 
 ##### Applying the Admission Policy Yourself
 

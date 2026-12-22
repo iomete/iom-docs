@@ -3,8 +3,8 @@ title: Migrating to New Object Storage
 sidebar_label: Storage Migration
 description: Move IOMETE's S3-compatible lakehouse storage to new hardware, a new endpoint or a new provider while keeping the same bucket names. Covers configuration, restarts, cutover and validation.
 last_update:
-  date: 10/01/2026
-  author: Abhishek Pathania
+  date: 12/22/2026
+  author: Shashank Chaudhary
 ---
 
 This guide explains how to move the S3-compatible storage behind IOMETE to new storage, for example new hardware, a new data center or another S3-compatible product (such as moving from MinIO to Apache Ozone), when the **bucket names stay the same** and the **storage endpoint changes**. It covers what to change in IOMETE, what to restart, how to cut over without losing data and how to check the result.
@@ -38,7 +38,7 @@ Besides table data, IOMETE keeps the following in the lakehouse bucket. Copy the
 | `iomete-assets/spark-history/` | Spark event logs shown in the Spark History Server | Recommended. Without it, the history of past Spark applications is lost. |
 | `ranger/audit` | Data access audit logs | Recommended, especially for audit or compliance requirements. |
 | Job run log location, if job run logging to S3 is enabled | Logs of orchestrated job runs | Recommended. |
-| `iomete-assets/sql-results/`, `iomete-assets/arrow-fetch` | Temporary query results | Optional. They are recreated as needed. |
+| `iomete-assets/sql-results/`, `iomete-assets/arrow-fetch/`, `iomete-assets/domain-results/` | Temporary query results | Optional. They are recreated as needed. |
 
 Also copy any other bucket on the same storage that IOMETE uses, such as buckets of additional Spark catalogs or of [Storage Configs](/resources/user-guide/storage-configs). Notebooks in [Jupyter containers](/resources/user-guide/notebook/jupyter-containers) are stored on Kubernetes volumes, not in S3, and are not affected.
 
