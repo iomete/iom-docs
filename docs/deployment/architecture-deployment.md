@@ -3,8 +3,8 @@ title: Deployment Architecture
 sidebar_label: Deployment Architecture
 description: Technical reference for IOMETE's Kubernetes deployment topology, complete service inventory, feature flags, and infrastructure configuration.
 last_update:
-  date: 12/17/2026
-  author: Abhishek Pathania
+  date: 12/22/2026
+  author: Shashank Chaudhary
 ---
 
 This reference describes how IOMETE maps onto Kubernetes: the Helm chart structure, the full service inventory, feature flags, and infrastructure options. For a conceptual overview of each service, see the [Architecture Overview](../getting-started/architecture.md). For installation steps, see the [On-Premises Deployment Guide](./on-prem/install.md).
@@ -224,9 +224,13 @@ To keep the Azure storage account key out of `values.yaml`, create a Kubernetes 
 |---|---|
 | `data/` | Lakehouse table data |
 | `iomete-assets/spark-history/` | Spark event logs |
-| `iomete-assets/sql-results/` | SQL query results |
+| `iomete-assets/sql-results/` | Query results of the V1 SQL API, for all domains |
+| `iomete-assets/arrow-fetch/<query id>/` | Query results written by computes, except in private domains from 4.2.0 |
+| `iomete-assets/domain-results/<domain>/<query id>/` | From 4.2.0, query results written by computes in a [private domain](./on-prem/install.md#private-domains) |
 | `iomete-assets/sql-editor/worksheets/` | SQL editor worksheet content |
 | `ranger/audit` | Ranger audit logs (when HDFS audit is enabled) |
+
+A private domain's compute that was already running during the upgrade to 4.2.0 keeps writing to `arrow-fetch/` until it restarts. If your bucket has a cleanup (lifecycle) rule on `iomete-assets/arrow-fetch/`, set the same rule on `iomete-assets/domain-results/`.
 
 ### Database
 
