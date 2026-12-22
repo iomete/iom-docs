@@ -224,8 +224,8 @@ To keep the Azure storage account key out of `values.yaml`, create a Kubernetes 
 |---|---|
 | `data/` | Lakehouse table data |
 | `iomete-assets/spark-history/` | Spark event logs |
-| `iomete-assets/sql-results/` | SQL query results |
-| `iomete-assets/arrow-fetch/<query id>/` | Query results written by computes |
+| `iomete-assets/sql-results/` | Query results of the V1 SQL API, for all domains |
+| `iomete-assets/arrow-fetch/<query id>/` | Query results written by computes, except in private domains from 4.2.0 |
 | `iomete-assets/domain-results/<domain>/<query id>/` | From 4.2.0, query results written by computes in a [private domain](./on-prem/install.md#private-domains) |
 | `iomete-assets/sql-editor/worksheets/` | SQL editor worksheet content |
 | `ranger/audit` | Ranger audit logs (when HDFS audit is enabled) |
