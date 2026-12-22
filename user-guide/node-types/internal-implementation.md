@@ -46,7 +46,7 @@ When you set a node type's memory, IOMETE splits it between the Spark JVM heap a
 - Spark JVM memory: `4096 / 1.1` = 3723 MiB, but overhead (373) is below the 384 minimum, so final value = `4096 - 384` = **3712 MiB**
 - PySpark or compute cluster driver memory: `4096 / 1.4` = **2925 MiB** (overhead = 1171, above minimum)
 
-If you set `spark.driver.memoryOverhead` or `spark.executor.memoryOverhead` explicitly, that value overrides the factor-based calculation. Setting it below `384m` gives the heap no more memory than `384m` would, and only makes the pod smaller. Supported formats: `512m`, `1g`, `536870912b`.
+If you set `spark.driver.memoryOverhead` or `spark.executor.memoryOverhead` explicitly, that value overrides the factor-based calculation. Going below `384m` only makes the pod smaller, because IOMETE still sizes the heap as if you had set `384m`. Supported formats: `512m`, `1g`, `536870912b`.
 
 ### Memory Overhead Factor Precedence
 
@@ -57,9 +57,9 @@ IOMETE resolves the overhead factor by checking these options in order and using
 3. `spark.kubernetes.memoryOverheadFactor` (Kubernetes-level fallback)
 4. Default: 0.1 (Spark) or 0.4 (PySpark)
 
-Compute clusters set `spark.driver.memoryOverheadFactor` to `0.4` by default, so `spark.kubernetes.memoryOverheadFactor` doesn't change their driver. Set the driver property instead.
+Compute clusters already set `spark.driver.memoryOverheadFactor` to `0.4`, so `spark.kubernetes.memoryOverheadFactor` has no effect on their driver. Change the driver property instead.
 
-On IOMETE 4.1.0 and earlier, compute clusters don't set this property, so Spark reserves only `0.1` for overhead, with the 384 MiB minimum. Set it to `0.4` to match the default above. The driver pod can then request more memory, up to the node type's full size, so check that your nodes and any namespace quota have room for it.
+On IOMETE 4.1.0 and earlier, compute clusters do not set this property, and Spark reserves only `0.1` for overhead (384 MiB at minimum). We recommend setting it to `0.4` yourself. The driver pod can then ask for more memory, up to the full size of the node type, so check that your nodes and any namespace quota have room for it.
 
 ## Customizing Spark Configuration
 

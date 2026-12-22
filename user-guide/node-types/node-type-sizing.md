@@ -69,10 +69,12 @@ Occasionally Kubernetes kills a driver pod even though the logs contain no `OutO
 
 Once you have confirmed an `OOMKilled` termination, you have two options. A larger node type gives the driver more overhead memory in absolute terms, since IOMETE keeps the same proportion at every size. If that is more memory than the workload needs elsewhere, raise `spark.driver.memoryOverheadFactor` instead, which gives overhead a larger share of the pod without making the pod any larger. The value to set depends on what the driver runs:
 
-- **Compute clusters and PySpark jobs** default to `0.4`. Raising it to `0.5` takes overhead from about 29% to about 33% of the pod. On IOMETE 4.1.0 and earlier, compute clusters default to `0.1`, so start by setting `0.4`. The driver pod can then request more memory, up to the node type's full size, so check that your nodes and any namespace quota have room for it.
+- **Compute clusters and PySpark jobs** default to `0.4`. Raising it to `0.5` takes overhead from about 29% to about 33% of the pod.
 - **Scala and Java jobs** default to `0.1`. Raising it to `0.2` takes overhead from about 9% to about 17% of the pod.
 
-Check the default before you change it: setting `0.2` on a compute cluster or a PySpark job would *reduce* its overhead and make the problem worse. Test the change against your own workload before you apply it more widely, and see [Internal Implementation](./internal-implementation) if you want to follow the calculation yourself.
+On IOMETE 4.1.0 and earlier, compute clusters default to `0.1`, so set `0.4` there first. The driver pod can then ask for more memory, up to the full size of the node type, so check that your nodes and any namespace quota have room for it.
+
+It is worth checking which default applies before you change anything, because `0.2` on a compute cluster or a PySpark job would *reduce* its overhead and make the problem worse. Test the change against your own workload before you apply it more widely, and see [Internal Implementation](./internal-implementation) if you want to follow the calculation yourself.
 
 ## Executor Sizing
 

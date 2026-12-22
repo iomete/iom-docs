@@ -23,7 +23,7 @@ The following settings should be considered when configuring driver memory:
 - `spark.driver.maxResultSize`
 - `spark.sql.autoBroadcastJoinThreshold`
 
-IOMETE splits the driver pod's memory between the JVM heap (`spark.driver.memory`) and overhead, the memory the driver uses outside the heap. `spark.driver.memoryOverheadFactor` sets the size of the overhead relative to the heap. It defaults to `0.4`, which gives about 71% of the pod to the heap and 29% to overhead. On IOMETE 4.1.0 and earlier, set it to `0.4` yourself, because Spark reserves only `0.1` by default.
+IOMETE splits the driver pod's memory between the JVM heap (`spark.driver.memory`) and overhead, which is the memory the driver needs outside the heap. You control the split with `spark.driver.memoryOverheadFactor`. The default of `0.4` gives about 71% of the pod to the heap and the rest to overhead. On IOMETE 4.1.0 and earlier the default is only `0.1`, so we recommend setting it to `0.4` yourself.
 
 If you prefer to set an absolute value instead of a percentage, you can directly specify the `spark.driver.memoryOverhead` property with the desired value.
 
