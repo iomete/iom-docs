@@ -2,6 +2,7 @@
 title: AI Features Overview
 description: Learn what the IOMETE MCP Server, Model Gateway, and agents do, how they fit together, and how to turn them on.
 sidebar_label: Overview
+sidebar_position: 1
 last_update:
   date: 12/24/2026
   author: Nurlan Mammadov
