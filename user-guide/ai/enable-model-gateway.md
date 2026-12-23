@@ -11,10 +11,6 @@ The Model Gateway is one OpenAI-compatible endpoint in front of the large langua
 
 {/* TODO(AI-589): once the gateway checks the model_gateway/use permission, add a section on granting it, the roles that already hold it, and the upgrade note. */}
 
-:::info Console Page in 4.1.0
-In IOMETE 4.1.0, the console doesn't show the **Model Gateway** page under **Admin**. Turning on the gateway deploys the service and its API, but you can't yet add model providers from the console.
-:::
-
 ## Before You Begin
 
 The gateway stops at startup if its database is missing, so check these first:
@@ -56,7 +52,7 @@ The chart refuses to render an unknown `logLevel`, and a grace period too short 
 
 ## Checking the Gateway Runs
 
-The gateway has no console page in 4.1.0, so check it from the command line. After `helm upgrade`, wait for the rollout:
+You can confirm the gateway is up from the command line before you add any models. After `helm upgrade`, wait for the rollout:
 
 ```bash
 kubectl rollout status deployment/iom-ai-services -n iomete-system
@@ -69,6 +65,10 @@ curl https://iomete.example.com/ai-services/version
 ```
 
 A JSON answer with `"service":"iom-ai-services"` shows that requests reach the gateway. If the pod restarts in a loop instead, check that the gateway database exists and that the platform database user can reach it.
+
+Once the gateway runs, the console shows **Model Gateway** under **AI** in the **Admin** sidebar. Go to **Admin** → **Model Gateway** to connect model providers and add the models the gateway serves. Until you add one, the gateway has no model to call.
+
+{/* TODO: link "connect model providers" to ./model-providers.md once PR #982 is merged. */}
 
 ## Calling the Gateway
 
