@@ -3,7 +3,7 @@ title: Using JupyterLab
 description: Open JupyterLab, choose a kernel for your Spark version, connect to Spark clusters, and work with Git and S3 in Jupyter Containers.
 sidebar_label: Using JupyterLab
 last_update:
-  date: 12/16/2026
+  date: 12/23/2026
   author: Valid Akhundov
 ---
 
@@ -33,7 +33,13 @@ JupyterLab offers one Python kernel for each Spark version your computes can run
 Pick the kernel that matches the Spark version of the compute you connect to. You'll find the compute's version on its detail page. A client newer than the compute can fail, and `pyspark.ml` over Spark Connect works only on Spark 4.x.
 
 - **New notebooks:** choose the kernel in the Launcher. A notebook remembers its kernel when you save it.
+
+  <Img src="/img/jupyter/kernel-launcher.png" alt="JupyterLab Launcher showing one notebook card for each kernel: Spark 4.2, Spark 3.5, and Spark 4.1" maxWidth="385px" />
+
 - **Existing notebooks:** a notebook saved before these kernels existed opens on the default kernel. If its compute runs Spark 4.1 or 3.5, switch with **Kernel > Change Kernel** and save the notebook.
+
+  <Img src="/img/jupyter/change-kernel.png" alt="Select Kernel dialog with the Python 3.14 · Spark 4.1 kernel selected" maxWidth="322px" />
+
 - **Installing packages:** `%pip install` in a notebook installs into that notebook's kernel only. `python` and `pip` in a terminal use the default kernel.
 
 Notebooks run Spark on a compute through Spark Connect. Local mode, such as `SparkSession.builder.master("local[*]")`, isn't available in Jupyter Containers.
