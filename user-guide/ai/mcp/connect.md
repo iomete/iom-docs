@@ -2,6 +2,7 @@
 title: Connecting an AI Assistant Through MCP
 description: Connect Claude Code, Claude Desktop, Cursor, Codex or Devin to the IOMETE MCP server, sign in, approve tool calls and run a first prompt.
 sidebar_label: Connecting an Assistant
+sidebar_position: 2
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
