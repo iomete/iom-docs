@@ -148,14 +148,14 @@ features:
 
 It needs the `<prefix>ai_services_db` database, `iomete_ai_services_db` with the default prefix, before its first start. IOMETE creates it when `database.adminCredentials` is set. If you manage databases yourself, create it first, or the service doesn't start.
 
-Once it's on, the gateway serves an OpenAI-compatible API at `/llm-gateway/v1` on your IOMETE address. In the console, **Admin** shows **Model Gateway** under **AI** in the sidebar, where you connect model providers and pick models. `https://iomete.example.com/ai-services/version` answers without sign-in, so you can also check it from the command line.
+Once it's on, the gateway serves an OpenAI-compatible API at `/llm-gateway/v1` on your IOMETE address. In 4.1.0, the console has no page for connecting model providers or choosing models. `https://iomete.example.com/ai-services/version` answers without sign-in, so you can check from the command line that the gateway is running.
 
 {/* TODO(AI-591): link to the Model Gateway enable page */}
-{/* TODO: link "connect model providers" to ./model-providers.md once PR #982 is merged. */}
+{/* TODO: once the console shows the Model Gateway page, describe it and link to ./model-providers.md (PR #982). */}
 
 ## Turning On Agents
 
-Agents are the AI features users run inside IOMETE, such as **Generate description** on a table's page. Turn them on after the MCP Server and the Model Gateway:
+Agents are the AI features that run inside IOMETE, such as drafting a table's description. Turn them on after the MCP Server and the Model Gateway:
 
 ```yaml
 features:
@@ -166,10 +166,10 @@ features:
 Agents need no database. They do need the other two features, because every agent run asks a Model Gateway model and reads data through the MCP Server:
 
 - **The MCP Server is on.** An agent reads tables as the user who runs it. That user needs the **MCP server · Use** permission (`mcp/use`) in the domain.
-- **The Model Gateway is on and has at least one enabled model.** Each agent uses one model, which an admin picks.
+- **The Model Gateway is on and has at least one enabled model.** Each agent uses one model on the gateway.
 
 The chart sends agent runs to the MCP Server and Model Gateway it deploys. To send them elsewhere, set `services.aiKit.agents.mcpUrl` or `services.aiKit.agents.modelGatewayUrl` to an `http` or `https` URL. Leave both empty in a standard install.
 
-Once it's on, **Admin** shows **Agents** under **AI** in the sidebar. There you see which agents are ready and pick the model each one uses. `https://iomete.example.com/ai-kit/version` answers without sign-in, so you can also check it from the command line.
+Once it's on, the `iom-ai-kit` service serves agent runs at `/agents/v1` on your IOMETE address. In 4.1.0, the console has no page for agents and no button that runs one. `https://iomete.example.com/ai-kit/version` answers without sign-in, so you can check from the command line that the service is running.
 
-{/* TODO: link "pick the model each one uses" to ./agents.md once PR #983 is merged. */}
+{/* TODO: once the console shows the Agents page and the Generate description button, describe them and link to ./agents.md (PR #983). */}
