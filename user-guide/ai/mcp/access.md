@@ -2,6 +2,7 @@
 title: Giving Users MCP Access
 description: Grant the MCP server Use permission on a domain role, see which roles have it, and find every MCP tool call in the audit table.
 sidebar_label: MCP Access
+sidebar_position: 1
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
