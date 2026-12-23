@@ -2,6 +2,7 @@
 title: MCP Tools and Prompt Reference
 description: Every tool and prompt the IOMETE MCP server offers, with each tool's arguments, results and the row, paging and statement limits.
 sidebar_label: MCP Tools
+sidebar_position: 3
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
