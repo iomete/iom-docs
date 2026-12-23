@@ -2,6 +2,7 @@
 title: Calling Agents and Models From Your Own Apps
 description: Call IOMETE agents and Model Gateway models from your own code with a personal access token, an OpenAI client, and the agent API.
 sidebar_label: API
+sidebar_position: 5
 last_update:
   date: 12/24/2026
   author: Nurlan Mammadov
