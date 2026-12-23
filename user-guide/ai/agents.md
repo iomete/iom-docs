@@ -2,6 +2,7 @@
 title: Managing AI Agents
 description: See which IOMETE AI agents are ready, pick the Model Gateway model each agent uses, test it before you save, and keep agents working as connections change.
 sidebar_label: Agents
+sidebar_position: 3
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov

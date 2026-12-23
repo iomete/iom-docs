@@ -2,6 +2,7 @@
 title: Connecting Model Providers
 description: Connect OpenAI, Anthropic, Google Cloud, and Azure to the IOMETE Model Gateway, then add models, set budgets, and test each connection.
 sidebar_label: Model Providers
+sidebar_position: 2
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
