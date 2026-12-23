@@ -97,20 +97,16 @@ Calls that run queries are also rate limited: 5 calls per second per user and to
 
 ## Model Gateway Errors
 
-:::info Not Available in 4.1.0 Customer Builds
-The Model Gateway console pages are turned off in 4.1.0 release builds. This section applies once they're available in your release.
-:::
-
 When an agent or application calls a model through the Model Gateway, the gateway answers errors with a code you can match on. Each response also carries a request ID header, `x-iomete-request-id`, to share with your administrator.
 
 {/* TODO: link to Model Providers (ai/model-providers, PR #982) once it merges. */}
 
 | Code | What it means | How to fix it |
 | -- | -- | -- |
-| `budget_exceeded` | The provider connection used its daily, weekly or monthly budget. The message says when the period ends. | Wait for the next period, or ask an administrator to raise the budget. |
+| `budget_exceeded` | The provider connection used its daily, weekly or monthly budget. The message says when the period ends. | Wait for the next period, or ask an administrator to raise the connection's budget in **Admin** → **Model Gateway**. |
 | `rate_limited` | The gateway is at capacity. | Retry after the delay the response suggests. |
-| `upstream_error` | The provider refused the stored credential, couldn't be reached, or didn't answer in time. | Ask an administrator to test the connection and check its key. |
-| `unknown_endpoint` | No model of that name exists on the gateway. | Check the model name against the models your administrator added. |
+| `upstream_error` | The provider refused the stored credential, couldn't be reached, or didn't answer in time. | Ask an administrator to test the connection and check its key in **Admin** → **Model Gateway**. |
+| `unknown_endpoint` | No model of that name exists on the gateway. | Check the model name against the models listed in **Admin** → **Model Gateway**. |
 | `invalid_token` | The gateway couldn't validate your token. | Sign in again, or use a fresh token. |
 | `domain_access_denied` | Your user belongs to no domain. | Ask an administrator to add you to a domain. |
 
