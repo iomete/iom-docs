@@ -1,13 +1,13 @@
 ---
 title: AI Features Overview
-description: Learn what the IOMETE MCP Server, Model Gateway, and agents do, how they fit together, and which of them IOMETE 4.1.0 makes available.
+description: Learn what the IOMETE MCP Server, Model Gateway, and agents do, how they fit together, and how to turn them on.
 sidebar_label: Overview
 last_update:
   date: 12/24/2026
   author: Nurlan Mammadov
 ---
 
-IOMETE's AI features let AI tools work with your lakehouse under the same access rules as your users. They come in three parts: the MCP Server, the Model Gateway, and agents. This page explains what each part does, how they connect, and what IOMETE 4.1.0 ships.
+IOMETE's AI features let AI tools work with your lakehouse under the same access rules as your users. They come in three parts: the MCP Server, the Model Gateway, and agents. This page explains what each part does, how they connect, and where to start.
 
 Each part is off by default. An admin turns it on in the data plane Helm chart.
 {/* TODO(AI-1238): link "turns it on" to ./turn-on.md once it is on main (PR #986). */}
@@ -39,6 +39,8 @@ The Model Gateway gives IOMETE one OpenAI-compatible endpoint in front of your l
 - **Spend has limits.** Each provider connection can carry a token or USD budget per day, week, or month.
 - **Requests are audited.** Each request writes one record of metadata to `platform_event_logs`, never the prompt or the answer.
 
+Admins connect providers, add models, and set budgets in **Admin** → **Model Gateway**, under **AI** in the sidebar.
+
 {/* TODO(AI-591): link to ./enable-model-gateway.md once it is on main (PR #990). */}
 {/* TODO: link provider setup to ./model-providers.md once it is on main (PR #982). */}
 
@@ -46,7 +48,9 @@ The Model Gateway gives IOMETE one OpenAI-compatible endpoint in front of your l
 
 An agent is an AI feature that does one job inside IOMETE. Each agent sends its requests to one Model Gateway model, and reads data through the MCP Server as the user who runs it.
 
-IOMETE ships one agent, **Table metadata**. It suggests descriptions for a table and its columns from the table's schema. It saves nothing, so users review its suggestions and keep the ones they accept.
+IOMETE ships one agent, **Table metadata**. It suggests descriptions for a table and its columns from the table's schema. Users run it from a table's page in the Data Catalog with **Generate description** or **Generate descriptions**. It saves nothing, so users review its suggestions and keep the ones they accept.
+
+Admins pick the model each agent uses in **Admin** → **Agents**.
 
 {/* TODO: link to ./agents.md once it is on main (PR #983). */}
 
@@ -73,19 +77,20 @@ flowchart TB
 - **Your own application** can call the Model Gateway with an IOMETE token, like any OpenAI-compatible client.
 - **The Model Gateway** calls the provider with the stored key, checks the budget, and records the request.
 
-## What's Available in IOMETE 4.1.0
+## Turning On the AI Features
 
-Not every part is ready for you to use yet. In 4.1.0, the MCP Server is the only part you can set up and use end to end.
+Each part has one switch under `features` in your data plane values file. All three ship turned off, so turn on only the parts you need.
 
-| Part | Status in 4.1.0 | Helm switch | What you can do |
-| -- | -- | -- | -- |
-| MCP Server | Available, beta | `features.mcpServer.enabled` | Turn it on, grant access per domain, and connect AI assistants |
-| Model Gateway | Service only | `features.aiServices.enabled` | Deploy the service and check that it runs. The console has no page yet for connecting providers or adding models |
-| Agents | Coming | `features.aiKit.enabled` | Deploy the service. The console has no Agents page and no **Generate description** button yet |
+| Part | Helm switch | Default |
+| -- | -- | -- |
+| MCP Server `BETA` | `features.mcpServer.enabled` | `false` |
+| Model Gateway | `features.aiServices.enabled` | `false` |
+| Agents | `features.aiKit.enabled` | `false` |
 
-Agents depend on both other parts. An agent needs a Model Gateway model, and 4.1.0 gives you no console page to add one. Agents become usable once the console Model Gateway and Agents pages ship.
+Agents depend on both other parts, so turn them on in this order: MCP Server, Model Gateway, then agents.
+{/* TODO(AI-1238): link to ./turn-on.md once it is on main (PR #986). */}
 
-This page is updated with each release that makes another part available.
+This page is updated with each release that adds an AI feature.
 
 ## Where to Go Next
 
@@ -97,9 +102,9 @@ Pick the page that matches what you're trying to do.
 | Give users MCP access in a domain | MCP Access |
 | Connect Claude Code, Cursor, or another assistant | Connecting an Assistant |
 | Look up an MCP tool's arguments and limits | MCP Tools |
-| Deploy the Model Gateway and check it | Enabling the Model Gateway |
-| Connect model providers and set budgets (coming) | Model Providers |
-| Pick the model each agent uses (coming) | Agents |
+| Turn on the Model Gateway and check it | Enabling the Model Gateway |
+| Connect model providers and set budgets | Model Providers |
+| Pick the model each agent uses | Agents |
 | Fix an error from an AI feature | Troubleshooting |
 
 {/* TODO: turn each row into a link once the page is on main:
