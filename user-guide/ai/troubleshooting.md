@@ -2,6 +2,7 @@
 title: AI Troubleshooting and Limits
 description: Fix common errors from the IOMETE MCP Server and Model Gateway, and see the row caps, read-only rules and other limits that apply.
 sidebar_label: Troubleshooting
+sidebar_position: 10
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
