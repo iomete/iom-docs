@@ -40,12 +40,6 @@ const sidebars = {
         "event-stream",
         {
           type: "category",
-          label: "AI",
-          collapsed: true,
-          items: ["ai/turn-on"],
-        },
-        {
-          type: "category",
           label: "Monitoring",
           collapsed: true,
           items: [

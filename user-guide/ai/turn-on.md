@@ -2,6 +2,7 @@
 title: Turning On the AI Features
 description: Turn on the IOMETE MCP Server, Model Gateway, and agents with Helm. See each switch, its default, what it needs first, and how to check it.
 sidebar_label: Turning On AI Features
+sidebar_position: 6
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
