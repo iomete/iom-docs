@@ -2,6 +2,7 @@
 title: Controlling Model Spend and Usage
 description: Price your models, cap each Model Gateway connection with a budget, and track tokens, cost and requests in the console, audit records and traces.
 sidebar_label: Spend
+sidebar_position: 8
 last_update:
   date: 12/24/2026
   author: Nurlan Mammadov
