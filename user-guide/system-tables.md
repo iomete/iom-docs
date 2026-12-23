@@ -2,7 +2,7 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 12/22/2026
+  date: 12/23/2026
   author: Vugar Dadalov
 ---
 
@@ -11,7 +11,7 @@ IOMETE system tables live in the `spark_catalog.iomete_system_db` database. Thes
 You can query them like any other Iceberg table.
 
 :::info Before you begin
-From version 4.2.0, IOMETE creates the system tables for you, all of them, whether or not their feature flags are on. The platform checks every minute: it creates a table that is missing, and adds any column a newer version introduces to a table you already have. It never renames, drops or changes the type of a column you have.
+From version 4.2.0, IOMETE creates the five tables on this page for you, whether or not their feature flags are on. The platform checks every minute: it creates a table that is missing, and adds any column a newer version introduces to a table you already have. It never renames, drops or changes the type of a column you have.
 
 A table starts receiving data once its producer feature flag is on (see the summary below).
 
