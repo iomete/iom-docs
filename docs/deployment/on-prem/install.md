@@ -252,7 +252,7 @@ From IOMETE 4.0.4 on Kubernetes 1.32 or later, Spark jobs and computes run as tw
 - `spark-driver-service-account` can only manage its own executor pods. An admission policy enforces this.
 - `spark-executor-service-account` has no Kubernetes access.
 
-A namespace switches to them once both accounts exist there. New runs pick them up within about a minute, scheduled jobs within about 10 minutes, and running computes when they restart. Until then, Spark keeps running as `lakehouse-service-account`.
+A namespace switches to them once both accounts exist there. New runs pick them up within about a minute, scheduled jobs within about 10 minutes, and running computes when they restart. Until then, Spark keeps running as `lakehouse-service-account`. Private domains are the exception: from 4.2.0, IOMETE refuses to start their Spark computes and jobs until both accounts exist.
 
 | Setting | Default | What it does |
 | -- | -- | -- |
@@ -266,8 +266,10 @@ With workload identity (EKS, GKE or Azure), have the cloud role trust both accou
 
 A private domain is a domain managed entirely by its own owners. Its members, groups, catalogs, data security rules and data stay inside it. Its notebooks and event streams can't reach cloud credentials or the Kubernetes API.
 
-- Notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity, and the cloud role must never trust it. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
-- Spark jobs run as in any other domain, with the cloud identity from `serviceAccount.annotations`.
+- From 4.2.0, notebooks and event streams in a private domain run as `iomete-workload-service-account`. It has no Kubernetes API token, no Role and no cloud identity, and the cloud role must never trust it. The chart creates it in every IOMETE namespace. If an administrator creates the service accounts, they must create this one too: without it, IOMETE refuses to start notebooks and event streams in a private domain.
+- Spark computes and jobs run as the [restricted Spark identities](#restricted-spark-identities), with the cloud identity from `serviceAccount.annotations`. From 4.2.0, they never fall back to `lakehouse-service-account`.
+
+From 4.2.0, private domains also need [certain settings and Spark versions](#private-domain-requirements). If you already have private domains, read [Upgrading Private Domains to 4.2.0](#upgrading-private-domains-to-420) before you upgrade.
 
 On OpenShift, if you granted an SCC to `lakehouse-service-account` so that notebook or event stream images can run, grant the same SCC to `iomete-workload-service-account` in each private domain namespace.
 
@@ -278,6 +280,63 @@ From 4.2.0, these rules also apply to a private domain's catalogs and query resu
 - **The default catalog can't go back to `spark_catalog`.** As before, table names without a catalog use `spark_catalog` until the domain's owners make one of the domain's own catalogs the default (a JDBC catalog can't be). Now they can't switch back to `spark_catalog` afterwards. To delete the default catalog, make another of the domain's catalogs the default first.
 - **Catalog folders can't overlap.** An IOMETE-managed catalog that a private domain owns or is granted needs a storage folder that overlaps no other catalog's, in a bucket other than the platform's own (`storage.bucketName`). Write the folder as a full location, such as `s3://bucket/folder/`. Creating a catalog, changing its folder or granting it is refused if it would break these rules. Existing catalogs and grants stay as they are. Catalogs that no private domain owns or is granted can still share a folder.
 - **Query results have their own folder.** Computes write them to `iomete-assets/domain-results/<domain>/`. Results of the V1 SQL API stay in the shared `iomete-assets/sql-results/`. If you have a storage cleanup rule for query results, [extend it to `domain-results/`](../architecture-deployment.md#object-storage).
+
+##### Private Domain Requirements
+
+From 4.2.0, Helm refuses to install or upgrade with `features.privateDomains.enabled: true` unless all of these are in place. The error names the setting to change.
+
+- **Internal calls are checked.** Set `internalAuth.mode: enforce`. The default is `off`.
+- **The control plane network policy is on.** Set `networkPolicies.controlPlane.enabled: true`. The default is `false`. First check that your ingress controller's namespace is listed, or the console and API become unreachable. See [Control Plane Policy](../network-policies.md#control-plane-policy).
+- **Spark uses the restricted identities.** They need Kubernetes 1.32 or later. With `serviceAccount.create: true` and no `serviceAccount.annotations`, there is nothing else to set. If you set annotations, or an administrator creates the service accounts, also set `serviceAccount.restrictSparkJobs: true`. See [Restricted Spark Identities](#restricted-spark-identities).
+- **Every Spark version is new enough.** `docker.defaultSparkVersion`, `docker.defaultSparkPyVersion` (if set) and every entry in `docker.additionalSparkVersions` must be `3.5.9-v2` or later in the 3.5 line, or `4.2.1-v2` or later in the 4.2 line. Spark 4.1 isn't supported, so remove any 4.1 version from the list.
+- **Data access audit is on.** Keep `features.dataAccessAudit.enabled` and `features.internalEventStream.enabled` set to `true`, and `services.eventStream.replicas` at 1 or more. These are the defaults.
+
+```yaml title="example-data-plane-values.yaml"
+features:
+  privateDomains:
+    enabled: true
+internalAuth:
+  mode: enforce
+networkPolicies:
+  controlPlane:
+    enabled: true
+```
+
+IOMETE also checks a private domain's computes and jobs each time they start. It refuses:
+
+- A Spark compute whose image tag is an older IOMETE Spark version than those above, such as `4.2.1-v1`, or any 4.1 version.
+- A Spark compute or job in a namespace that lacks either restricted Spark account, or while data access audit is off.
+- A Doris compute older than `4.1.5-v1`.
+
+Custom image tags, such as `my-spark:1.4`, aren't checked on computes, and job image tags are never checked. Build these images on Spark `3.5.9-v2` or later in the 3.5 line, or `4.2.1-v2` or later in the 4.2 line. An image built on an older version still starts, but Spark SQL can't query the domain's tables, and nobody can log in to the compute.
+
+Setting `features.privateDomains.enabled` back to `false` stops new private domains and skips the Helm checks, but existing private domains keep the same requirements. Without `internalAuth.mode: enforce`, their computes and jobs can't read the domain's data.
+
+##### Upgrading Private Domains to 4.2.0
+
+Before the upgrade:
+
+1. On your current version, set `internalAuth.mode: warn` and apply it. This blocks nothing. It only logs the calls that `enforce` would reject. Do this before you upgrade, because 4.2.0 accepts only `enforce` with private domains on.
+2. Leave it on long enough for your scheduled jobs to run, then search the logs:
+
+   ```shell
+   for pod in $(kubectl get pods -n iomete-system -o name); do
+     kubectl logs -n iomete-system "$pod" --all-containers --prefix | grep "would reject"
+   done
+   ```
+
+   No output means nothing would be rejected. If calls are listed, find out what makes them before you go on.
+3. Add the [required settings](#private-domain-requirements) to your values file.
+4. If an administrator creates your service accounts, have them [create the accounts again](#option-2-have-an-administrator-create-them) from the 4.2.0 chart. It adds `iomete-workload-service-account`, which private domain notebooks and event streams need.
+
+If you install data planes separately, set the same `internalAuth.mode` on them and upgrade them to 4.2.0 too.
+
+After the upgrade, ask each private domain's owners to do the following, because admins can't open or restart a private domain's computes and jobs:
+
+1. Move every compute and job that uses an older Spark image to a supported one, and rebuild custom images on a supported Spark version. Until then, a compute on an older IOMETE Spark version doesn't start. Jobs, and computes on a custom image, start but can't query the domain's tables.
+2. Restart the computes, streaming jobs, event streams and notebooks that were running during the upgrade. Until they restart, computes, streaming jobs and event streams can't read or write the domain's data, and notebooks keep their old service account.
+
+Scheduled jobs on a supported image need no restart. Their new runs pick up the change within about 10 minutes. A run that was in progress during the upgrade can fail, so run it again.
 
 ##### Applying the Admission Policy Yourself
 
