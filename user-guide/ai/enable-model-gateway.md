@@ -2,6 +2,7 @@
 title: Enabling the Model Gateway
 description: Turn on the IOMETE Model Gateway with Helm, check that it runs, and see who can call it, what it records, and how to monitor it.
 sidebar_label: Enabling the Model Gateway
+sidebar_position: 7
 last_update:
   date: 12/23/2026
   author: Nurlan Mammadov
