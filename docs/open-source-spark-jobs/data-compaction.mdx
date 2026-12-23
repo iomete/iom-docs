@@ -3,7 +3,7 @@ title: Data Compaction Job
 sidebar_label: Data Compaction
 description: Keep Iceberg tables fast by running snapshot expiration, orphan file cleanup, data file compaction, and manifest rewrites on a schedule.
 last_update:
-  date: 12/22/2026
+  date: 12/23/2026
   author: Vugar Dadalov
 ---
 
@@ -236,6 +236,8 @@ A run can show as successful even when some tables failed, because the job conti
 |---|---|
 | `spark_catalog.iomete_system_db.table_optimisation_run_metrics` | Results of each operation on each table. |
 | `spark_catalog.iomete_system_db.table_optimisation_run_errors` | Tables where an operation failed, with the error. |
+
+If these tables don't exist yet, the job creates them on its first run, as its **Run as user**. If that user can't create tables in `spark_catalog.iomete_system_db`, the job still compacts your tables but records no results, and its logs say why.
 
 ## Running the Job
 
