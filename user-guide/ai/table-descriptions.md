@@ -2,6 +2,7 @@
 title: Suggesting Table Descriptions with AI
 description: Draft table and column descriptions with the IOMETE table metadata agent, then review, edit and save the ones you accept from the table's page.
 sidebar_label: Table Descriptions
+sidebar_position: 4
 last_update:
   date: 12/24/2026
   author: Nurlan Mammadov
