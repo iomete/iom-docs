@@ -333,7 +333,7 @@ Before the upgrade:
 
    Repeat it a few times. Each caller is logged only rarely, and `kubectl logs` misses lines from before a pod was replaced or its log file rotated. If calls are listed, find out what makes them before you go on.
 3. Still on your current version, turn on the [control plane network policy](../network-policies.md#control-plane-policy). Check that the console, the API, your metrics and your own in-cluster clients still work. If you applied the `iomete-ingress-egress` policy before, re-apply its [current version](../network-policies.md#iomete-namespaces-communication-policy) afterwards, because older versions cancel this policy.
-4. Add the other [required settings](#private-domain-requirements) to your values file.
+4. In your values file, change `internalAuth.mode` from `warn` to `enforce`, and add the other [required settings](#private-domain-requirements).
 5. If an administrator creates your service accounts, have them [create the accounts again](#option-2-have-an-administrator-create-them) from the 4.2.0 chart. It adds `iomete-workload-service-account`, which private domain notebooks and event streams need. If the restricted Spark accounts don't exist yet, it adds them too, and Spark in every domain moves to them within minutes, before you upgrade. If you use workload identity, have the cloud role trust them first.
 6. Agree on a time with each private domain's owners. From the upgrade until they finish the steps below, their running computes, streaming jobs and event streams can't read or write the domain's data.
 
