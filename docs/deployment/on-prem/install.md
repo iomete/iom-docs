@@ -196,7 +196,7 @@ A Kubernetes administrator generates the resources from the chart and applies th
      --kube-version "$(kubectl version -o yaml | yq .serverVersion.gitVersion)" \
      | yq 'select(.metadata.name == "lakehouse-service-account" or .metadata.name == "iomete-lakehouse-role*"
                  or .metadata.name == "spark-*-service-account" or .metadata.name == "iomete-spark-*"
-                 or .metadata.name == "iomete-workload-service-account")
+                 or .metadata.name == "iomete-workload-service-account" or .metadata.name == "doris-service-account")
            | del(.metadata.annotations."helm.sh/hook", .metadata.annotations."helm.sh/hook-weight")' \
      > lakehouse-service-account.yaml
 
@@ -288,8 +288,8 @@ From 4.2.0, Helm refuses to install or upgrade with `features.privateDomains.ena
 - **Internal calls are checked.** Set `internalAuth.mode: enforce`. The default is `off`.
 - **The control plane network policy is on.** Set `networkPolicies.controlPlane.enabled: true`. The default is `false`. First check that your ingress controller's namespace is listed, or the console and API become unreachable. If your own pods call IOMETE from inside the cluster, allow them under `networkPolicies.controlPlane.extraIngress`. The policy protects nothing if your cluster doesn't [enforce NetworkPolicies](../network-policies.md#checking-that-your-cluster-enforces-networkpolicies), and Helm doesn't check that. See [Control Plane Policy](../network-policies.md#control-plane-policy).
 - **Spark uses the restricted identities.** They need Kubernetes 1.32 or later. With `serviceAccount.create: true` and no `serviceAccount.annotations`, there is nothing else to set, unless you turned `serviceAccount.restrictSparkJobs` off. If you set annotations, or an administrator creates the service accounts, set `serviceAccount.restrictSparkJobs: true`. This moves Spark in every domain to the restricted identities, not only in private ones. If you use workload identity, have the cloud role trust both accounts in every IOMETE namespace first, or Spark fails with a 403 on storage. See [Restricted Spark Identities](#restricted-spark-identities).
-- **Every Spark version is new enough.** `docker.defaultSparkVersion`, `docker.defaultSparkPyVersion` (if set) and every entry in `docker.additionalSparkVersions` must be `3.5.9-v2` or later in the 3.5 line, or `4.2.1-v2` or later in the 4.2 line. Spark 4.1 isn't supported. The chart's own list can include 4.1 or older versions, so set the list yourself even if you never changed it. This affects every domain, not only private ones:
-  - A version you leave out can no longer be selected.
+- **Every Spark version is new enough.** `docker.defaultSparkVersion`, `docker.defaultSparkPyVersion` (if set) and every entry in `docker.additionalSparkVersions` must be `3.5.9-v2` or later in the 3.5 line, or `4.2.1-v2` or later in the 4.2 line. Spark 4.1 isn't supported. The 4.2.0 defaults already meet this, so change these settings only if your values file sets them. A change affects every domain, not only private ones:
+  - A version you remove can no longer be selected.
   - Computes and jobs without their own image run the default version. If your default is a 3.5 version, set it to `3.5.9-v2` to stay on 3.5.
 
   With the [IOMETE operator](../operator/configuration.md), you can't change `docker.additionalSparkVersions`. Use an operator release whose Spark versions meet these minimums.
@@ -304,10 +304,6 @@ internalAuth:
 networkPolicies:
   controlPlane:
     enabled: true
-docker:
-  defaultSparkVersion: 4.2.1-v2
-  additionalSparkVersions:
-    - 3.5.9-v2
 ```
 
 IOMETE also checks a private domain's computes and jobs when they start, and when someone creates a compute or saves a scheduled job. It refuses:
