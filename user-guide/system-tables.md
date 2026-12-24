@@ -2,7 +2,7 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 12/23/2026
+  date: 12/24/2026
   author: Vugar Dadalov
 ---
 
@@ -20,15 +20,18 @@ Before 4.2.0, run the `CREATE TABLE` statement for each table you want (provided
 
 ## Who Can Read the System Tables
 
-The five tables on this page record platform activity, data access decisions and every user's archived SQL, so from 4.2.0 they're closed to most users:
+The five tables on this page record platform activity, data access decisions and every user's archived SQL. Like any other table, they follow your [data security policies](./data-security/access-policy.mdx).
 
-- Users with the **Data Security and Audit Manager** or **Read-Only Admin** [admin role](./iam/admin-roles.md#available-admin-roles) can read them.
-- The data plane's admin user has full access, to repair them.
-- Everyone else, including other admin roles and accounts behind dashboards or reports, can't read, change or drop them. No data security policy can grant that access.
+A new install from 4.2.0 starts with two policies:
 
-To let a dashboard or report read these tables, give its user one of the two roles above.
+- `default` gives every user full access to `spark_catalog.default`.
+- A second policy gives the data plane's admin user full access to `spark_catalog.iomete_system_db`, where the system tables live.
 
-From 4.2.0, the platform's own archives in `iomete_system_db` are closed the same way:
+So on a new install, only the admin user can read the system tables at first. To let auditors, a dashboard or a report read them, add a policy for their users.
+
+An upgraded install keeps the policies it had. Before 4.2.0, the `default` policy covers every database in `spark_catalog`, so every user can read, change and drop these tables. To limit them, narrow your `default` policy to the databases your users need, and add a policy for the users who need the system tables.
+
+The platform also keeps these archives in `iomete_system_db`, and the same applies to them:
 
 | Table | Contents |
 | --- | --- |
@@ -36,11 +39,9 @@ From 4.2.0, the platform's own archives in `iomete_system_db` are closed the sam
 | `activity_monitoring_spark_jobs` | Spark job run history, with each run's configuration. |
 | `maintenance_evaluation_runs`, `maintenance_execution_runs`, `maintenance_sql_runs` | [Table Maintenance](./table-maintenance/deployment.md#archival-configuration) run history. |
 
-Other tables in `iomete_system_db`, such as the ones marketplace jobs write, follow your data security policies as before.
+Marketplace jobs write their own tables in `iomete_system_db` as their **Run as user**. On a new install, give that user a policy for `spark_catalog.iomete_system_db`, or the jobs can't record their results.
 
-Table maintenance doesn't run on the closed tables. IOMETE keeps them compacted and expires their snapshots itself.
-
-Before 4.2.0, these tables follow your data security policies, and the default policy lets every user read, change and drop them. On an older version, add a data security policy that limits them to the users who need them.
+Table maintenance doesn't run on the system tables or the archives above. IOMETE keeps them compacted and expires their snapshots itself.
 
 ## Enabling System Tables
 
@@ -166,7 +167,7 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
 USING iceberg;
 ```
 
-If you created this table by hand before 4.2.0, `eventCount`, `seqNum` and `policyVersion` may be `INT`. IOMETE never changes the type of a column you have, and the table keeps working. To match the layout above, widen them as the data plane admin user:
+If you created this table by hand before 4.2.0, `eventCount`, `seqNum` and `policyVersion` may be `INT`. IOMETE never changes the type of a column you have, and the table keeps working. To match the layout above, widen them as a user who can change the table, such as the data plane admin user:
 
 ```sql
 ALTER TABLE spark_catalog.iomete_system_db.data_access_audit ALTER COLUMN eventCount TYPE BIGINT;
