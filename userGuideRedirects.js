@@ -87,6 +87,9 @@ const userGuideRedirects = [
   // spark-rest-catalogs merged into spark-catalogs/internal
   { from: "/user-guide/spark-rest-catalogs", to: "/user-guide/spark-catalogs/internal" },
 
+  // Enterprise Catalog renamed to Rest Catalog
+  { from: "/user-guide/spark-catalogs/enterprise", to: "/user-guide/spark-catalogs/rest-catalog" },
+
   // BI pages split per protocol under a per-tool path — old flat URLs land on the recommended one
   { from: "/integrations/bi/power-bi", to: "/integrations/bi/power-bi/arrow-flight" },
   { from: "/integrations/bi/power-bi-arrow-flight", to: "/integrations/bi/power-bi/arrow-flight" },
