@@ -136,7 +136,7 @@ Worse, the specification doesn't mandate retry behavior for concurrent writes. W
 
 If you're running multi-engine workloads (Spark for writes, Trino for analytics), you need a catalog with strong multi-writer support and predictable caching. REST Catalog is the safest bet for vendor neutrality, but you need to verify latency and conflict resolution behavior in your specific deployment.
 
-If you're in a single-cloud environment (AWS only), AWS Glue works well for integration with other AWS services, but be aware of eventual consistency issues and higher latency compared to REST Catalog.
+If you're in a single-cloud environment (AWS only), AWS Glue works well for integration with other AWS services. Measure its commit latency and concurrency behavior against your own write patterns before you standardize on it.
 
 If you're running IOMETE, the platform uses REST Catalog or Nessie depending on your governance requirements. REST Catalog provides simple, fast metadata access. Nessie adds Git-like branching for data, enabling isolated development environments and atomic multi-table commits—critical for complex ETL workflows.
 
@@ -353,7 +353,7 @@ The difference isn't the technology. It's how you operate it.
     answerContent: (
       <>
         <p><strong>REST Catalog</strong> is the safest choice for multi-engine compatibility. It works with Spark, Trino, Flink, and most other Iceberg-compatible engines without vendor lock-in.</p>
-        <p>AWS Glue works well if you're exclusively in AWS, but has higher latency and eventual consistency issues. Databricks Unity Catalog only works within the Databricks ecosystem.</p>
+        <p>AWS Glue works well if you're exclusively in AWS. Databricks Unity Catalog fits teams centered on Databricks, and it also exposes an Iceberg REST interface for external engines. Test each option against your own engines and write patterns.</p>
         <p>In IOMETE deployments, REST Catalog is the default for its combination of performance, compatibility, and operational simplicity.</p>
       </>
     )
@@ -389,3 +389,7 @@ The difference isn't the technology. It's how you operate it.
 IOMETE is a self-hosted data lakehouse platform built on Apache Iceberg, [Apache Spark](/glossary/apache-spark), and [Kubernetes](/blog/kubernetes-native-data-engineering-architecture). It runs entirely within your infrastructure—[on-premise](/blog/how-to-build-on-prem-data-lakehouse), in your VPC, or in air-gapped environments—giving you complete control over [data sovereignty](/blog/data-residency-vs-data-sovereignty), compliance, and cost. With automated Iceberg maintenance, table health monitoring, and workload-aware optimization policies, IOMETE eliminates the operational burden of running production lakehouse workloads at scale.
 
 Learn more at [iomete.com](https://iomete.com) or [schedule a demo](https://iomete.com/contact-us) to see how IOMETE handles Iceberg operations in production environments.
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. AWS, AWS Glue, and Amazon Athena are trademarks of Amazon.com, Inc. or its affiliates. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

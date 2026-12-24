@@ -372,3 +372,7 @@ If you're evaluating options for your AI infrastructure, consider starting with 
     )
   }
 ]} />
+
+---
+
+*Cloudera is a trademark of Cloudera, Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

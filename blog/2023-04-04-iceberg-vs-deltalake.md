@@ -31,13 +31,13 @@ In the beginning, Delta Lake's tight coupling provided a competitive advantage, 
 
 ## **Fully Open Source Apache Iceberg**
 
-In addition to its open-source nature, Apache Iceberg is also a part of the Apache Software Foundation. This means that Iceberg is a fully open-source project and is not owned by any company. This is a big advantage of Apache Iceberg over Delta Lake because Delta Lake is owned by Databricks.
+In addition to its open-source nature, Apache Iceberg is also a part of the Apache Software Foundation. This means that Iceberg is a fully open-source project governed by the Apache Software Foundation. Delta Lake is also open source: Databricks created it and contributed it to the Linux Foundation in 2019, and Databricks remains a major contributor.
 
 Being fully open source means that Iceberg is community-driven and has a wider range of contributors. This can lead to faster development and more innovation.
 
 ## **Becoming a Standard in the Industry**
 
-While Delta Lake is mostly backed by Databricks, Iceberg is backed by many companies, including Netflix, Adobe, Alibaba, and many others. This means that Iceberg is becoming a standard in the industry. Wider open source commitment and adoption are huge by the industry.
+While Databricks is the main contributor to Delta Lake, Iceberg is backed by many companies, including Netflix, Adobe, Alibaba, and many others. This means that Iceberg is becoming a standard in the industry. Wider open source commitment and adoption are huge by the industry.
 
 Many vendors are already baking Iceberg support. For example, DuckDB, Snowflake, ClickHouse, and many others have announced Iceberg support. This means that Iceberg is a safe choice for the future, as it is likely to be supported by many different platforms.
 
@@ -73,3 +73,7 @@ In conclusion, Apache Iceberg is a great open-source project and is becoming a s
     answer: "Merge-on-read is a write strategy where updates and deletes are recorded as separate delete files and applied at query time, rather than rewriting whole data files. This reduces write amplification for frequent updates and improves streaming write performance compared with copy-on-write, at the cost of slightly more work during reads. IOMETE supports Iceberg merge-on-read to handle update and delete heavy workloads more efficiently."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

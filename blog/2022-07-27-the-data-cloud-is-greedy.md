@@ -67,11 +67,11 @@ Our answer:
 
 ## Observation #3: The Data Cloud relies heavily on "push-sales".
 
-Snowflake - the leading Data Cloud - is still not profitable ten years after inception despite a 70% gross margin (their management recently announced at their annual summit it expects gross margin to increase to 80% -> Who will pay for that?)
+At the time of writing (July 2022), Snowflake had not reported a GAAP net profit, according to its public filings.
 
 That 70%-plus gross margin comes with a burden; one needs a large marketing & sales apparatus and - in our opinion - unpleasantries like cold emailing campaigns, cold calling sales representatives and data summits in Las Vegas to convince customers to use one's product.
 
-We believe: **the better the deal for the customer, the less push-selling it takes.** If it takes you billions of funding to get to $1Bn in revenue and are still unprofitable, your product might not be as great as you think.
+We believe: **the better the deal for the customer, the less push-selling it takes.**
 
 ## IOMETE's positioning | Grow through word-of-mouth and customer referrals.
 
@@ -125,3 +125,7 @@ Our goal is to create a high volume, lower margin business that is fueled by wor
     answer: "Yes. Keeping data in storage you own and control gives you direct authority over access, retention, and residency, which strengthens governance and compliance posture. It also means a platform vendor accesses your data to run queries rather than holding it on your behalf. IOMETE follows this model by running queries against data stored in the customer's own cloud account, leaving ownership and control with the customer at all times."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Fivetran is a trademark of Fivetran Inc. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

@@ -75,3 +75,7 @@ Whatever your data infrastructure and deployment requirements may look like, con
     answer: "Keeping a data warehouse on-premises means data stays inside the organization's own facilities and trust perimeter, which simplifies meeting data residency rules that require information to remain within a country's borders. It also gives the organization direct control over security measures rather than delegating them to a third-party provider. This is a common reason regulated industries choose on-premises or hybrid deployments, which IOMETE supports."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*
