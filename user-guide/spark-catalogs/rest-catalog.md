@@ -84,8 +84,8 @@ REST Catalog while extending format support beyond Iceberg.
 | Delta Lake                 | ❌ Not supported                          |
 | Hudi                       | ❌ Not supported                          |
 
-Paimon tables and format tables need Spark 3.5 or Spark 4.2. Both lines behave
-the same way.
+Paimon tables and format tables need a Spark image that carries Paimon:
+4.2.1-v2 or 3.5.9-v2, or later. Both lines behave the same way.
 
 ## Creating a Rest Catalog
 
@@ -120,16 +120,21 @@ platform and on applications.
 Iceberg tables work in every Rest Catalog. Paimon tables, format tables
 included, are off by default and need two switches, in this order:
 
-1. **The deployment switch** — set `features.paimon.enabled: true` in your data
-   plane Helm `values.yaml`. Until it is on, no Paimon table can exist in any
-   Rest Catalog.
-2. **The Paimon Tables rollout flag** (`paimonTables`) — turn it on in the
-   admin panel under **Administration → Feature Flags**, for all domains or for
-   one. It lets Spark compute clusters and Spark jobs open Paimon tables. A
-   compute cluster picks it up when it restarts, and a Spark job on its next run.
+1. **The deployment switch** — add `features.paimon.enabled: true` to your
+   data plane Helm `values.yaml`. Until it is on, no Paimon table can exist in
+   any Rest Catalog.
+2. **The Paimon tables rollout flag** (`paimonTables`) — turn it on in the
+   admin panel under **Administration → Feature Flags** (see
+   [Managing Feature Flags](../feature-flags/managing-feature-flags.md)). It
+   lets Spark compute clusters and Spark jobs open Paimon tables. A compute
+   cluster picks it up when it restarts, and a Spark job on its next run. A
+   scheduled job keeps its old settings until it is redeployed (edited,
+   suspended, or resumed).
 
-Without them, Iceberg tables keep working, table listings leave Paimon tables
-out, and creating a Paimon table fails with an error that says what is missing.
+Without them, Iceberg tables keep working, compute clusters and Spark jobs
+leave Paimon tables out of table listings, and creating a Paimon table fails
+with an error that says what is missing. That error calls the deployment
+switch `app.paimon.enabled`.
 
 ## Creating Tables
 
@@ -148,7 +153,7 @@ For example, in a Rest Catalog named `ec`:
 CREATE TABLE ec.sales.orders (id INT, amount DOUBLE);                 -- Iceberg
 CREATE TABLE ec.sales.events (id INT, kind STRING) USING paimon;     -- Paimon
 CREATE TABLE ec.sales.feed   (id INT, line STRING) USING csv;        -- format table
-CREATE TABLE ec.sales.legacy USING parquet
+CREATE TABLE ec.sales.legacy (id INT, total DOUBLE) USING parquet
   LOCATION 's3://bucket/exports/legacy/';                             -- format table over existing files
 
 SELECT * FROM ec.sales.orders o JOIN ec.sales.events e ON o.id = e.id;
@@ -211,6 +216,13 @@ CALL ec.paimon.create_tag(table => 'sales.events', tag => 'v1');
   is another name for it, so jobs written for an Iceberg Catalog keep working.
 - `ec.paimon.<procedure>` runs Paimon's procedures. Paimon's usual name,
   `ec.sys.<procedure>`, is refused with an error that names `ec.paimon`.
+- Only Paimon's table maintenance procedures run: compacting and rescaling
+  (`compact`, `compact_plan`, `compact_task`, `rescale`, `compact_manifest`),
+  expiring (`expire_snapshots`, `expire_changelogs`, `expire_tags`), tags,
+  branches, consumers, rollbacks, `remove_orphan_files`, `purge_files`, and the
+  index procedures (`create_global_index`, `rewrite_file_index`). Every other
+  Paimon procedure is refused, and so is a call that passes the `options` or
+  `options_map` argument.
 - Iceberg and Paimon have different procedures, and procedures that do the
   same job have different names or parameters. For example, Iceberg compacts
   with `rewrite_data_files` and Paimon with `compact`. See each project's
@@ -220,9 +232,6 @@ CALL ec.paimon.create_tag(table => 'sales.events', tag => 'v1');
 - A procedure refuses a table of the other format.
   `CALL ec.iceberg.expire_snapshots(table => 'sales.events')` fails because
   `events` is a Paimon table.
-- A Paimon procedure with another argument that names a table, database, view,
-  or function, such as `compact_database`, is refused: only `table` is read in
-  this catalog.
 
 ## Dropping, Purging, and Replacing Tables
 
@@ -241,7 +250,7 @@ CALL ec.paimon.create_tag(table => 'sales.events', tag => 'v1');
   belong to whoever wrote them. Use `DROP TABLE` without `PURGE`.
 
 Purging a Paimon table or format table is also refused when the catalog's
-storage is set not to delete files.
+storage is set not to delete files (`s3.delete-enabled` is `false`).
 
 ### Replacing Tables
 
@@ -252,8 +261,8 @@ that fails leaves the old table as it was.
 - **Iceberg table** — replaced as in an Iceberg Catalog.
 - **Paimon table** — the new table is written under a temporary name, then
   takes the old table's name. It has none of the old table's snapshot history.
-  The old table's files are kept for a while (24 hours by default) so queries
-  still reading them can finish, then deleted. Write `USING paimon` in the
+  The old table's files are kept for 24 hours so queries still reading them can
+  finish, then deleted. Write `USING paimon` in the
   statement: without it, the statement asks for an Iceberg table and is
   refused.
 - **A different format** — refused. A replace keeps the table's format, so
@@ -287,17 +296,14 @@ The following issues are present in the current preview release and will be addr
 - **Paimon system tables** — Of Paimon's system tables, only `snapshots`,
   `schemas`, `options`, `tags`, `branches`, `consumers`, and
   `aggregation_fields` can be read, as `ec.sales.events.snapshots` or
-  ``ec.sales.`events$snapshots` ``. The others, such as `audit_log` and `files`,
-  are refused, because the row filters and masks of the table do not apply to
-  them.
+  `` ec.sales.`events$snapshots` ``. The others, such as `audit_log` and
+  `files`, are refused, because the access policies of the table would not
+  cover them.
 - **Paimon table types** — Only Paimon tables and format tables can be created.
   Other Paimon table types, such as object tables, are refused.
 - **Views are Iceberg views** — Views in a Rest Catalog are Iceberg views.
 - **No stored functions** — Functions can't be stored in a Rest Catalog, and
-  Paimon's `max_pt` function is not available.
-- **`DESCRIBE` on Paimon tables** — Shows Spark's generic output.
-- **Doris and format tables** — Doris lists format tables but can't read them
-  yet.
+  Paimon's functions, such as `max_pt`, are not available.
 - **Tables from earlier releases** — CSV, JSON, Parquet, ORC, Text, and Avro
   tables that earlier releases created in a Rest Catalog (then called
   Enterprise Catalog) can't be used anymore. To read CSV, JSON, Parquet, ORC, or
