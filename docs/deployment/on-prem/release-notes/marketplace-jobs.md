@@ -14,9 +14,11 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Latest Versions
 
-From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md#log-in-to-the-iomete-registry) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. These get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
+From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md#log-in-to-the-iomete-registry) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. Those releases get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
 
-Set a job's Docker image to `iomete/<image>:<version>`. IOMETE pulls it from the registry your installation uses. If an existing job starts with `iomete.azurecr.io/`, remove that part.
+Set a job's Docker image to `iomete/<image>:<version>` and leave **Docker registry** on `default`. IOMETE then pulls it from the registry your installation uses. Before IOMETE 3.19.1, use the full `iomete.azurecr.io/iomete/<image>:<version>` instead, because short names are pulled from Docker Hub there.
+
+If an existing job's image starts with `iomete.azurecr.io/`, it keeps working on its current version. To move it to a new version, remove that part and set the version from the table below in the same edit. Don't remove it on its own: from 4.1.0, short names come from the private registry, which may not have older job versions.
 
 | Name                            | Image                           | Version  | 4.0.x and Earlier | Link                                                                        |
 | ------------------------------- | ------------------------------- | -------- | ----------------- | --------------------------------------------------------------------------- |

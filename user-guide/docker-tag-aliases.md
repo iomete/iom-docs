@@ -98,13 +98,13 @@ Tag aliases can be used in Spark jobs to reference Docker images without hard-co
 To use a tag alias in a Spark job, reference it using the `${alias_name}` syntax in the Docker image field:
 
 ```
-iomete.azurecr.io/iomete/spark-py:${stable}
+iomete/spark-py:${stable}
 ```
 
 Instead of using a hard-coded version:
 
 ```
-iomete.azurecr.io/iomete/spark-py:3.9.1
+iomete/spark-py:3.9.1
 ```
 
 ### Steps to Use Tag Aliases
@@ -112,7 +112,7 @@ iomete.azurecr.io/iomete/spark-py:3.9.1
 1. Navigate to **Spark Jobs** and create or edit a job
 2. In the **Application** section, locate the **Docker image** field
 3. Enter the Docker image path with the alias syntax:
-   - Example: `iomete.azurecr.io/iomete/spark-py:${stable}`
+   - Example: `iomete/spark-py:${stable}`
    - Example: `myregistry.io/custom-spark:${latest}`
 4. Save and run the job
 
