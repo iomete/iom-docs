@@ -14,9 +14,9 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Latest Versions
 
-From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. These get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
+From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md#log-in-to-the-iomete-registry) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. These get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
 
-Set a job's Docker image to `iomete/<image>:<version>`. IOMETE pulls it from the registry your installation uses.
+Set a job's Docker image to `iomete/<image>:<version>`. IOMETE pulls it from the registry your installation uses. If an existing job starts with `iomete.azurecr.io/`, remove that part.
 
 | Name                            | Image                           | Version  | 4.0.x and Earlier | Link                                                                        |
 | ------------------------------- | ------------------------------- | -------- | ----------------- | --------------------------------------------------------------------------- |
