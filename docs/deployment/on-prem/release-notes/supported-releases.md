@@ -26,4 +26,6 @@ If you don't upgrade to every release, install an STS release, and move to a new
 
 The 4.0.x and 3.19.x lines are an exception while the policy starts. They are supported until the same date as 4.1.0.
 
+[Marketplace jobs](./marketplace-jobs.md) are not included: 4.0.x and 3.19.x get no new job versions or fixes.
+
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.
