@@ -1,7 +1,7 @@
 ---
-title: Iceberg REST Catalog
-sidebar_label: Iceberg REST Catalog
-description: Configure and manage IOMETE-managed Iceberg REST Catalogs, including external access, credentials vending, remote signing, and operational settings.
+title: Iceberg Catalog
+sidebar_label: Iceberg Catalog
+description: Configure and manage IOMETE-managed Iceberg Catalogs, including external access, credentials vending, remote signing, and operational settings.
 last_update:
   date: 12/25/2026
   author: Shahriyar Novruzov
@@ -9,7 +9,7 @@ last_update:
 
 import Img from '@site/src/components/Img';
 
-IOMETE allows you to create **Iceberg REST Catalogs** that are fully managed by the platform. These catalogs:
+IOMETE allows you to create **Iceberg Catalogs** that are fully managed by the platform (called **Iceberg REST Catalogs** in earlier releases). These catalogs:
 
 - Are accessible by IOMETE workloads (Lakehouses, Spark jobs, Jupyter notebooks) and by external compute engines via the Iceberg REST API
 - Integrate with [Data Security](/user-guide/data-security/overview) for role-based access control (RBAC)

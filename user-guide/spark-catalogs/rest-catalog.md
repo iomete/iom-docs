@@ -47,7 +47,7 @@ Rest Catalog addresses these limitations by:
 
 - **Multiple catalog instances** — Create as many multi-format catalogs as
   needed, each with isolated namespaces
-- **Modern architecture** — Built on top of Iceberg REST Catalog with
+- **Modern architecture** — Built on top of the Iceberg Catalog with
   format-agnostic design, eliminating Hive Metastore dependencies
 - **Format unification** — Manage Iceberg tables alongside flat files (Parquet,
   JSON, CSV, etc.) in a single catalog
@@ -60,9 +60,9 @@ Spark jobs, and Jupyter notebooks.
 ## Architecture
 
 Rest Catalog is built as a wrapper on top of the
-[Iceberg REST Catalog](./internal.md):
+[Iceberg Catalog](./internal.md):
 
-- For **Iceberg tables**, it delegates to the underlying Iceberg REST Catalog
+- For **Iceberg tables**, it delegates to the underlying Iceberg Catalog
   infrastructure
 - For **other formats** (Avro, CSV, JSON, ORC, Parquet, Text), it extends the
   catalog to register and query these formats alongside Iceberg tables
@@ -164,7 +164,7 @@ The following capabilities are under development for future releases:
 
 ## Catalog Comparison
 
-|                        | `spark_catalog` (Hive Metastore)                               | Rest Catalog                                                                   | Iceberg REST Catalog                                                |
+|                        | `spark_catalog` (Hive Metastore)                               | Rest Catalog                                                                   | Iceberg Catalog                                                     |
 | ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | **Formats**            | Avro, CSV, JSON, ORC, Parquet, Text.<br/> Iceberg (suboptimal) | Avro, CSV, JSON, ORC, Parquet, Text, Iceberg.<br/> Delta Lake & Hudi (planned) | Iceberg only                                                        |
 | **Multiple instances** | ❌ Single session catalog only                                 | ✅ Create multiple catalogs                                                    | ✅ Create multiple catalogs                                         |
