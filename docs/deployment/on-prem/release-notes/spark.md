@@ -33,6 +33,36 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     Never an rc push or the tagged commit date; both predate availability.
 */}
 
+<Release name="Spark" version="4.2.1-v3" date="TBD">
+  <BreakingChanges>
+    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE sets it for compute clusters and Spark jobs, which need this image or a later one to open a Rest Catalog. If you set `spark.sql.catalog.<name>` yourself, use the new class.
+    - **File Tables in the Rest Catalog**: CSV, JSON, Parquet, ORC and Text tables are now Paimon format tables. Tables of these formats, and Avro tables, that earlier releases created in a Rest Catalog can't be used anymore. Avro and Delta are not supported. In a Rest Catalog, `USING parquet` and `USING orc` create a format table, not an Iceberg table.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Paimon Tables in the Rest Catalog**: A Rest Catalog holds Paimon tables next to Iceberg tables, and CSV, JSON, Parquet, ORC and Text files as Paimon format tables, with or without `LOCATION`. Procedures are named by format: `CALL <catalog>.iceberg.<procedure>` (or `<catalog>.system.<procedure>`) and `CALL <catalog>.paimon.<procedure>`. Paimon tables are off by default; see [Enabling Paimon Tables](/user-guide/spark-catalogs/rest-catalog#enabling-paimon-tables).
+  </NewFeatures>
+
+  <Improvements>
+    - **Replacing Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg or Paimon table in one step. Readers see the old table until the new one is ready, and a replace that fails leaves the old table as it was. `df.write.mode("overwrite").saveAsTable(...)` on a Paimon table is refused; use `insertInto` or `INSERT OVERWRITE` instead.
+  </Improvements>
+</Release>
+
+<Release name="Spark" version="3.5.9-v3" date="TBD">
+  <BreakingChanges>
+    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE sets it for compute clusters and Spark jobs, which need this image or a later one to open a Rest Catalog. If you set `spark.sql.catalog.<name>` yourself, use the new class.
+    - **File Tables in the Rest Catalog**: CSV, JSON, Parquet, ORC and Text tables are now Paimon format tables. Tables of these formats, and Avro tables, that earlier releases created in a Rest Catalog can't be used anymore. Avro and Delta are not supported. In a Rest Catalog, `USING parquet` and `USING orc` create a format table, not an Iceberg table.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Paimon Tables in the Rest Catalog**: A Rest Catalog holds Paimon tables next to Iceberg tables, and CSV, JSON, Parquet, ORC and Text files as Paimon format tables, with or without `LOCATION`. Procedures are named by format: `CALL <catalog>.iceberg.<procedure>` (or `<catalog>.system.<procedure>`) and `CALL <catalog>.paimon.<procedure>`. Paimon tables are off by default; see [Enabling Paimon Tables](/user-guide/spark-catalogs/rest-catalog#enabling-paimon-tables).
+  </NewFeatures>
+
+  <Improvements>
+    - **Replacing Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg or Paimon table in one step. Readers see the old table until the new one is ready, and a replace that fails leaves the old table as it was. `df.write.mode("overwrite").saveAsTable(...)` on a Paimon table is refused; use `insertInto` or `INSERT OVERWRITE` instead.
+  </Improvements>
+</Release>
+
 <Release name="Spark" version="4.2.1-v2" date="December 24, 2026">
   <BreakingChanges>
     - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service account of [Table Maintenance](/user-guide/table-maintenance/catalog-configuration), for Rewrite Data Files and Rewrite Manifest Files. Without it, those operations fail. For the other procedures, see [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).

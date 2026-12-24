@@ -84,8 +84,8 @@ REST Catalog while extending format support beyond Iceberg.
 | Delta Lake                 | ❌ Not supported                          |
 | Hudi                       | ❌ Not supported                          |
 
-Paimon tables and format tables need a Spark image that carries Paimon:
-4.2.1-v2 or 3.5.9-v2, or later. Both lines behave the same way.
+A Rest Catalog needs Spark image 4.2.1-v3 or 3.5.9-v3, or a later one. Both
+lines behave the same way.
 
 ## Creating a Rest Catalog
 
