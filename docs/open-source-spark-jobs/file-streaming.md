@@ -51,7 +51,7 @@ alt="Streaming Jobs page with New Streaming Job button"
 
 - **Name:** any name you like, for example `file-streaming-job`
 - **Application type:** `Python`
-- **Docker image:** `iomete.azurecr.io/iomete/iomete-file-streaming:1.0.1` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
+- **Docker image:** `iomete/iomete-file-streaming:1.0.1` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
 - **Main application file:** `local:///app/driver.py`
 
 <Img

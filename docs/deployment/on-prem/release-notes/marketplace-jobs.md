@@ -14,17 +14,22 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Latest Versions
 
-| Name                     | Image                   | Version  | Link                                                                       |
-| ------------------------ | ----------------------- | -------- | -------------------------------------------------------------------------- |
-| Data Compaction          | iomete_data_compaction  | 1.2.17 | [Open ↗](/resources/open-source-spark-jobs/data-compaction)            |
-| File Streaming           | iomete-file-streaming   | 1.0.1    | [Open ↗](/resources/open-source-spark-jobs/file-streaming-job)             |
-| Catalog Sync             | iom-catalog-sync        | 5.2.2 | [Open ↗](/resources/open-source-spark-jobs/catalog-sync)               |
-| MySQL Sync               | iomete_mysql_sync       | 3.0.0    | [Open ↗](/resources/open-source-spark-jobs/mysql-db-sync)                  |
-| Kafka Iceberg Stream     | kafka-iceberg-stream    | 1.3.0 | [Open ↗](/resources/open-source-spark-jobs/kafka-iceberg-stream)           |
-| Query Scheduler          | spark-py                | 3.5.7-v1 | [Open ↗](/resources/open-source-spark-jobs/query-scheduler-job)            |
-| TPC-DS Iceberg Generator | tpcds-iceberg-generator | 3.5.5    | Use job-templates in IOMETE                                                |
-| Lakehouse Backup         | iomete-lakehouse-backup | 1.4.2    | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)          |
-| Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7 | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
+From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. These get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
+
+Set a job's Docker image to `iomete/<image>:<version>`. IOMETE pulls it from the registry your installation uses.
+
+| Name                            | Image                           | Version  | 4.0.x and Earlier | Link                                                                        |
+| ------------------------------- | ------------------------------- | -------- | ----------------- | --------------------------------------------------------------------------- |
+| Data Compaction                 | iomete_data_compaction          | 1.2.17   | 1.2.17            | [Open ↗](/resources/open-source-spark-jobs/data-compaction)                 |
+| File Streaming                  | iomete-file-streaming           | 1.0.1    | 1.0.1             | [Open ↗](/resources/open-source-spark-jobs/file-streaming-job)              |
+| Catalog Sync                    | iom-catalog-sync                | 5.2.2    | 5.2.2             | [Open ↗](/resources/open-source-spark-jobs/catalog-sync)                    |
+| MySQL Sync                      | iomete_mysql_sync               | 3.0.0    | 3.0.0             | [Open ↗](/resources/open-source-spark-jobs/mysql-db-sync)                   |
+| Kafka Iceberg Stream            | kafka-iceberg-stream            | 1.3.0    | 1.3.0             | [Open ↗](/resources/open-source-spark-jobs/kafka-iceberg-stream)            |
+| Query Scheduler                 | spark-py                        | 3.5.7-v1 | 3.5.7-v1          | [Open ↗](/resources/open-source-spark-jobs/query-scheduler-job)             |
+| TPC-DS Iceberg Generator        | tpcds-iceberg-generator         | 3.5.5    | 3.5.5             | Use job-templates in IOMETE                                                 |
+| Lakehouse Backup                | iomete-lakehouse-backup         | 1.4.2    | 1.4.2             | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)              |
+| Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7    | 0.1.7             | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
+
 ---
 
 ## Recent Releases

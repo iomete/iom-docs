@@ -49,7 +49,7 @@ alt="Streaming Jobs page with New Streaming Job button"
 
 - **Name:** any name you like, for example `kafka-iceberg-stream`
 - **Application type:** `Python`
-- **Docker image:** `iomete.azurecr.io/iomete/kafka-iceberg-stream:1.2.0` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
+- **Docker image:** `iomete/kafka-iceberg-stream:1.2.0` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
 - **Main application file:** `local:///app/job.py`
 - **Java options** (optional): `-Dlog4j.configurationFile=/opt/spark/iomete/log4j2.properties`, specify a logging configuration file
 
