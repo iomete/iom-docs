@@ -131,7 +131,7 @@ Record the platform release, Spark image, Iceberg client, storage implementation
 
 Pin platform and engine versions separately because IOMETE Spark images ship independently. The table summarizes documented boundaries, not a claim that every client combination passes.
 
-Sources: [platform release notes](/resources/deployment/on-prem/release-notes/), [Spark release notes](/resources/deployment/on-prem/release-notes/spark), and the [Enterprise Catalog guide](/resources/user-guide/spark-catalogs/enterprise).
+Sources: [platform release notes](/resources/deployment/on-prem/release-notes/), [Spark release notes](/resources/deployment/on-prem/release-notes/spark), and the [Enterprise Catalog guide](/resources/user-guide/spark-catalogs/rest-catalog).
 
 | Release or Scope | Documented Status | Compatibility Boundary |
 |---|---|---|
@@ -147,7 +147,7 @@ Record which engine passed each operation. A read-only BI workload and a second 
 ## Sources
 
 - [Managed Iceberg REST Catalog](/resources/user-guide/spark-catalogs/internal)
-- [IOMETE Enterprise Catalog (Preview)](/resources/user-guide/spark-catalogs/enterprise)
+- [IOMETE Enterprise Catalog (Preview)](/resources/user-guide/spark-catalogs/rest-catalog)
 - [Apache Iceberg Table Specification](https://iceberg.apache.org/spec/)
 
 <FAQSection faqs={[

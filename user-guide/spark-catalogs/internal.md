@@ -3,8 +3,8 @@ title: Iceberg REST Catalog
 sidebar_label: Iceberg REST Catalog
 description: Configure and manage IOMETE-managed Iceberg REST Catalogs, including external access, credentials vending, remote signing, and operational settings.
 last_update:
-  date: 02/26/2026
-  author: Rocco Verhoef
+  date: 12/25/2026
+  author: Shahriyar Novruzov
 ---
 
 import Img from '@site/src/components/Img';
@@ -19,7 +19,7 @@ IOMETE allows you to create **Iceberg REST Catalogs** that are fully managed by 
 
 ## Creating a Catalog
 
-Select **Iceberg REST Catalog** from the **Managed Catalogs** section, and provide:
+Select **Iceberg Catalog** (called **Iceberg Rest Catalog** in earlier releases) from the **Managed Catalogs** section, and provide:
 
 - **Name**: The name of the catalog
 - **Warehouse**: The URL of an S3-compatible warehouse _(IOMETE only supports object stores compatible with Amazon S3 APIs)_

@@ -1,20 +1,21 @@
 ---
-title: Enterprise Catalog
-sidebar_label: Enterprise Catalog
+title: Rest Catalog
+sidebar_label: Rest Catalog
 description:
-  Configure and manage Enterprise Catalogs in IOMETE — a format-agnostic catalog
+  Configure and manage Rest Catalogs in IOMETE — a format-agnostic catalog
   supporting Avro, CSV, Iceberg, JSON, ORC, Parquet, and Text tables.
 last_update:
-  date: 02/07/2026
-  author: Rocco Verhoef
+  date: 12/25/2026
+  author: Shahriyar Novruzov
 ---
 
 import Img from '@site/src/components/Img';
 
 :::warning Preview Feature
 
-Enterprise Catalog is a **preview feature** introduced in IOMETE v3.16.0. It is
-intended for evaluation and feedback — **not for production use**.
+Rest Catalog is a **preview feature** introduced in IOMETE v3.16.0. It is
+intended for evaluation and feedback — **not for production use**. Earlier
+releases call it Enterprise Catalog.
 
 - Breaking changes may occur before general availability
 - Please share your feedback with your IOMETE representative or
@@ -25,7 +26,7 @@ intended for evaluation and feedback — **not for production use**.
 
 ## Overview
 
-Enterprise Catalog is a format-agnostic data catalog that supports **Avro**,
+Rest Catalog is a format-agnostic data catalog that supports **Avro**,
 **CSV**, **Iceberg**, **JSON**, **ORC**, **Parquet**, and **Text** tables — with
 **Delta Lake** and **Hudi** support planned.
 
@@ -42,7 +43,7 @@ formats, it has significant limitations:
 - **Scalability constraints** — Performance degrades significantly with large
   table counts
 
-Enterprise Catalog addresses these limitations by:
+Rest Catalog addresses these limitations by:
 
 - **Multiple catalog instances** — Create as many multi-format catalogs as
   needed, each with isolated namespaces
@@ -53,12 +54,12 @@ Enterprise Catalog addresses these limitations by:
 - **Auto-configuration** — Simplified setup requiring only name and warehouse;
   connection properties and internal routing configured automatically
 
-Enterprise Catalog is currently only accessible by IOMETE workloads: Lakehouses,
+Rest Catalog is currently only accessible by IOMETE workloads: Lakehouses,
 Spark jobs, and Jupyter notebooks.
 
 ## Architecture
 
-Enterprise Catalog is built as a wrapper on top of the
+Rest Catalog is built as a wrapper on top of the
 [Iceberg REST Catalog](./internal.md):
 
 - For **Iceberg tables**, it delegates to the underlying Iceberg REST Catalog
@@ -69,7 +70,7 @@ Enterprise Catalog is built as a wrapper on top of the
   **auto-configured** — no manual S3 credentials or endpoint configuration
   required
 
-This architecture means Enterprise Catalog inherits the reliability of Iceberg
+This architecture means Rest Catalog inherits the reliability of Iceberg
 REST Catalog while extending format support beyond Iceberg. It currently uses
 the Spark Catalog V1 API, with V2 migration planned for a future release.
 
@@ -87,14 +88,14 @@ the Spark Catalog V1 API, with V2 migration planned for a future release.
 | Delta Lake | 🔜 Planned   |
 | Hudi       | 🔜 Planned   |
 
-## Creating an Enterprise Catalog
+## Creating a Rest Catalog
 
 On the admin portal, locate **Spark Catalogs** on the sidebar (under **Data
 Governance**) and click **+ New Spark Catalog**.
 
-Select **Enterprise Catalog** from the **Managed Catalogs** section.
+Select **Rest Catalog** from the **Managed Catalogs** section.
 
-<Img src="/img/user-guide/spark-catalogs/enterprise-catalog-create.png" alt="Enterprise Catalog creation form" maxWidth="600px" />
+<Img src="/img/user-guide/spark-catalogs/enterprise-catalog-create.png" alt="Rest Catalog creation form" maxWidth="600px" />
 
 Provide the following:
 
@@ -108,7 +109,7 @@ All other settings are automatically configured by the platform. Any values prov
 Click **Test Connection** to validate connectivity and permissions, then click
 **Create**.
 
-<Img src="/img/user-guide/spark-catalogs/enterprise-catalog-test-connection.png" alt="Enterprise Catalog test connection" maxWidth="600px" />
+<Img src="/img/user-guide/spark-catalogs/enterprise-catalog-test-connection.png" alt="Rest Catalog test connection" maxWidth="600px" />
 
 Due to caching, the catalog might take a few seconds to become available in the
 platform and on applications.
@@ -151,7 +152,7 @@ The following capabilities are under development for future releases:
 - **Namespace & table-level ACLs** — GRANT/REVOKE permissions via Data Security
 - **JDBC/ODBC discovery** — Register catalogs for BI tool auto-discovery
 - **Hive Metastore migration utility** — Migrate existing Hive-managed tables
-  into Enterprise Catalog
+  into Rest Catalog
 - **Delta Lake & Hudi support** — Extend format coverage to include Delta Lake
   and Hudi tables
 - **Column-level lineage & tags** — Track data flow and annotate columns with
@@ -163,7 +164,7 @@ The following capabilities are under development for future releases:
 
 ## Catalog Comparison
 
-|                        | `spark_catalog` (Hive Metastore)                               | Enterprise Catalog                                                             | Iceberg REST Catalog                                                |
+|                        | `spark_catalog` (Hive Metastore)                               | Rest Catalog                                                                   | Iceberg REST Catalog                                                |
 | ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | **Formats**            | Avro, CSV, JSON, ORC, Parquet, Text.<br/> Iceberg (suboptimal) | Avro, CSV, JSON, ORC, Parquet, Text, Iceberg.<br/> Delta Lake & Hudi (planned) | Iceberg only                                                        |
 | **Multiple instances** | ❌ Single session catalog only                                 | ✅ Create multiple catalogs                                                    | ✅ Create multiple catalogs                                         |
@@ -177,7 +178,7 @@ The following capabilities are under development for future releases:
 
 ## Providing Feedback
 
-Enterprise Catalog is in **preview** and we actively encourage you to try it
+Rest Catalog is in **preview** and we actively encourage you to try it
 out. Your feedback directly shapes its development — every issue reported,
 feature requested, or workflow shared helps us build a better product.
 
