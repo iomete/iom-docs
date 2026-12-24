@@ -3,7 +3,7 @@ title: Node Type Sizing Best Practices
 sidebar_label: Node Type Sizing
 description: Best practices for sizing Spark executor and driver node types in IOMETE for optimal performance and resource efficiency.
 last_update:
-  date: 07/29/2026
+  date: 12/22/2026
   author: Abhishek Pathania
 ---
 
@@ -67,9 +67,14 @@ Which one suits you depends on how your users work. Scale out when they run long
 
 Occasionally Kubernetes kills a driver pod even though the logs contain no `OutOfMemoryError`. First confirm what happened: a pod terminated with reason `OOMKilled` ran out of the memory that sits outside the Java heap, whereas an evicted pod, a failed health check or a lost node all end a driver too and need different fixes.
 
-Once you have confirmed an `OOMKilled` termination, you have two options. A larger node type gives the driver more overhead memory in absolute terms, since IOMETE keeps the same proportion at every size. If that is more memory than the workload needs elsewhere, change the proportion instead: raising `spark.driver.memoryOverheadFactor` from `0.1` to `0.2` takes overhead from about 9% to about 17% of the pod, without making the pod any larger.
+Once you have confirmed an `OOMKilled` termination, you have two options. A larger node type gives the driver more overhead memory in absolute terms, since IOMETE keeps the same proportion at every size. If that is more memory than the workload needs elsewhere, raise `spark.driver.memoryOverheadFactor` instead, which gives overhead a larger share of the pod without making the pod any larger. The value to set depends on what the driver runs:
 
-That applies to drivers running on the JVM, which includes every compute cluster and any Scala or Java job. A PySpark job already runs at `0.4`, so setting `0.2` there would *reduce* its overhead and make the problem worse. Test the change against your own workload before you apply it more widely, and see [Internal Implementation](./internal-implementation) if you want to follow the calculation yourself.
+- **Compute clusters and PySpark jobs** default to `0.4`. Raising it to `0.5` takes overhead from about 29% to about 33% of the pod.
+- **Scala and Java jobs** default to `0.1`. Raising it to `0.2` takes overhead from about 9% to about 17% of the pod.
+
+On IOMETE 4.1.0 and earlier, compute clusters default to `0.1`, so set `0.4` there first. The driver pod can then ask for more memory, up to the full size of the node type, so check that your nodes and any namespace quota have room for it.
+
+It is worth checking which default applies before you change anything, because `0.2` on a compute cluster or a PySpark job would *reduce* its overhead and make the problem worse. Test the change against your own workload before you apply it more widely, and see [Internal Implementation](./internal-implementation) if you want to follow the calculation yourself.
 
 ## Executor Sizing
 

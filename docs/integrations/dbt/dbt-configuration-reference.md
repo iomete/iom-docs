@@ -3,7 +3,7 @@ title: dbt Configuration Reference
 sidebar_label: Configuration Reference
 description: Reference for dbt-iomete connection, model, incremental, and Python model settings.
 last_update:
-  date: 09/04/2026
+  date: 12/22/2026
   author: Abhishek Pathania
 ---
 
@@ -34,9 +34,9 @@ Add connection settings under an IOMETE output in `~/.dbt/profiles.yml`.
 | `connect_retries` | 1.0.0 | No | `0` | Number of times to retry a failed connection. |
 | `connect_timeout` | 1.0.0 | No | `120` | Seconds to wait between connection attempts when retries are enabled. |
 | `retry_all` | 1.0.0 | No | `false` | Retries every connection error when `true`. Otherwise, retries apply only to errors reported as pending or temporarily unavailable. |
-| `list_relations_threads` | 1.8.2 | No | `100` | Maximum concurrent `DESCRIBE EXTENDED` queries used while listing relations. This does not change model-build concurrency. |
+| `list_relations_threads` | 1.8.2 | No | `100` | Maximum concurrent `DESCRIBE EXTENDED` queries used while listing relations. Applies to versions 1.8.2 through 1.12.0. Later versions ignore it. |
 
-Use `list_relations_threads` to tune metadata listing separately from model execution. Lower it if relation discovery creates too much load on the data plane:
+This profile runs up to four models at a time and retries up to twice when the compute cluster isn't ready:
 
 ```yaml title="~/.dbt/profiles.yml"
 dbt_project:
@@ -46,11 +46,21 @@ dbt_project:
       type: iomete
       # Other connection settings omitted
       threads: 4
-      list_relations_threads: 25
       connect_retries: 2
       connect_timeout: 30
       retry_all: false
 ```
+
+## Compute Sizing
+
+dbt does not need a large driver. We recommend one with at least **4 GiB** of memory, so the default `driver-small` [node type](/user-guide/node-types/default-node-types) is a good place to start. Anything smaller can run out of memory partway through a run.
+
+We have tested this with projects of up to 100 models. If yours is larger, or if several dbt runs or other users share the same compute cluster, go one size up. Executors depend on how much data your models process, and [Node Type Sizing](/user-guide/node-types/node-type-sizing) can help you choose them.
+
+If you are on an older version, there are two more things to do:
+
+- **IOMETE 4.1.0 or earlier**: set `spark.driver.memoryOverheadFactor` to `0.4` in the compute cluster's Spark config, so the driver has enough memory outside the Java heap.
+- **dbt-iomete 1.8.2 to 1.12.0**: upgrade the adapter, because newer versions put much less load on the driver when a run starts.
 
 ## Model Settings
 

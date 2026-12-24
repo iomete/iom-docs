@@ -3,8 +3,8 @@ slug: /troubleshooting-lakehouse-oom
 title: Troubleshooting OOM kills on the Lakehouse driver pod
 description: This documentation provides details to help investigate and prevent OOM from happening on Lakehouse Spark pods
 last_update:
-  date: 06/11/2024
-  author: Rocco Verhoef
+  date: 12/22/2026
+  author: Abhishek Pathania
 ---
 
 ## Troubleshooting OOM kills on the Lakehouse driver pod
@@ -23,7 +23,7 @@ The following settings should be considered when configuring driver memory:
 - `spark.driver.maxResultSize`
 - `spark.sql.autoBroadcastJoinThreshold`
 
-By default, IOMETE reserves 10% of the pod memory for the container OS. The remaining memory is allocated to `spark.driver.memory`. Within the driver, a certain percentage is reserved for JVM overhead, which is controlled by the `spark.driver.memoryOverheadFactor` property (default is 0.1 if not explicitly specified).
+IOMETE splits the driver pod's memory between the JVM heap (`spark.driver.memory`) and overhead, which is the memory the driver needs outside the heap. You control the split with `spark.driver.memoryOverheadFactor`. The default of `0.4` gives about 71% of the pod to the heap and the rest to overhead. On IOMETE 4.1.0 and earlier the default is only `0.1`, so we recommend setting it to `0.4` yourself.
 
 If you prefer to set an absolute value instead of a percentage, you can directly specify the `spark.driver.memoryOverhead` property with the desired value.
 
