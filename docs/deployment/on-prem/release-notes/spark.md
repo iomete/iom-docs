@@ -3,7 +3,7 @@ title: IOMETE Spark Release Notes
 sidebar_label: Spark
 description: Release notes for IOMETE Spark images. Learn about new features, improvements, security updates, and bug fixes in each Spark image release.
 last_update:
-  date: 12/24/2026
+  date: 12/25/2026
   author: Shahriyar Novruzov
 ---
 
@@ -35,32 +35,32 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
 
 <Release name="Spark" version="4.2.1-v3" date="TBD">
   <BreakingChanges>
-    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE sets it for compute clusters and Spark jobs, which need this image or a later one to open a Rest Catalog. If you set `spark.sql.catalog.<name>` yourself, use the new class.
-    - **File Tables in the Rest Catalog**: CSV, JSON, Parquet, ORC and Text tables are now Paimon format tables. Tables of these formats, and Avro tables, that earlier releases created in a Rest Catalog can't be used anymore. Avro and Delta are not supported. In a Rest Catalog, `USING parquet` and `USING orc` create a format table, not an Iceberg table.
+    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE releases that call the catalog Rest Catalog set this class for compute clusters and Spark jobs, which need this image or a later one to open the catalog. On earlier IOMETE releases, which call it Enterprise Catalog, this image can't open the catalog; keep 4.2.1-v2 there. If you set `spark.sql.catalog.<name>` yourself, use the new class.
+    - **File Tables in the Rest Catalog**: Since 4.2.1-v2, a Rest Catalog holds Iceberg tables only. CSV, JSON, Parquet, ORC and Text tables come back as Paimon format tables in an upcoming release. Avro is no longer supported. Tables of these formats that earlier releases created in the catalog can't be used anymore.
   </BreakingChanges>
 
-  <NewFeatures>
-    - **Paimon Tables in the Rest Catalog**: A Rest Catalog holds Paimon tables next to Iceberg tables, and CSV, JSON, Parquet, ORC and Text files as Paimon format tables, with or without `LOCATION`. Procedures are named by format: `CALL <catalog>.iceberg.<procedure>` (or `<catalog>.system.<procedure>`) and `CALL <catalog>.paimon.<procedure>`. Paimon tables are off by default; see [Enabling Paimon Tables](/user-guide/spark-catalogs/rest-catalog#enabling-paimon-tables).
-  </NewFeatures>
-
   <Improvements>
-    - **Replacing Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg or Paimon table in one step. Readers see the old table until the new one is ready, and a replace that fails leaves the old table as it was. `df.write.mode("overwrite").saveAsTable(...)` on a Paimon table is refused; use `insertInto` or `INSERT OVERWRITE` instead.
+    - **Replacing Iceberg Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg table in one commit. Readers see the old table until the new one is ready, a replace that fails leaves the old table as it was, and the table keeps its history, so earlier versions can still be read with time travel.
   </Improvements>
+
+  <BugFixes>
+    - **Iceberg `snapshot` into the Rest Catalog**: `CALL <catalog>.system.snapshot(source_table => 'spark_catalog.db.src', table => 'db.dest')` now creates the snapshot table in a Rest Catalog. Before, it failed with "Cannot create Iceberg table in non-Iceberg Catalog" or "Found source catalog".
+  </BugFixes>
 </Release>
 
 <Release name="Spark" version="3.5.9-v3" date="TBD">
   <BreakingChanges>
-    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE sets it for compute clusters and Spark jobs, which need this image or a later one to open a Rest Catalog. If you set `spark.sql.catalog.<name>` yourself, use the new class.
-    - **File Tables in the Rest Catalog**: CSV, JSON, Parquet, ORC and Text tables are now Paimon format tables. Tables of these formats, and Avro tables, that earlier releases created in a Rest Catalog can't be used anymore. Avro and Delta are not supported. In a Rest Catalog, `USING parquet` and `USING orc` create a format table, not an Iceberg table.
+    - **Rest Catalog Plugin**: The Spark class of a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) (called Enterprise Catalog in earlier releases) is now `com.iomete.spark.restcatalog.SparkCatalog`. IOMETE releases that call the catalog Rest Catalog set this class for compute clusters and Spark jobs, which need this image or a later one to open the catalog. On earlier IOMETE releases, which call it Enterprise Catalog, this image can't open the catalog; keep 3.5.9-v2 there. If you set `spark.sql.catalog.<name>` yourself, use the new class.
+    - **File Tables in the Rest Catalog**: Since 3.5.9-v2, a Rest Catalog holds Iceberg tables only. CSV, JSON, Parquet, ORC and Text tables come back as Paimon format tables in an upcoming release. Avro is no longer supported. Tables of these formats that earlier releases created in the catalog can't be used anymore.
   </BreakingChanges>
 
-  <NewFeatures>
-    - **Paimon Tables in the Rest Catalog**: A Rest Catalog holds Paimon tables next to Iceberg tables, and CSV, JSON, Parquet, ORC and Text files as Paimon format tables, with or without `LOCATION`. Procedures are named by format: `CALL <catalog>.iceberg.<procedure>` (or `<catalog>.system.<procedure>`) and `CALL <catalog>.paimon.<procedure>`. Paimon tables are off by default; see [Enabling Paimon Tables](/user-guide/spark-catalogs/rest-catalog#enabling-paimon-tables).
-  </NewFeatures>
-
   <Improvements>
-    - **Replacing Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg or Paimon table in one step. Readers see the old table until the new one is ready, and a replace that fails leaves the old table as it was. `df.write.mode("overwrite").saveAsTable(...)` on a Paimon table is refused; use `insertInto` or `INSERT OVERWRITE` instead.
+    - **Replacing Iceberg Tables in the Rest Catalog**: `CREATE OR REPLACE TABLE` and `REPLACE TABLE ... AS SELECT` replace an Iceberg table in one commit. Readers see the old table until the new one is ready, a replace that fails leaves the old table as it was, and the table keeps its history, so earlier versions can still be read with time travel.
   </Improvements>
+
+  <BugFixes>
+    - **Iceberg `snapshot` into the Rest Catalog**: `CALL <catalog>.system.snapshot(source_table => 'spark_catalog.db.src', table => 'db.dest')` now creates the snapshot table in a Rest Catalog. Before, it failed with "Cannot create Iceberg table in non-Iceberg Catalog" or "Found source catalog".
+  </BugFixes>
 </Release>
 
 <Release name="Spark" version="4.2.1-v2" date="December 24, 2026">

@@ -26,10 +26,10 @@ releases call it Enterprise Catalog.
 
 ## Overview
 
-Rest Catalog is a data catalog that holds **Iceberg** and **Paimon** tables
-side by side. CSV, JSON, Parquet, ORC, and Text files are Paimon
-[format tables](#format-tables) in it. **Avro**, **Delta Lake**, and **Hudi**
-are not supported.
+Rest Catalog is a data catalog for **Iceberg** tables, with **Paimon** tables
+coming in an upcoming release. CSV, JSON, Parquet, ORC, and Text files will be
+Paimon [format tables](#format-tables) in it. **Avro**, **Delta Lake**, and
+**Hudi** are not supported.
 
 Traditional Spark setups rely on `spark_catalog` (the session catalog) which
 uses **Hive Metastore** underneath. While Hive Metastore supports multiple
@@ -78,14 +78,15 @@ REST Catalog while extending format support beyond Iceberg.
 | Format                     | Status                                    |
 | -------------------------- | ----------------------------------------- |
 | Iceberg                    | ✅ Available                              |
-| Paimon                     | ✅ Available, once [enabled](#enabling-paimon-tables) |
-| CSV, JSON, Parquet, ORC, Text | ✅ Available as Paimon [format tables](#format-tables) |
+| Paimon                     | 🔜 In an upcoming release                 |
+| CSV, JSON, Parquet, ORC, Text | 🔜 In an upcoming release, as Paimon [format tables](#format-tables) |
 | Avro                       | ❌ Not supported                          |
 | Delta Lake                 | ❌ Not supported                          |
 | Hudi                       | ❌ Not supported                          |
 
 A Rest Catalog needs Spark image 4.2.1-v3 or 3.5.9-v3, or a later one. Both
-lines behave the same way.
+lines behave the same way. Releases that still call it Enterprise Catalog need
+an earlier image instead, such as 4.2.1-v2 or 3.5.9-v2.
 
 ## Creating a Rest Catalog
 
@@ -115,26 +116,14 @@ platform and on applications.
 
 ---
 
-## Enabling Paimon Tables
+## Paimon Tables and Format Tables
 
-Iceberg tables work in every Rest Catalog. Paimon tables, format tables
-included, are off by default and need two switches, in this order:
-
-1. **The deployment switch** — add `features.paimon.enabled: true` to your
-   data plane Helm `values.yaml`. Until it is on, no Paimon table can exist in
-   any Rest Catalog.
-2. **The Paimon tables rollout flag** (`paimonTables`) — turn it on in the
-   admin panel under **Administration → Feature Flags** (see
-   [Managing Feature Flags](../feature-flags/managing-feature-flags.md)). It
-   lets Spark compute clusters and Spark jobs open Paimon tables. A compute
-   cluster picks it up when it restarts, and a Spark job on its next run. A
-   scheduled job keeps its old settings until it is redeployed (edited,
-   suspended, or resumed).
-
-Without them, Iceberg tables keep working, compute clusters and Spark jobs
-leave Paimon tables out of table listings, and creating a Paimon table fails
-with an error that says what is missing. That error calls the deployment
-switch `app.paimon.enabled`.
+:::info Coming in an upcoming release
+Paimon tables, and CSV, JSON, Parquet, ORC, and Text files as format tables, are
+not available yet. They come in an upcoming release. Until then, a Rest Catalog
+holds Iceberg tables only, and creating any other table fails with an error.
+The Paimon parts of the sections below describe how they work once available.
+:::
 
 ## Creating Tables
 
@@ -280,8 +269,8 @@ because it would replace the table and lose its primary key and options. Use
 
 ## Current Features
 
-- **Multi-format read/write** — Iceberg and Paimon tables, and CSV, JSON, ORC,
-  Parquet, and Text format tables, in a single catalog
+- **Iceberg tables** — Read, write, and maintain Iceberg tables. Paimon tables
+  and format tables come in an upcoming release
 - **Auto-configured connections** — REST endpoint, storage type, and internal
   routing require no manual setup
 - **Simplified creation** — Only name and warehouse required; no S3 credentials
@@ -306,9 +295,9 @@ The following issues are present in the current preview release and will be addr
   Paimon's functions, such as `max_pt`, are not available.
 - **Tables from earlier releases** — CSV, JSON, Parquet, ORC, Text, and Avro
   tables that earlier releases created in a Rest Catalog (then called
-  Enterprise Catalog) can't be used anymore. To read CSV, JSON, Parquet, ORC, or
-  Text files again, create a format table under a new name with `LOCATION` set
-  to their directory.
+  Enterprise Catalog) can't be used anymore. Once format tables are available,
+  you can read their CSV, JSON, Parquet, ORC, or Text files again with a format
+  table under a new name, with `LOCATION` set to their directory.
 
 These are known limitations under active development. If you encounter additional issues, please [open a ticket](https://iomete.atlassian.net/servicedesk/customer/portals) on our support portal or contact your IOMETE representative.
 
@@ -337,7 +326,7 @@ The following capabilities are under development for future releases:
 
 |                        | `spark_catalog` (Hive Metastore)                               | Rest Catalog                                                                   | Iceberg Catalog                                                     |
 | ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| **Formats**            | Avro, CSV, JSON, ORC, Parquet, Text.<br/> Iceberg (suboptimal) | Iceberg, Paimon, and CSV, JSON, ORC, Parquet, Text format tables.<br/> Delta Lake & Hudi (planned) | Iceberg only                                                        |
+| **Formats**            | Avro, CSV, JSON, ORC, Parquet, Text.<br/> Iceberg (suboptimal) | Iceberg.<br/> Paimon and CSV, JSON, ORC, Parquet, Text format tables (upcoming release).<br/> Delta Lake & Hudi (planned) | Iceberg only                                                        |
 | **Multiple instances** | ❌ Single session catalog only                                 | ✅ Create multiple catalogs                                                    | ✅ Create multiple catalogs                                         |
 | **Architecture**       | Legacy (Hive Metastore)                                        | Modern (Iceberg REST-based)                                                    | Modern (Iceberg REST)                                               |
 | **Setup**              | Pre-configured                                                 | Auto-configured (name + warehouse only)                                        | Auto-configured when internal; manual S3 config for external access |
