@@ -3,7 +3,7 @@ title: Integration Release Notes
 sidebar_label: Integrations
 description: Release notes for IOMETE integrations, including dbt-iomete, the IOMETE Airflow Plugin, the IOMETE Tableau connector, the IOMETE Power BI connector, and the Arrow Flight SQL ODBC and JDBC drivers.
 last_update:
-  date: 12/18/2026
+  date: 12/24/2026
   author: Abhishek Pathania
 ---
 
@@ -25,7 +25,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
 ## Recent Releases
 
-<Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.12" date="TBD">
+<Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.12" date="December 24, 2026">
   <BugFixes>
     - **Setting timestamp parameters with `setObject`**: Fixed `setObject` failing on a timestamp parameter. `setObject` with a target type (`Types.TIMESTAMP`, `Types.TIMESTAMP_WITH_TIMEZONE`) and `setObject` with a `LocalDateTime`, `Instant`, `OffsetDateTime` or `ZonedDateTime` now work, and `setObject` with a target type and a scale no longer binds NULL. For a timestamp column without a time zone, pass a `Timestamp` or `LocalDateTime`: an `Instant`, `OffsetDateTime` or `ZonedDateTime` has no single local time there, so the driver refuses it with a clear error.
     - **Session time zones given as an offset**: Fixed timestamps with a time zone being shown in UTC when the session time zone is an offset such as `+08:00` (set with `SET TIME ZONE '+08:00'` on Spark or `SET time_zone = '+08:00'` on Doris). `getString` and `getObject` with `LocalDateTime`, `OffsetDateTime` or `ZonedDateTime` now show the +08:00 local time. `getTimestamp` was already correct, and region names such as `Asia/Shanghai` read as before.
