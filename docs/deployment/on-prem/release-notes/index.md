@@ -1219,7 +1219,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
         This is a preview feature and is not production-ready. Breaking changes may occur before general availability.
         :::
 
-        📄 Learn more: [Enterprise Catalog Documentation](/user-guide/spark-catalogs/enterprise)
+        📄 Learn more: [Enterprise Catalog Documentation](/user-guide/spark-catalogs/rest-catalog)
 
       - **Access Token Suspension**
 

@@ -3,8 +3,8 @@ title: Spark Catalogs Overview
 sidebar_label: Overview
 description: Overview of the Spark Catalogs functionality in IOMETE.
 last_update:
-  date: 10/19/2024
-  author: Ankita Ranjan
+  date: 12/25/2026
+  author: Shahriyar Novruzov
 ---
 
 import { ArrowsClockwise } from "@phosphor-icons/react";
@@ -67,12 +67,12 @@ Catalogs managed internally by the IOMETE platform. These catalogs integrate wit
 
 <GridBox>
 
-<Card title="Iceberg REST Catalog" link="user-guide/spark-catalogs/internal">
-  A fully managed Iceberg REST Catalog with support for external access,
+<Card title="Iceberg Catalog" link="user-guide/spark-catalogs/internal">
+  A fully managed Iceberg catalog with support for external access,
   access delegation (credential vending and remote signing), and operational controls.
 </Card>
 
-<Card title="Enterprise Catalog" link="user-guide/spark-catalogs/enterprise">
+<Card title="Rest Catalog" link="user-guide/spark-catalogs/rest-catalog">
   A streamlined catalog type for internal IOMETE workloads with
   auto-configured connection properties.
 </Card>
@@ -136,5 +136,5 @@ In the given image, we have already created some databases and tables inside the
 />
 
 :::tip Connecting from External Applications
-For details on connecting external compute engines (PySpark, Starburst, Teradata) to IOMETE catalogs, see the [Iceberg REST Catalog](./internal.md#connecting-from-external-applications) documentation.
+For details on connecting external compute engines (PySpark, Starburst, Teradata) to IOMETE catalogs, see the [Iceberg Catalog](./internal.md#connecting-from-external-applications) documentation.
 :::
