@@ -23,4 +23,6 @@ If you don't upgrade to every release, install an STS release, and move to a new
 
 {/* supported-releases:end */}
 
+Releases before 4.1.0, including 4.0.x and 3.19.x, are no longer supported. Upgrade to 4.1.0 or a newer STS release to keep getting fixes.
+
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.
