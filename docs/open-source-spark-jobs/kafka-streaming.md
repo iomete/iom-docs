@@ -16,7 +16,7 @@ import { Plus, Play } from "@phosphor-icons/react";
 
 The **Kafka to Iceberg Streaming Job** copies records from Kafka topics into an Iceberg table in the IOMETE Lakehouse using Spark Structured Streaming. Point it at a Kafka cluster and a topic pattern, and it continuously (or on a trigger) appends new records to the destination table.
 
-- **Version:** `1.2.0`
+- **Version:** see the [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/kafka-iceberg-stream)
 
 ## Deserialization Format
@@ -49,7 +49,7 @@ alt="Streaming Jobs page with New Streaming Job button"
 
 - **Name:** any name you like, for example `kafka-iceberg-stream`
 - **Application type:** `Python`
-- **Docker image:** `iomete.azurecr.io/iomete/kafka-iceberg-stream:1.2.0` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
+- **Docker image:** `iomete/kafka-iceberg-stream:1.3.0` (replace with the [latest version](../deployment/on-prem/release-notes/marketplace-jobs.md))
 - **Main application file:** `local:///app/job.py`
 - **Java options** (optional): `-Dlog4j.configurationFile=/opt/spark/iomete/log4j2.properties`, specify a logging configuration file
 

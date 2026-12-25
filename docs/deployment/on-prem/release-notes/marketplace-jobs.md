@@ -14,17 +14,24 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 ## Latest Versions
 
-| Name                     | Image                   | Version  | Link                                                                       |
-| ------------------------ | ----------------------- | -------- | -------------------------------------------------------------------------- |
-| Data Compaction          | iomete_data_compaction  | 1.2.17 | [Open ↗](/resources/open-source-spark-jobs/data-compaction)            |
-| File Streaming           | iomete-file-streaming   | 1.0.1    | [Open ↗](/resources/open-source-spark-jobs/file-streaming-job)             |
-| Catalog Sync             | iom-catalog-sync        | 5.2.2 | [Open ↗](/resources/open-source-spark-jobs/catalog-sync)               |
-| MySQL Sync               | iomete_mysql_sync       | 3.0.0    | [Open ↗](/resources/open-source-spark-jobs/mysql-db-sync)                  |
-| Kafka Iceberg Stream     | kafka-iceberg-stream    | 1.3.0 | [Open ↗](/resources/open-source-spark-jobs/kafka-iceberg-stream)           |
-| Query Scheduler          | spark-py                | 3.5.7-v1 | [Open ↗](/resources/open-source-spark-jobs/query-scheduler-job)            |
-| TPC-DS Iceberg Generator | tpcds-iceberg-generator | 3.5.5    | Use job-templates in IOMETE                                                |
-| Lakehouse Backup         | iomete-lakehouse-backup | 1.4.2    | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)          |
-| Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7 | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
+From IOMETE 4.1.0, new job versions come only from the private registry `iometerelease.azurecr.io`, with the same [pull token](../install.md#log-in-to-the-iomete-registry) as the platform. IOMETE 4.0.x and earlier pull from the public registry, which keeps the versions in the **4.0.x and Earlier** column. Those releases get no new job versions or fixes, so upgrade to 4.1.0 or later to get them.
+
+From IOMETE 4.0.0, set a job's Docker image to `iomete/<image>:<version>` and leave **Docker registry** on `default`. IOMETE then pulls it from the registry your installation uses. On earlier versions, including 3.19.x, use the full `iomete.azurecr.io/iomete/<image>:<version>` instead, because short names are pulled from Docker Hub there.
+
+If an existing job's image starts with `iomete.azurecr.io/`, it keeps working on its current version. To move it to a new version on 4.0.0 or later, remove that part and set the version from the table below in the same edit. On earlier versions, change only the version. Don't remove the registry on its own: from 4.1.0, short names come from the private registry, which may not have older job versions.
+
+| Name                            | Image                           | Version  | 4.0.x and Earlier | Link                                                                        |
+| ------------------------------- | ------------------------------- | -------- | ----------------- | --------------------------------------------------------------------------- |
+| Data Compaction                 | iomete_data_compaction          | 1.2.17   | 1.2.17            | [Open ↗](/resources/open-source-spark-jobs/data-compaction)                 |
+| File Streaming                  | iomete-file-streaming           | 1.0.1    | 1.0.1             | [Open ↗](/resources/open-source-spark-jobs/file-streaming-job)              |
+| Catalog Sync                    | iom-catalog-sync                | 5.2.2    | 5.2.2             | [Open ↗](/resources/open-source-spark-jobs/catalog-sync)                    |
+| MySQL Sync                      | iomete_mysql_sync               | 3.0.0    | 3.0.0             | [Open ↗](/resources/open-source-spark-jobs/mysql-db-sync)                   |
+| Kafka Iceberg Stream            | kafka-iceberg-stream            | 1.3.0    | 1.3.0             | [Open ↗](/resources/open-source-spark-jobs/kafka-iceberg-stream)            |
+| Query Scheduler                 | spark-py                        | 3.5.7-v1 | 3.5.7-v1          | [Open ↗](/resources/open-source-spark-jobs/query-scheduler-job)             |
+| TPC-DS Iceberg Generator        | tpcds-iceberg-generator         | 3.5.5    | 3.5.5             | Use job-templates in IOMETE                                                 |
+| Lakehouse Backup                | iomete-lakehouse-backup         | 1.4.2    | 1.4.2             | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)              |
+| Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7    | 0.1.7             | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
+
 ---
 
 ## Recent Releases

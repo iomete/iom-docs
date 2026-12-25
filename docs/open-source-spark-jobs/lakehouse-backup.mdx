@@ -9,7 +9,7 @@ last_update:
 
 The **Lakehouse Backup Job** copies all files and folders under a configured storage path between S3-compatible object stores and HDFS-compatible storage. It preserves relative paths and runs file copies in parallel across a Spark cluster, so you can use the same job for scheduled backups and restores.
 
-- **Image:** `iomete.azurecr.io/iomete/iomete-lakehouse-backup:<VERSION>`
+- **Image:** `iomete/iomete-lakehouse-backup:<VERSION>`
 - **Latest version:** [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md)
 - **Source:** [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/iomete-lakehouse-backup)
 
@@ -39,7 +39,7 @@ Before you create the job, make sure the source credentials allow reads and the 
 
    | Field | Value |
    |---|---|
-   | Docker image | `iomete.azurecr.io/iomete/iomete-lakehouse-backup:<VERSION>` |
+   | Docker image | `iomete/iomete-lakehouse-backup:<VERSION>` |
    | Main application file | `spark-internal` |
    | Main class | `com.iomete.backup.App` |
    | Arguments | `/etc/configs/application.json` |
