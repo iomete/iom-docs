@@ -20,9 +20,10 @@ If you don't upgrade to every release, install an STS release, and move to a new
 | Release | Released | End of support |
 | --- | --- | --- |
 | 4.1.0 (STS) | November 30, 2026 | February 28, 2027 |
+| 3.19.x | Earlier | February 28, 2027 |
 
 {/* supported-releases:end */}
 
-Releases before 4.1.0, including 4.0.x and 3.19.x, are no longer supported. Upgrade to 4.1.0 or a newer STS release to keep getting fixes.
+3.19.x is an exception while the policy starts, supported until the same date as 4.1.0. 4.0.x is no longer supported: upgrade to 4.1.0 or a newer STS release to keep getting fixes.
 
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.
