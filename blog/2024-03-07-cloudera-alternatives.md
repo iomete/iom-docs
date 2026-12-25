@@ -1,133 +1,182 @@
 ---
-title: Cloudera Alternatives 2026
-description: Explore the key differences between Cloudera and alternatives in managing big data challenges. Learn how on-premise capabilities, intuitive UI, and cost efficiency makes strong alternative for unified data management
+title: "Cloudera and Hadoop Alternatives in 2026: How to Choose"
+description: "Hadoop and Cloudera alternatives in 2026: upgrade within Cloudera, run an open lakehouse yourself, build from open source, or use a managed cloud service."
+keywords: [cloudera alternatives, alternatives to hadoop, hadoop alternatives, cloudera competitors, cloudera replacement, hdfs alternatives, hadoop modernization]
 slug: cloudera-alternatives
 authors: aytan
-hide_table_of_contents: true
+hide_table_of_contents: false
 tags2: [Educational, Company]
 topic: migration
 format: explainer
 cover:
   theme: white
   big: "Cloudera alternatives"
-  caption: "2026"
-banner_description: The goal is not just to manage data but to unlock its value for strategic advantage no matter where your data resides
+  caption: "Four paths for 2026"
 last_update:
-  date: 2026-06-07
+  date: 2026-12-07
+  author: Aytan Jalilova
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
 
-Cloudera was founded in 2008 by engineers who had built large-scale systems at companies like Google, Yahoo!, Oracle, and Facebook, and it became one of the defining names of the Hadoop era. In the years since, the market it helped create has moved on: Cloudera and Hortonworks merged in 2019, and Cloudera has been privately held since its 2021 take-private transaction. Enterprises evaluating their data architecture today are weighing a different set of constraints than the ones Hadoop was designed for almost two decades ago.
+If you run Cloudera or another Hadoop distribution, you have four realistic paths in 2026. You can stay and upgrade within Cloudera, run an open lakehouse platform on your own infrastructure, assemble one yourself from open-source projects, or move to a managed cloud service. Each path fits a different team, and none of them is wrong by default.
 
-If you're running a Cloudera or Hadoop stack and working out what comes next, this is a map of the options — and the questions worth asking before you pick one.
+This guide is for platform owners and data architects who need to pick one. It starts with the dates that set your timeline, then covers what each path asks of your team.
 
 {/* truncate */}
 
-## Where Hadoop came from
+## What Changed for Cloudera Users in 2026
 
-Hadoop traces back to 2006, when Doug Cutting and Mike Cafarella released it as open source. The design borrowed directly from two Google papers — GFS and MapReduce — and the promise was simple for its time: store and process enormous datasets on commodity hardware instead of expensive specialized systems. For a while, that was genuinely revolutionary.
+Your timeline now comes from Cloudera's own support dates. CDP Private Cloud Base 7.1.9 is supported until October 2028, 7.3.1 until December 2026, and the 7.3 line from 7.3.2 onward until March 2032, according to the [Cloudera Support Lifecycle Policy](https://www.cloudera.com/services-and-support/support-lifecycle-policy.html).
 
-Cloudera's contribution was making Hadoop usable by people who weren't Google. It packaged the moving parts into a supported distribution (CDH), added management tooling, and built a faster SQL engine on top. It also invested in the surrounding ecosystem — contributing to the Apache project, running training, and building a community around a stack that was otherwise hard to adopt. That work is a big reason Hadoop became a mainstream enterprise choice at all.
+| Release | End of support | What it means for you |
+|---|---|---|
+| CDH 6 and HDP 3 | Ended by September 2022, including limited support | No fixes or security patches |
+| CDP 7.1.7 and 7.1.8 | August 2025 and August 2024 | Upgrade or move now |
+| CDP 7.1.9 | October 2028 | About two years left |
+| CDP 7.3.1 | December 2026 | This month |
+| CDP 7.3.2 and later | March 2032 | Longest supported line |
 
-None of that is in dispute. The question in 2026 isn't whether Hadoop mattered. It's whether an architecture designed in 2006 still fits the problems enterprises have now.
+Three more changes affect planning:
 
-## How Hadoop-era architecture compares to a modern lakehouse
+- **A faster release rhythm.** Since November 13, 2026, Cloudera ships new 7.3 releases about every two weeks instead of service packs. Fixes arrive only in the latest 7.3.x release, so you need a routine patch process.
+- **JDK 17 is mandatory** from Runtime 7.3.2 and Cloudera Manager 7.13.2, per [Cloudera's JDK upgrade guide](https://docs.cloudera.com/cdp-private-cloud-upgrade/latest/upgrade-cdp/topics/ug_jdk8-cdp.html).
+- **A new platform.** [Cloudera Anywhere Cloud](https://www.cloudera.com/about/news-and-blogs/press-releases/2026-11-30-cloudera-introduces-maui-bringing-agentic-ai-to-enterprise-data-wherever-it-runs.html) became generally available on November 30, 2026, for public cloud, on-premises and air-gapped deployments. It is a real option to evaluate.
 
-Hadoop carries the assumptions of the hardware and workloads of its time. As a generation of architecture, the differences from a modern lakehouse tend to show up in a few consistent places:
+Software access has required a paid subscription since January 31, 2021, including legacy CDH and HDP downloads ([Cloudera paywall notice](https://www.cloudera.com/downloads/paywall-expansion.html)). That still shapes questions in 2026, such as [whether a developer license exists](https://community.cloudera.com/q-a-19/is-there-a-developer-or-non-production-license-available-for-cdp-private-cloud-119971) now that Express is gone (June 2026). The answer pointed to a time-limited trial.
 
-1. **Coupled storage and compute.** HDFS ties data to the same machines that process it. That made sense in 2008. It makes elastic scaling and independent cost control harder now, when separating the two is the central idea of a modern lakehouse.
-2. **Operational weight.** Operating a Hadoop cluster well takes specialized skills — cluster tuning, version upgrades, and a Kerberos-based security model.
-3. **Batch-first lineage.** The MapReduce model was built for batch. Iterative, interactive, and streaming workloads have largely moved to newer frameworks.
-4. **Many moving parts.** The Hadoop ecosystem is a collection of components rather than a single system, which means more pieces to integrate, secure, and keep current.
+If you're planning the 7.3 upgrade, our [CDP 7.3 upgrade checklist](/resources/blog/cdp-7-3-upgrade-checklist) covers it step by step.
 
-There's also a newer pressure the 2008 architecture never had to answer for: **where the data is allowed to live.** Data-residency laws, sector regulation, and air-gapped environments have turned "where does this run" into a first-order question. AI makes it sharper still — the data most enterprises want to put models on is often the data that can't leave the building. A platform's deployment model is now part of its architecture, not an afterthought.
+## What Teams Ask Before They Choose
 
-## Alternatives to Cloudera and Hadoop
+The questions on public forums are practical. They tell you what to test in any evaluation:
 
-There's no single replacement, because Hadoop was never one thing — it was a bundle. You can replace the bundle wholesale with a modern platform, or swap out the pieces one at a time. Both are valid. It depends on how much legacy you're carrying and how much control you want over the result.
+- **Upgrade dependencies.** After a 7.1.9 to 7.3.2 test upgrade, [Atlas would not start](https://community.cloudera.com/q-a-19/atlas-fails-to-start-after-upgrade-cdh-7-1-9-7-3-2-0-ga-119898) because of old JVM flags (May 2026). The cause was a Cloudera Manager version that doesn't support 7.3.2.
+- **Component roadmaps.** Apache declared the Hive 3.x line end of life on October 8, 2024. In February 2026, Cloudera staff said the product team [had not yet decided on Hive 4](https://community.cloudera.com/q-a-19/when-will-cloudera-on-base-support-hive-4-118638).
+- **Documentation you can rely on.** A user found the support matrix and the release notes [disagreeing on Oracle 19c](https://community.cloudera.com/q-a-19/oracle-19c-compatibility-with-7-3-2-and-7-3-3-120210) (December 2026). Cloudera confirmed the matrix and fixed the notes the next day.
+- **Operations you can script.** One team asked how to [monitor Spark from the command line](https://community.cloudera.com/q-a-19/comprehensive-monitoring-command-line-spark-3x-120057) instead of the UI (September 2026). Another asked for [job failure notifications](https://community.cloudera.com/q-a-19/notification-bell-with-job-execution-counter-in-cloudera-data-engineering-120113) (October 2026).
 
-### IOMETE
+None of these are reasons to leave on their own. They are the checks any alternative should pass too.
 
-IOMETE is a Sovereign Data Platform: a [data lakehouse](/glossary/data-lakehouse) built on [Apache Iceberg](/blog/cheat-sheet-for-apache-iceberg) and [Apache Spark](/glossary/apache-spark), designed to run inside infrastructure you control — on-premise, in a private or regional cloud, across hybrid environments, or fully air-gapped.
+## Alternatives to Hadoop and Cloudera
 
-For teams modernizing off a Hadoop stack, the relevant part is the architecture, and specifically what it leaves behind:
+The four paths differ in who runs the platform and where the control plane lives. Pick by your constraints first: where the data may live, how much your team wants to operate, and how much change you can absorb at once.
 
-- **No HDFS to carry forward.** IOMETE is built around object storage from the start (cloud object stores or on-prem S3-compatible systems). There's no NameNode bottleneck and no HDFS migration to engineer — the foundational piece many Hadoop modernizations get stuck on is simply not there.
-- **Kubernetes-native, not Kubernetes-adapted.** It runs on standard [Kubernetes](/blog/kubernetes-data-engineering-benefits) and Red Hat OpenShift. Scaling, scheduling, and resilience come from the orchestration layer rather than from YARN.
-- **A single Spark engine.** IOMETE runs one optimized Apache Spark engine, kept current with upstream, across SQL, batch ETL, streaming, and ML — rather than asking teams to select and integrate a separate engine per workload.
-- **Open formats, so the data stays yours.** Apache Iceberg and Parquet for storage, Apache Spark for compute, an Iceberg REST catalog for metadata. Migrating *off* IOMETE later is symmetric with migrating *on* — no proprietary format locks the data in.
-- **Sovereignty by architecture.** Because the platform runs inside the customer's own perimeter, storage, compute, metadata, and audit logs remain in infrastructure the customer controls — including air-gapped environments. That's a property of how IOMETE is built, not a configuration added afterward.
+| Path | Who runs it | Where it runs | Best fit |
+|---|---|---|---|
+| Upgrade within Cloudera (7.3.x, Anywhere Cloud) | Your team, with Cloudera support | Your data centers, clouds, or both | Teams that want the shortest change and keep their current skills |
+| Open lakehouse platform you run (for example IOMETE) | Your team, with vendor support | Your own Kubernetes and object storage | Regulated teams that want open formats and full control of the control plane |
+| Build from open source (Spark, Trino, Iceberg on Kubernetes) | Your team alone | Wherever you deploy it | Teams with strong platform engineering and time to build |
+| Managed cloud service (Databricks, Snowflake, EMR, Dataproc) | The provider, for the control plane | The provider's cloud | Teams whose data is allowed to live in a public cloud |
 
-For large, distributed organizations there's an operational angle too: multiple Kubernetes clusters — across regions, clouds, or data centers — can be managed from a single control plane.
+Most of Cloudera's direct competitors fall into these groups. Databricks and Snowflake lead the managed cloud group. Their control plane never leaves their cloud. AWS EMR and Google Dataproc offer managed Spark and Hadoop. IBM watsonx.data, Starburst and SAP-owned Dremio offer lakehouse and query engines with self-managed options. IOMETE is a self-hosted lakehouse platform built on Apache Iceberg and Apache Spark.
 
-If you'd like to test it against your own workloads and hardware, [get in touch](https://iomete.com/contact-us) and we'll help you set up a like-for-like evaluation in your environment.
+### Upgrade Within Cloudera
 
-### Replacing the pieces yourself
+This path keeps your tools, skills and contracts. Version 7.3.2 gives the longest support window, to March 2032. The work is a JDK 17 move, a Cloudera Manager upgrade, and testing every dependency. It is the right call when the platform still fits and the main issue is an aging version.
 
-If you'd rather modernize component by component, the Hadoop bundle decomposes cleanly:
+### Run an Open Lakehouse Platform Yourself
 
-- **Compute (replacing YARN):** Apache Spark and Apache Flink both have mature [Kubernetes](/blog/kubernetes-data-engineering-benefits) support. Kubernetes can take over scheduling and resource management for most workloads.
-- **Storage (replacing HDFS):** Open-source, S3-compatible object stores like MinIO or Ceph slot in well and can be orchestrated by Kubernetes alongside compute. Hadoop libraries can read and write S3 transparently, which softens the transition.
-- **Distribution and config:** You can assemble your own stack from standard Apache projects with tooling like Ansible, or lean on a community packaging project like Bigtop for a more curated starting point. This route trades convenience for full control over configuration and upgrades.
+Here a vendor supplies the platform, and you run it inside your own perimeter. Data sits in open formats on object storage, so the next move stays open too. Ask any vendor in this group who operates the control plane, whether it runs air-gapped, and how access policies carry over.
 
-### Managed cloud services
+### Build From Open Source
 
-For smaller teams, or where on-prem control isn't a requirement, managed cloud data services remove most of the infrastructure burden — at the cost of running where the provider runs, not where you choose. This path is the simplest to start and the one most affected by data-residency and sovereignty constraints, so it's worth being clear up front about which of your datasets are actually allowed to live there.
+You can replace the Hadoop bundle one piece at a time. This gives full control, and it makes your team the vendor. A [Hacker News commenter described](https://news.ycombinator.com/item?id=43984709) a company with more than 2 PB in Cloudera that built its own platform on Iceberg, Trino and Superset on Kubernetes (May 2025). Budget for the people who keep it current.
 
-## A note on performance
+### Move to a Managed Cloud Service
 
-Performance on a lakehouse depends on architecture, data shape, engine versions, and cluster setup, which is why headline numbers rarely transfer between environments. The only performance result that should inform your decision is one measured on your own data, with your own workloads and hardware. A structured evaluation exists for exactly that — and we're glad to help you set one up.
+Managed services remove most of the infrastructure work. The trade is location and operation: the provider's control plane and region decide where processing happens. Check first which datasets your regulators allow there.
 
-## Planning a Hadoop-to-lakehouse migration
+## Replacing HDFS, YARN, Hive and Impala
 
-The most common mistake is treating this as a lift-and-shift — moving the same architecture onto newer infrastructure and inheriting the same constraints. The pieces worth questioning aren't the surface tools; they're the foundational assumptions: storage coupled to compute, one large cluster instead of isolated domains, and a deployment model decided by the vendor rather than by your regulators.
+Hadoop was never one product, so a move away is a set of smaller swaps. Each Hadoop component has a common open replacement, and a platform can bundle several of them:
 
-A useful filter: decide what *has* to move and what can simply be queried where it sits. Federation means some legacy systems don't need a migration project at all — they can be read in place as part of a unified view, while the data genuinely worth moving moves on a timeline that fits the business. The goal isn't to finish a migration. It's to stop letting the old architecture set the limits.
+| Hadoop component | Common replacement | What to check |
+|---|---|---|
+| HDFS | S3-compatible object storage, such as Ceph or Apache Ozone | Throughput for your largest scans, and the copy plan for existing data |
+| YARN | Kubernetes | Quotas per team, and node sizing for Spark executors |
+| Hive tables and Metastore | Apache Iceberg tables with a REST catalog | Which engines must read and write the same tables |
+| Hive and Impala SQL | Spark SQL, Trino, or both | Dialect differences in your top queries |
+| Oozie | Apache Airflow or a platform scheduler | Retry, dependency and alerting behavior |
+| Kerberos and access policies | LDAP, SAML or OIDC sign-in, plus the new platform's access control | That every policy produces the same result after the move |
 
-## Conclusion
+Plan the storage copy honestly. Moving off HDFS means moving the bytes, unless you keep HDFS as one storage layer for a while. Also note that MinIO, once a default on-premises choice, archived its open-source repository in April 2026. Check the current status of any storage project before you commit to it.
 
-Data platforms are mid-generation-change again, the way they were when Hadoop first arrived. The right answer depends on your scale, your in-house skills, and — increasingly — where your data is legally allowed to run. Whether you replace the whole stack or swap pieces incrementally, the move worth making is away from coupled, single-cluster, vendor-located architectures and toward open, decoupled, sovereign ones.
+## Where IOMETE Fits
 
-If you want to talk through what that looks like for your environment, [reach out here](https://iomete.com/contact-us). The point was never just to manage the data. It's to get more out of it without giving up control of it.
+IOMETE suits teams that need a lakehouse inside their own infrastructure and want its parts to be open. It deploys onto your Kubernetes or Red Hat OpenShift clusters, against your object storage, with no vendor-operated control plane.
 
----
+Here is what that means in practice:
+
+- **Open formats.** Tables are [Apache Iceberg](/resources/blog/cheat-sheet-for-apache-iceberg) behind an Iceberg REST catalog. Compute is Apache Spark; new clusters default to Spark 4.2.1 in IOMETE 4.1.0.
+- **Access control that moves with the data.** [Data Security](/resources/user-guide/data-security/overview) covers access policies, column masking, row filters and tag-based policies. Check Access shows which policy decided a result. Sign-in uses LDAP, SAML or OIDC.
+- **Audit you can query.** Once an administrator [creates the `data_access_audit` system table](/resources/user-guide/system-tables), every allowed or denied query is stored as an Iceberg table.
+- **Several sites, one console.** Since IOMETE 4.0, one control plane manages several data planes, each in its own Kubernetes cluster.
+- **Alerts out of the box.** Spark jobs and computes send [webhook notifications](/resources/user-guide/webhook-notifications) to Slack, Microsoft Teams, PagerDuty or your own endpoint.
+
+You don't have to move everything at once. Because IOMETE runs next to your current cluster, you can move one workload, compare results, then decide on the next. Some legacy sources don't need to move at all: [query federation](https://iomete.com/product/query-federation) reads them where they sit.
+
+For large-scale proof, see [the sovereign lakehouse at scale](/resources/blog/sovereign-lakehouse-proof-at-scale). To test it on your own hardware, the [60-day free trial](https://iomete.com/pricing/free-trial) has no vCPU cap.
+
+## How to Compare Alternatives on Your Own Workloads
+
+A fair comparison uses your data, your queries and your rules. Benchmarks from someone else's cluster rarely transfer. Pick three representative workloads and run each through every shortlisted option:
+
+1. **One heavy batch job.** Compare runtime, cost per run, and the results row for row.
+2. **One interactive dashboard.** Compare query latency at your real concurrency.
+3. **One sensitive table.** Recreate its access policies, then confirm each user sees exactly what they saw before.
+
+Record what you had to change in each case. That list is the true size of your migration.
+
+## Sources
+
+- [Cloudera Support Lifecycle Policy](https://www.cloudera.com/services-and-support/support-lifecycle-policy.html)
+- [Cloudera Base on premises 7.3.2 Release Summary](https://docs.cloudera.com/cdp-private-cloud/latest/release-summaries/topics/announcement-202603-732.html)
+- [Cloudera JDK upgrade path options](https://docs.cloudera.com/cdp-private-cloud-upgrade/latest/upgrade-cdp/topics/ug_jdk8-cdp.html)
+- [Cloudera Anywhere Cloud general availability, November 30, 2026](https://www.cloudera.com/about/news-and-blogs/press-releases/2026-11-30-cloudera-introduces-maui-bringing-agentic-ai-to-enterprise-data-wherever-it-runs.html)
+- [Cloudera paywall expansion notice](https://www.cloudera.com/downloads/paywall-expansion.html)
+- [Apache Hive downloads and release status](https://hive.apache.org/general/downloads/)
+- [MinIO repository on GitHub](https://github.com/minio/minio)
+- [IOMETE release notes](/resources/deployment/on-prem/release-notes)
 
 <FAQSection faqs={[
   {
-    question: "What are the alternatives to Cloudera in 2026?",
-    answer: "Alternatives fall into three groups. The first is a modern data lakehouse platform built on open table formats such as Apache Iceberg, run on Kubernetes against object storage — replacing the whole Hadoop bundle at once. The second is replacing Hadoop's components individually: Kubernetes for compute in place of YARN, and S3-compatible object storage such as MinIO or Ceph in place of HDFS. The third is managed cloud data services, which remove infrastructure overhead but run where the provider operates. IOMETE is a lakehouse platform built on Apache Iceberg and Apache Spark, designed to run on-premise, in private or regional clouds, and in hybrid or air-gapped environments."
+    "question": "What are the best alternatives to Hadoop in 2026?",
+    "answer": "The main alternatives to Hadoop are an open lakehouse that stores Apache Iceberg tables on object storage and runs Spark or Trino on Kubernetes, a managed cloud data platform, or a newer release of your current distribution. The right one depends on where your data may live and how much your team wants to operate. IOMETE is a lakehouse of the first kind that deploys onto your own Kubernetes cluster.",
+    "answerContent": "The main alternatives to Hadoop are an open lakehouse that stores Apache Iceberg tables on object storage and runs Spark or Trino on Kubernetes, a managed cloud data platform, or a newer release of your current distribution. The right one depends on where your data may live and how much your team wants to operate. IOMETE is a lakehouse of the first kind that deploys onto your own Kubernetes cluster."
   },
   {
-    question: "What are the main characteristics of Hadoop-era architecture?",
-    answer: "Hadoop, released in 2006, couples storage and compute through HDFS, relies on YARN for resource management, and originated with the batch-oriented MapReduce model. It is an ecosystem of separate components rather than a single integrated system, which is part of why operating it at scale calls for specialized skills. These are properties of the architecture's generation rather than judgments about any one distribution. Lakehouse platforms such as IOMETE decouple storage from compute and run on Kubernetes against object storage."
+    "question": "What can replace HDFS?",
+    "answer": "S3-compatible object storage replaces HDFS in most modern designs, for example Ceph or Apache Ozone on-premises, or a cloud object store. Separating storage from compute lets each scale on its own. Plan the copy of existing data, and test throughput on your largest scans. IOMETE stores Iceberg tables on the object storage you already run.",
+    "answerContent": "S3-compatible object storage replaces HDFS in most modern designs, for example Ceph or Apache Ozone on-premises, or a cloud object store. Separating storage from compute lets each scale on its own. Plan the copy of existing data, and test throughput on your largest scans. IOMETE stores Iceberg tables on the object storage you already run."
   },
   {
-    question: "Can you replace HDFS and YARN with open-source tools?",
-    answer: "Yes. HDFS can be replaced with open-source, S3-compatible object storage such as MinIO or Ceph, and YARN can be replaced with Kubernetes for most compute workloads. Apache Spark and Apache Flink both offer mature Kubernetes support, and Hadoop libraries can access S3 storage transparently, which eases the transition. This decoupled pattern — Spark on Kubernetes over object storage — is the foundation of a modern lakehouse and how IOMETE is architected."
+    "question": "Who are Cloudera's main competitors?",
+    "answer": "Cloudera's main competitors fall into three groups: managed cloud platforms such as Databricks, Snowflake, AWS EMR and Google Dataproc; lakehouse and query engines with self-managed options such as IBM watsonx.data, Starburst and Dremio; and self-hosted lakehouse platforms. IOMETE belongs to the last group, built on Apache Iceberg and Apache Spark.",
+    "answerContent": "Cloudera's main competitors fall into three groups: managed cloud platforms such as Databricks, Snowflake, AWS EMR and Google Dataproc; lakehouse and query engines with self-managed options such as IBM watsonx.data, Starburst and Dremio; and self-hosted lakehouse platforms. IOMETE belongs to the last group, built on Apache Iceberg and Apache Spark."
   },
   {
-    question: "Can a data lakehouse run on-premise instead of in the cloud?",
-    answer: "Yes. A lakehouse built on open table formats can run on-premise, in a private or regional cloud, across hybrid environments, or fully air-gapped — without changing how it stores or queries data. Keeping data on-premise lets regulated organizations run large-scale BI, machine learning, and AI on data that isn't permitted to leave their environment. IOMETE is self-hosted by design: it runs inside infrastructure the customer controls, so storage, compute, metadata, and audit logs stay within the customer's security perimeter."
+    "question": "Is Hadoop still relevant in 2026?",
+    "answer": "Hadoop still runs many large production clusters, but new platforms rarely start on it. Most new designs use object storage instead of HDFS, Kubernetes instead of YARN, and open table formats such as Apache Iceberg instead of Hive tables. IOMETE follows that design: Spark on Kubernetes, Iceberg tables and object storage.",
+    "answerContent": "Hadoop still runs many large production clusters, but new platforms rarely start on it. Most new designs use object storage instead of HDFS, Kubernetes instead of YARN, and open table formats such as Apache Iceberg instead of Hive tables. IOMETE follows that design: Spark on Kubernetes, Iceberg tables and object storage."
   },
   {
-    question: "How do you migrate off Cloudera without a multi-year project?",
-    answer: "Large platform migrations stall most often when teams try to re-platform everything at once, starting with storage. A lower-risk approach is to separate what has to physically move from what can be queried in place. Query federation lets you read legacy and operational systems where they sit, as part of a unified view, so they don't all require a migration project. The data genuinely worth moving can then move on a timeline that fits the business rather than blocking everything else. IOMETE supports query federation across operational systems and object storage as one SQL surface."
+    "question": "Is there a free version of Cloudera?",
+    "answer": "No current free edition of Cloudera exists for production use. Since January 31, 2021, Cloudera software, including legacy CDH and HDP, requires a valid subscription to download, and Cloudera Express is discontinued. Cloudera offers a time-limited trial. By comparison, IOMETE offers a 60-day free trial with no vCPU cap that runs in your own network.",
+    "answerContent": "No current free edition of Cloudera exists for production use. Since January 31, 2021, Cloudera software, including legacy CDH and HDP, requires a valid subscription to download, and Cloudera Express is discontinued. Cloudera offers a time-limited trial. By comparison, IOMETE offers a 60-day free trial with no vCPU cap that runs in your own network."
   },
   {
-    question: "What is data sovereignty for a data platform?",
-    answer: "For a data platform, sovereignty is about where the data and its processing actually live and who controls that environment — not where the vendor is incorporated. A platform delivers sovereignty when the data stays within the customer's security perimeter, the platform isn't locked to a single cloud or region, and the data is stored in open formats the customer owns. These are properties of the architecture. IOMETE is built so those conditions hold by default."
+    "question": "How long is CDP 7.1.9 supported?",
+    "answer": "CDP Private Cloud Base 7.1.9 is supported until October 2028, per Cloudera's support lifecycle policy. The 7.3 line from 7.3.2 onward is supported until March 2032, and 7.3.1 until December 2026. Teams that evaluate a different platform before that date often run it side by side, as IOMETE allows by deploying next to the existing cluster.",
+    "answerContent": "CDP Private Cloud Base 7.1.9 is supported until October 2028, per Cloudera's support lifecycle policy. The 7.3 line from 7.3.2 onward is supported until March 2032, and 7.3.1 until December 2026. Teams that evaluate a different platform before that date often run it side by side, as IOMETE allows by deploying next to the existing cluster."
   },
   {
-    question: "How is the cost of a self-hosted lakehouse structured?",
-    answer: "A self-hosted lakehouse generally ties cost to the infrastructure the customer already operates. Because storage and compute are decoupled, each can scale independently, so compute cost tracks when workloads actually run rather than requiring provisioning for peak continuously. The most reliable way to compare total cost across any set of options is to model it against your own workloads. IOMETE's pricing is based on the infrastructure the customer runs."
-  },
-  {
-    question: "Does IOMETE run on Red Hat OpenShift?",
-    answer: "Yes. IOMETE runs on standard Kubernetes and on Red Hat OpenShift, and provides a Red Hat OpenShift Certified Operator. For organizations that have standardized on OpenShift, this means IOMETE deploys as a first-class workload on existing infrastructure rather than requiring a separate platform to operate and secure."
+    "question": "Can a data lakehouse run on-premises?",
+    "answer": "Yes. A lakehouse built on open table formats can run in your own data center, a private cloud, or an air-gapped network, using the same storage and query model as in the cloud. This keeps regulated data inside your own perimeter. IOMETE is self-hosted: it deploys onto your Kubernetes or OpenShift clusters with no vendor-operated control plane.",
+    "answerContent": "Yes. A lakehouse built on open table formats can run in your own data center, a private cloud, or an air-gapped network, using the same storage and query model as in the cloud. This keeps regulated data inside your own perimeter. IOMETE is self-hosted: it deploys onto your Kubernetes or OpenShift clusters with no vendor-operated control plane."
   }
 ]} />
 
 ---
 
-*Cloudera and Impala are trademarks of Cloudera, Inc. Red Hat and OpenShift are trademarks of Red Hat, Inc. Apache, Apache Hadoop, Apache Iceberg, Apache Spark, and Apache Flink are trademarks of the Apache Software Foundation. All other marks are the property of their respective owners. References here are for identification purposes only and do not imply endorsement or affiliation.*
+*Cloudera and Impala are trademarks of Cloudera, Inc. Red Hat and OpenShift are trademarks of Red Hat, Inc. Apache, Apache Hadoop, Apache Hive, Apache Ozone, Apache Iceberg, Apache Spark, and Apache Airflow are trademarks of the Apache Software Foundation. All other marks are the property of their respective owners. References here are for identification purposes only and do not imply endorsement or affiliation.*
