@@ -2203,10 +2203,10 @@
     "@rollup/plugin-babel" "^5.3.0"
     clsx "^1.1.1"
 
-"@isaacs/nonrecursive-glob-match@^1.1.10":
-  version "1.1.10"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.10.tgz#b3087b177b0e6530bdfc550cd26a56e1ed18d338"
-  integrity sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==
+"@isaacs/nonrecursive-glob-match@^1.1.13":
+  version "1.1.13"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz#ad11b1bca9c5c8b7d7e452258bf4be15a8f50f43"
+  integrity sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==
 
 "@jest/schemas@^29.6.3":
   version "29.6.3"
@@ -7202,12 +7202,12 @@ minimalistic-assert@^1.0.0:
   resolved "https://registry.yarnpkg.com/minimalistic-assert/-/minimalistic-assert-1.0.1.tgz#2e194de044626d4a10e7f7fbc00ce73e83e4d5c7"
   integrity sha512-UtJcAD4yEaGtjPezWuO9wC4nwUnVH/8/Im3yEHQP4b67cXlD/Qr9hdITCU1xDbSEXg2XKNaP8jsReV7vQd00/A==
 
-minimatch@3.1.5, minimatch@^11.0.21, minimatch@^11.0.8:
-  version "11.0.22"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.22.tgz#eef35019c2e2b3b780b7086ff562538de56e56d0"
-  integrity sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==
+minimatch@3.1.5, minimatch@^11.0.22, minimatch@^11.0.8:
+  version "11.0.26"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.26.tgz#b9ffcffaee8197ddebf81e373555d9e61acb4ac7"
+  integrity sha512-WI2868MTC3bkfoY/6xWsokxhcQe6vELiVHGqdC2u2d1trdIbSk3+fX9gVBkY84RXBP1zVntpcqySanCH9LzhJA==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.10"
+    "@isaacs/nonrecursive-glob-match" "^1.1.13"
     brace-expansion "^5.1.6"
 
 minimist@^1.2.0:
