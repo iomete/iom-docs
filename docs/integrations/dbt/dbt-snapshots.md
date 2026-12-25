@@ -52,11 +52,13 @@ ALTER TABLE my_schema.orders_snapshot SET TBLPROPERTIES (
 
 ## Adding or Removing a Column
 
-When you remove a column from the snapshot query, the table keeps the column and its history, and new rows get `NULL` in it. If `check_cols` lists the column, remove it there as well. Otherwise, the run fails.
+dbt updates the snapshot table when the columns of your snapshot query change:
 
-When you add a column to the query, dbt adds it to the table. If the snapshot uses the `check` strategy and compares the new column, every row gets a new version on the next run. That run can fail if the snapshot also sets `updated_at` and its values have not changed since the last run.
-
-By default, changing only the case of a column name does not add a column. See [Column Name Case Sensitivity](./dbt-configuration-reference.md#column-name-case-sensitivity).
+| Change to the query | What happens to the table | What to check |
+| --- | --- | --- |
+| Remove a column | The table keeps the column and its history. New rows get `NULL` in it. | If `check_cols` lists the column, remove it there as well. Otherwise, the run fails. |
+| Add a column | dbt adds the column to the table. | If the snapshot uses the `check` strategy and compares the new column, every row gets a new version on the next run. That run can fail if the snapshot also sets `updated_at` and its values have not changed since the last run. |
+| Change only the case of a column name | By default, no column is added. | See [Column Name Case Sensitivity](./dbt-configuration-reference.md#column-name-case-sensitivity). |
 
 ## Changing the `hard_deletes` Setting
 

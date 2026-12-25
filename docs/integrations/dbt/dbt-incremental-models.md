@@ -189,9 +189,11 @@ If two runs of a SQL incremental model do overlap, each one stages its new rows 
 - **Both build the table**, on a first run or with `--full-refresh`: One run's table replaces the other's, and both can report success.
 
 :::caution
-Python incremental models do not stage their rows separately. The same is true for SQL incremental models and snapshots in dbt-iomete versions before 1.12.1. When two of these runs overlap, one can write the other's rows, lose its own, and still report success.
+In the following cases, runs do not keep their staged rows separate. If they overlap, one run can write the other's rows, lose its own, and still report success:
 
-This risk also applies to a compute cluster that sets `spark.sql.hive.thriftServer.singleSession` to `true` (the default is `false`), because all connections then share their temporary views.
+- Python incremental models
+- SQL incremental models and snapshots in dbt-iomete versions before 1.12.1
+- Compute clusters that set `spark.sql.hive.thriftServer.singleSession` to `true` (the default is `false`), because all connections then share their temporary views
 :::
 
 ### Python Models
@@ -252,9 +254,10 @@ None of the `on_schema_change` behaviors backfill old records with values for ne
 :::
 
 :::tip Default Behavior
-With `on_schema_change: ignore`, the default, dbt never changes the table's columns.
+With `on_schema_change: ignore`, the default, dbt never changes the table's columns:
 
-If you add a column to your incremental model, it does not appear in the target table. If you remove or rename a column, the run fails before it changes any rows, and the error message names the missing columns. This applies to every strategy. In dbt-iomete 1.7.9 through 1.12.0, these runs usually succeeded, with `NULL` written to the missing columns for new rows.
+- **You add a column to the model**: The column does not appear in the target table.
+- **You remove or rename a column in the model**: The run fails before it changes any rows, and the error message names the missing columns. This applies to every strategy. In dbt-iomete 1.7.9 through 1.12.0, these runs usually succeeded, with `NULL` written to the missing columns for new rows.
 
 When the model logic changes, run a full-refresh on the incremental model and any downstream models, or choose one of the options below.
 :::
@@ -270,19 +273,25 @@ When an incremental model no longer returns a column that its table has, decide 
 | Rename the column and keep its data | Rename it in the table first with [`ALTER TABLE ... RENAME COLUMN`](../../reference/iceberg-tables/ddl.mdx#alter-table--rename-column), then run the model. |
 | Rebuild the table with the new columns | Run the model with `--full-refresh`. Rows that the source no longer has are lost. |
 
-With `append_new_columns`, rows that `insert_overwrite` or `delete+insert` replaces also lose their previous value in the missing column. If you need those values, keep returning the column from the model.
+Before you choose, consider the following:
 
-dbt cannot tell a renamed column from a removed column and a new one. If you rename a column only in the model and use `sync_all_columns`, dbt therefore drops the old column with its data and adds an empty one.
+- **Replaced rows**: With `append_new_columns`, rows that `insert_overwrite` or `delete+insert` replaces also lose their previous value in the missing column. If you need those values, keep returning the column from the model.
+- **Renamed columns**: dbt cannot tell a renamed column from a removed column and a new one. If you rename a column only in the model and use `sync_all_columns`, dbt drops the old column with its data and adds an empty one.
 
 #### Changing Types and Dropping Columns
 
-With `sync_all_columns`, dbt also changes column types to match the model. Iceberg allows only some type changes, such as `int` to `bigint`, `float` to `double`, or a larger `decimal` precision. Any other change, such as `int` to `string`, fails the run with Iceberg's error.
+With `sync_all_columns`, dbt updates the table to match the model in this order:
 
-To make a change that Iceberg refuses, run the model with `--full-refresh`. To keep the current type instead, cast the column to that type in the model.
+1. Changes column types.
+2. Adds new columns.
+3. Drops removed columns.
 
-dbt changes types before it adds or drops columns, so a refused change leaves the columns as they were. On Spark 4, all type changes of a run apply together or not at all. On Spark 3.5, each type change runs on its own, so changes made before the refused one stay in place.
+Iceberg allows only some type changes, such as `int` to `bigint`, `float` to `double`, or a larger `decimal` precision. It also refuses to drop a column that the table's partitioning, sort order, or identifier fields use. If Iceberg refuses a change, the run fails with Iceberg's error:
 
-dbt drops removed columns last. Iceberg refuses to drop a column that the table's partitioning, sort order, or identifier fields use. In this case, the run fails after the type changes and new columns are applied, and every rerun fails the same way. To resolve this, keep the column in the model, or first remove it from the table's partitioning, sort order, or identifier fields.
+| Refused change | State of the table | How to resolve it |
+| --- | --- | --- |
+| Changing a type, such as `int` to `string` | No columns are added or dropped. On Spark 4, no types change either. On Spark 3.5, type changes made before the refused one stay in place. | To make the change, run the model with `--full-refresh`. To keep the current type, cast the column to that type in the model. |
+| Dropping a column that the partitioning, sort order, or identifier fields use | Type changes and new columns are already applied. Every rerun fails the same way. | Keep the column in the model, or first remove it from the table's partitioning, sort order, or identifier fields. |
 
 If your project overrides how column types change, override both `alter_column_type`, which dbt uses for a single change, and `alter_column_types`, which it uses for several changes on Spark 4.
 

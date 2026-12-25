@@ -63,11 +63,11 @@ Use `server_side_parameters` to apply Spark settings to every dbt session. The e
         spark.sql.shuffle.partitions: "200"
 ```
 
-Only settings that Spark allows per session work here. Any other setting, such as `spark.driver.memory`, causes the connection to fail with Spark's error message, so configure it on the compute cluster instead.
+The following limits apply:
 
-Python models run in their own Spark job and do not use these settings. To configure Spark for a Python model, use `spark_job_overrides` in [Python Model Settings](#python-model-settings).
-
-If the compute cluster sets `spark.sql.hive.thriftServer.singleSession` to `true` (the default is `false`), all connections share one Spark session. The settings in your profile, and the dbt-iomete default described below, then also apply to every other client of that compute cluster. In this case, run dbt on a separate compute cluster.
+- **Settings that Spark does not allow per session**, such as `spark.driver.memory`: The connection fails with Spark's error message. Configure these settings on the compute cluster instead.
+- **Python models**: They run in their own Spark job and do not use these settings. Use `spark_job_overrides` in [Python Model Settings](#python-model-settings) instead.
+- **Shared Spark sessions**: If the compute cluster sets `spark.sql.hive.thriftServer.singleSession` to `true` (the default is `false`), all connections share one Spark session. The settings in your profile, and the dbt-iomete default described below, then also apply to every other client of that compute cluster. In this case, run dbt on a separate compute cluster.
 
 #### Collecting Query Results
 
@@ -84,7 +84,9 @@ With the setting turned on, runtime errors raised by `SELECT` statements in hook
 
 ### Connection Retries and Timeouts
 
-`connect_retries` applies while dbt opens a connection. Whether dbt tries again depends on the problem:
+If dbt cannot open a connection, it tries again up to `connect_retries` times and waits `connect_timeout` seconds between attempts. By default, `connect_retries` is `0`, so dbt does not retry.
+
+dbt retries only some errors:
 
 | Problem | Retried |
 | --- | --- |
@@ -92,16 +94,15 @@ With the setting turned on, runtime errors raised by `SELECT` statements in hook
 | The compute cluster does not answer | Yes |
 | The login was rejected (HTTP 401 or 403), the compute cluster was not found (HTTP 404), or any other HTTP error | No |
 | Most other errors, such as a hostname that cannot be resolved | Only with `retry_all: true` |
-
-If the compute cluster has accepted the connection and a later step of connecting fails, dbt does not retry, because another attempt could leave extra sessions open.
+| Any error after the compute cluster has accepted the connection | No, because another attempt could leave extra sessions open |
 
 In versions before 1.12.1, dbt never retried an HTTP error, so a run failed immediately if the compute cluster was still starting.
 
 `request_timeout` and `fetch_timeout` prevent dbt from waiting indefinitely when the compute cluster stops responding, for example after a network drop. If a timeout is reached during a query, the model fails with an error that names the setting to increase.
 
-Neither timeout limits how long a query can run. dbt starts each query in the background and checks on it until it finishes, so each request normally gets an answer within seconds. Both timeouts count only the time without any data, so an answer that is still arriving is never cut off.
-
-`fetch_timeout` has a higher default because, with `spark.sql.thriftServer.incrementalCollect` turned on, Spark runs a `SELECT` while dbt fetches its results. A single fetch can then take as long as the whole query.
+- **Long queries are not affected**: dbt starts each query in the background and checks on it until it finishes, so each request normally gets an answer within seconds.
+- **Only time without any data counts**: An answer that is still arriving is never cut off.
+- **`fetch_timeout` has a higher default**: With `spark.sql.thriftServer.incrementalCollect` turned on, Spark runs a `SELECT` while dbt fetches its results, so a single fetch can take as long as the whole query.
 
 ## Column Name Case Sensitivity
 
@@ -123,7 +124,13 @@ dbt then handles a change of case like any other rename. For example, when the t
 | `on_schema_change: sync_all_columns` | `AMOUNT` is added, and `amount` is dropped with its data. |
 | Snapshots | `AMOUNT` is added. `amount` stays, with `NULL` for new rows. |
 
-With `true`, names in `check_cols`, `merge_update_columns`, and a seed's `column_types` must also use the exact case of the column. In `check_cols` and `merge_update_columns`, a name in the wrong case fails the run. In `column_types`, dbt shows a warning and ignores the name, so a value such as `00123` can load as `123`. `merge_exclude_columns` always ignores case.
+With `true`, also write column names in your dbt configuration in the exact case of the column. The result of a different case depends on the setting:
+
+| Setting | If the case is different |
+| --- | --- |
+| `check_cols` and `merge_update_columns` | The run fails. |
+| `column_types` for seeds | dbt shows a warning and ignores the name, so a value such as `00123` can load as `123`. |
+| `merge_exclude_columns` | No effect, because this setting always ignores case. |
 
 ### Changing Case Sensitivity on an Existing Project
 
