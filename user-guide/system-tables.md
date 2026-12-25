@@ -2,7 +2,7 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 12/24/2026
+  date: 12/25/2026
   author: Vugar Dadalov
 ---
 
@@ -29,7 +29,7 @@ A new install from 4.2.0 starts with two policies:
 
 So on a new install, only the admin user can read the system tables at first. To let auditors, a dashboard or a report read them, add a policy for their users.
 
-An upgraded install keeps the policies it had. Before 4.2.0, the `default` policy covers every database in `spark_catalog`, so every user can read, change and drop these tables. To limit them, narrow your `default` policy to the databases your users need, and add a policy for the users who need the system tables.
+An upgraded install keeps the policies it had. Before 4.2.0, the `default` policy covers every database in `spark_catalog`, so every user can read, change and drop these tables. To limit them, first give the **Run as user** of every job a policy for the databases it writes to, since a job that loses access to its tables fails or skips data. Then narrow your `default` policy to the databases your users need, and add a policy for the users who need the system tables.
 
 The platform also keeps these archives in `iomete_system_db`, and the same applies to them:
 
@@ -39,7 +39,7 @@ The platform also keeps these archives in `iomete_system_db`, and the same appli
 | `activity_monitoring_spark_jobs` | Spark job run history, with each run's configuration. |
 | `maintenance_evaluation_runs`, `maintenance_execution_runs`, `maintenance_sql_runs` | [Table Maintenance](./table-maintenance/deployment.md#archival-configuration) run history. |
 
-Marketplace jobs write their own tables in `iomete_system_db` as their **Run as user**. On a new install, give that user a policy for `spark_catalog.iomete_system_db`, or the jobs can't record their results.
+Marketplace jobs write their own tables in `iomete_system_db` as their **Run as user**. On a new install, or once you narrow `default` on an upgraded one, give that user a policy for `spark_catalog.iomete_system_db`, or the jobs can't record their results.
 
 Table maintenance doesn't run on the system tables or the archives above. IOMETE keeps them compacted and expires their snapshots itself.
 
@@ -270,7 +270,7 @@ The `query_archive` table keeps the long-term history of queries run from the SQ
 :::note Enablement
 Unlike the other system tables, `sqlEditorV2` is a rollout flag you set in the admin panel under **Administration → Feature Flags**, not in your Helm values.
 
-The SQL Editor itself works with or without this table — only archival needs it. Until the table exists, the hourly archival job fails and logs an error, and queries stay in the platform database rather than being lost. They are archived on the next run after it is created.
+The SQL Editor itself works with or without this table — only archival needs it. Before 4.2.0, until you create the table, the hourly archival job fails and logs an error, and queries stay in the platform database rather than being lost. They are archived on the next run after you create it.
 :::
 
 ```sql
