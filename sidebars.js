@@ -115,6 +115,7 @@ const sidebars = {
         "integrations/dbt/dbt-materializations",
         "integrations/dbt/dbt-incremental-models",
         "integrations/dbt/dbt-incremental-models-by-examples",
+        "integrations/dbt/dbt-snapshots",
       ],
     },
     {

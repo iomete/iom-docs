@@ -3,7 +3,7 @@ title: Getting started with DBT
 sidebar_label: Getting Started
 description: Learn how to set up the dbt-iomete adapter, connect to your IOMETE lakehouse, and run your first dbt transformation.
 last_update:
-  date: 12/22/2026
+  date: 12/25/2026
   author: Abhishek Pathania
 ---
 
@@ -22,7 +22,7 @@ This guide walks you through your first dbt project on IOMETE.
 Before you start, make sure you have:
 
 - A running IOMETE compute cluster (see [Compute Clusters](/user-guide/compute-clusters/overview) for setup details). A driver with 4 GiB of memory is enough to start with, and [Compute Sizing](./dbt-configuration-reference.md#compute-sizing) explains when to go larger.
-- Python 3.10–3.12.
+- Python 3.10–3.14.
 
 ## Setting Up Sample Data
 
@@ -237,7 +237,8 @@ This time the result is an Iceberg table instead of a view:
 You now have a working dbt project on IOMETE. From here:
 
 - Use the [configuration reference](./dbt-configuration-reference.md) for connection, model, and Python model settings.
-- Explore [dbt-iomete materializations](./dbt-materializations.md) for `table`, `view`, `incremental`, and snapshots.
+- Explore [dbt-iomete materializations](./dbt-materializations.md) for `table`, `view`, and `incremental`.
 - Learn about [incremental models](./dbt-incremental-models.md) to handle large datasets efficiently.
 - See [incremental models by example](./dbt-incremental-models-by-examples.md) for hands-on patterns.
+- Set up [snapshots](./dbt-snapshots.md) to keep a history of how rows change.
 - Check [integration release notes](../../deployment/on-prem/release-notes/integrations.md) before upgrading the adapter.
