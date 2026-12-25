@@ -3,7 +3,7 @@ title: Supported Releases
 sidebar_label: Supported Releases
 description: Which IOMETE releases are supported, and when their support ends.
 last_update:
-  date: 12/18/2026
+  date: 12/25/2026
   author: Maksym Kryvchun
 ---
 
@@ -20,10 +20,7 @@ If you don't upgrade to every release, install an STS release, and move to a new
 | Release | Released | End of support |
 | --- | --- | --- |
 | 4.1.0 (STS) | November 30, 2026 | February 28, 2027 |
-| 4.0.x and 3.19.x | Earlier | February 28, 2027 |
 
 {/* supported-releases:end */}
-
-The 4.0.x and 3.19.x lines are an exception while the policy starts. They are supported until the same date as 4.1.0.
 
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.
