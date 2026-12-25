@@ -3,7 +3,7 @@ title: Integration Release Notes
 sidebar_label: Integrations
 description: Release notes for IOMETE integrations, including dbt-iomete, the IOMETE Airflow Plugin, the IOMETE Tableau connector, the IOMETE Power BI connector, and the Arrow Flight SQL ODBC and JDBC drivers.
 last_update:
-  date: 12/24/2026
+  date: 12/25/2026
   author: Abhishek Pathania
 ---
 
@@ -15,7 +15,7 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 
 | Integration | Package | Version | Compatibility | Guide | Source |
 | --- | --- | --- | --- | --- | --- |
-| dbt | [`dbt-iomete`](https://pypi.org/project/dbt-iomete/) | 1.12.0 | dbt Core 1.12.x; Python 3.10–3.12 | [Open](../../../integrations/dbt/getting-started-with-iomete-dbt.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/dbt-iomete) |
+| dbt | [`dbt-iomete`](https://pypi.org/project/dbt-iomete/) | 1.12.1 | dbt Core 1.12.x; Python 3.10–3.14 | [Open](../../../integrations/dbt/getting-started-with-iomete-dbt.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/dbt-iomete) |
 | Airflow | [`iomete-airflow-plugin`](https://pypi.org/project/iomete-airflow-plugin/) | 4.0.1 | Airflow `>=3.3.0,<4.0.0`; Python 3.11–3.13 | [Open](../../../integrations/airflow/getting-started.mdx) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/iomete-airflow-plugin) |
 | Tableau | [`tableau-connector`](https://github.com/iomete/iomete-integrations/releases?q=tableau-connector) | 0.1.0 | Tableau Desktop and Server 2024.2 and later | [Open](../../../integrations/bi/tableau/arrow-flight.md) | [GitHub](https://github.com/iomete/iomete-integrations/tree/main/tableau-connector) |
 | Power BI and Arrow Flight SQL ODBC | [`iomete-odbc-connector`](https://github.com/iomete/iomete-artifacts) | 24.0.0-iomete.3 | Power BI Desktop and on-premises data gateway on Windows x64 | [Open](../../../integrations/bi/power-bi/arrow-flight.md) | Closed source |
@@ -24,6 +24,71 @@ IOMETE integrations and drivers are released independently from the IOMETE platf
 ---
 
 ## Recent Releases
+
+<Release name="dbt-iomete" version="1.12.1" date="December 25, 2026">
+  <BreakingChanges>
+    - **Schema validation for incremental models**: When using the default `on_schema_change: ignore` configuration, incremental runs now fail if the model no longer includes columns present in the target table. The error message identifies the missing columns. Previously, these runs typically succeeded, with `NULL` written to the missing columns for new rows.
+
+      To retain existing columns and populate them with `NULL` for new rows, use `on_schema_change: append_new_columns`. This configuration also adds new model columns to the target table. For rows replaced using `insert_overwrite` or `delete+insert`, previous values in the missing columns are also lost. For the other options, see [Removing or Renaming a Column](../../../integrations/dbt/dbt-incremental-models.md#removing-or-renaming-a-column).
+
+    - **Spark session settings in the dbt profile**: Spark settings listed under `server_side_parameters` in your profile now apply to every dbt session. Previously, dbt-iomete accepted these settings but never sent them to Spark. Review every value before you upgrade, because settings that had no effect until now become active:
+
+      - If your profile sets `spark.sql.caseSensitive` to `true`, the next run can drop columns with their data or add duplicate rows wherever a model's column names differ from its table's only by case. To avoid this, remove the setting before you upgrade, or first follow [Changing Case Sensitivity on an Existing Project](../../../integrations/dbt/dbt-configuration-reference.md#changing-case-sensitivity-on-an-existing-project).
+      - If your profile includes a setting that Spark does not allow per session, such as `spark.driver.memory`, the connection now fails. Move that setting to the compute cluster.
+
+    - **Error propagation in model hooks**: Runtime errors raised by `SELECT` statements in pre-hooks or post-hooks, such as `select raise_error('...')`, now cause the model to fail. Previously, these errors were silently ignored. Review any affected hooks and resolve the underlying errors, or remove the hooks if they are no longer needed.
+
+    - **Collection of query results**: To detect errors in hooks, dbt now turns off `spark.sql.thriftServer.incrementalCollect` for its sessions, so the driver collects each query result at once. As a result, a macro that fetches a very large result with `run_query` can now reach the `spark.driver.maxResultSize` limit. To turn the setting back on, see [Spark Session Settings](../../../integrations/dbt/dbt-configuration-reference.md#spark-session-settings).
+
+    - **Request timeouts**: Runs now fail if the compute cluster does not answer a request within 120 seconds, or within 3600 seconds while dbt fetches query results. Previously, dbt could wait indefinitely. Queries can still run longer than these limits.
+
+      To allow more time, increase the new `request_timeout` or `fetch_timeout` profile setting. See [Connection Retries and Timeouts](../../../integrations/dbt/dbt-configuration-reference.md#connection-retries-and-timeouts).
+
+    - **Custom macro compatibility**: The `provider`, `is_iceberg`, `table_fields`, and `describe_table_rows` attributes are no longer available on relations, and macros that read them now see them as undefined. Update these macros to use `adapter.get_provider(relation)` for the table format and `adapter.get_columns_in_relation(relation)` for the columns.
+
+      If your project overrides `alter_column_type`, override `alter_column_types` as well, because dbt uses it to apply several type changes at once on Spark 4.
+
+    - **Column type matching for seeds**: Names in a seed's `column_types` now match the CSV header even when the case differs. Previously, dbt ignored such a name, so a value like `00123` could load as `123`.
+
+      The next `dbt seed` may therefore change a column's type. It may also fail if a value does not fit the type, and by then the old table has already been dropped. Before you upgrade production, check `column_types` in your seeds and run `dbt seed` against a development schema. If two names differ from the same CSV column only by case, the seed now fails. Keep only one of them.
+
+    - **Column selection for `merge` updates**: If `merge_update_columns` or `merge_exclude_columns` leaves no column to update, existing rows now stay as they are. Previously, `merge` overwrote every column. If a model relied on this, for example because of a typo in a column name, correct the list so that `merge` updates the columns you expect.
+
+    - **Data protection when table metadata is unavailable**: Runs now fail with an error if dbt cannot read the details of an existing table, for example after a dropped connection. Previously, when this happened at the start of a run, dbt could rebuild an incremental model or snapshot from scratch, lose its data, and still report success. If a model fails for this reason, rerun it. In addition, `sync_all_columns` no longer drops every column when dbt cannot read the model's columns.
+
+    - **Data protection in overlapping runs**: Overlapping runs of the same SQL incremental model or snapshot no longer merge each other's data. Previously, this could happen silently, and a run could report success after losing rows. If two runs write the table at once, one may now fail with an Iceberg commit conflict. In this case, rerun the failed model.
+
+      Python incremental models are not covered by this change, and some overlapping runs can still leave duplicate rows. Continue to schedule runs of the same model one after another. See [Overlapping Runs of the Same Model](../../../integrations/dbt/dbt-incremental-models.md#overlapping-runs-of-the-same-model).
+
+    - **Dependency requirements**: dbt-iomete now requires `dbt-adapters>=1.25.0,<2.0`, `sentry-sdk==2.78.0`, and `iomete-sdk==3.2.0`. If you install from a lock or constraints file, regenerate it when you upgrade. Otherwise, pip reports a dependency conflict.
+
+    - **Upgrades from version 1.8.x**: If you upgrade from 1.8.x, the breaking changes of [version 1.12.0](#dbt-iomete-v1.12.0) also apply.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Python 3.13 and 3.14 support**: Added support for Python 3.13 and 3.14. The supported range is now Python 3.10–3.14.
+  </NewFeatures>
+
+  <Improvements>
+    - **Run performance**: Made runs faster by keeping the connection to the compute cluster open between requests. The improvement is largest when dbt runs far from the lakehouse. Snapshots also skip an unnecessary schema check.
+    - **Startup of large projects**: Reduced the time and driver load needed to start a run. dbt now reads only table names at the start, instead of opening a Spark session for every table, which could overload the driver. The `list_relations_threads` profile setting is no longer needed. dbt ignores it, so you can remove it from your profile.
+    - **Connection error messages**: Improved connection errors to name the cause, such as a rejected login, a compute cluster that was not found, or one that is still starting. Previously, they always asked you to check the credentials.
+    - **Connection retries**: Extended `connect_retries` to cover a compute cluster that is still starting or does not answer.
+  </Improvements>
+
+  <BugFixes>
+    - **Column renames that change only the case**: Fixed incremental models failing, writing `NULL`, or losing a column's data after a rename such as `amount` to `AMOUNT`. The column now keeps its data and continues to receive values. See [Column Name Case Sensitivity](../../../integrations/dbt/dbt-configuration-reference.md#column-name-case-sensitivity).
+    - **Change detection in snapshots**: Fixed snapshots adding a new version of every row on every run when a `check_cols` name differed from the table's column only by case. Versions that were already added by mistake stay in the table. Review them before you delete any, because the newest one may be the row's current version.
+    - **Column and configuration changes in snapshots**: Fixed snapshots failing after you remove a column from the query or rename it only by case, after you change `hard_deletes` from `new_record` to another value, and when a custom `dbt_is_deleted` name contains a capital letter. Also fixed the error `macro 'dbt_macro__create_schema' takes not more than 1 argument(s)`. See [dbt Snapshots](../../../integrations/dbt/dbt-snapshots.md).
+    - **Cleanup after failed snapshots**: Fixed failed snapshots leaving a `<snapshot>__dbt_tmp` view in the target schema. The upgrade does not remove views left by earlier versions, so drop them manually.
+    - **Column type changes with `sync_all_columns`**: Fixed tables being left with only part of the schema changes when Iceberg refuses a type change, such as `int` to `string`. Type changes now run first, so a refused change leaves the columns as they were. On Spark 3.5, type changes made before the refused one stay in place. See [Changing Types and Dropping Columns](../../../integrations/dbt/dbt-incremental-models.md#changing-types-and-dropping-columns).
+    - **Column names that need quoting**: Fixed `append_new_columns` and `sync_all_columns` failing on column names such as `order` or `line total`.
+    - **Descriptions of missing columns**: Fixed runs failing after the data was written when the YAML describes a column that the table does not have. dbt now skips the description and shows a warning.
+    - **Error messages for lost connections**: Fixed an empty error message when the connection was lost while a query ran, for example because the driver restarted or ran out of memory.
+    - **Run cancellation**: Fixed a statement that could still be sent after you pressed Ctrl+C in a `--single-threaded` run.
+    - **Documentation generation**: Fixed `dbt docs generate` failing with `Catalog <name> does not support views`. If the command cannot read a table, it now leaves out that table's columns and shows a warning.
+  </BugFixes>
+</Release>
 
 <Release name="Arrow Flight SQL JDBC Driver" version="19.0.0-iomete.12" date="December 24, 2026">
   <BugFixes>

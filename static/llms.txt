@@ -116,9 +116,13 @@ IOMETE is a data lakehouse platform. It combines the storage scalability of a da
 
 - [dbt Materializations on IOMETE](https://iomete.com/resources/integrations/dbt/dbt-materializations): Three materialization types: View (default, no storage), Table (full rebuild each run), Incremental (only transform new/changed rows). Configure globally in `dbt_project.yml` or per-model with `{{ config(materialized='table') }}`. Incremental models require Iceberg as file_format (default).
 
-- [dbt Incremental Models](https://iomete.com/resources/integrations/dbt/dbt-incremental-models): IOMETE executes dbt incremental models using Iceberg's `MERGE INTO` for upserts. `unique_key`: use a list for compound keys. `is_incremental()` macro filters rows on incremental runs. `on_schema_change` controls behavior when source schema changes. Use `--full-refresh` flag to rebuild from scratch.
+- [dbt Configuration Reference](https://iomete.com/resources/integrations/dbt/dbt-configuration-reference): Every dbt-iomete profile, model, incremental, and Python model setting with its default and first supported version. Covers connection retries and timeouts, `server_side_parameters` for Spark session settings, compute sizing, and column name case sensitivity (`amount` and `AMOUNT` are the same column unless `spark.sql.caseSensitive` is `true`).
 
-- [dbt Incremental Models by Examples](https://iomete.com/resources/integrations/dbt/dbt-incremental-models-by-examples): Concrete before/after examples of all four `on_schema_change` strategies: `ignore` (new columns not added), `append_new_columns` (new columns added, old kept), `sync_all_columns` (adds new, removes dropped), `fail` (raises error on schema change).
+- [dbt Snapshots on IOMETE](https://iomete.com/resources/integrations/dbt/dbt-snapshots): Snapshot tables are Iceberg tables. Every `dbt snapshot` run commits an Iceberg table snapshot, so enable Table Maintenance for them. Also covers adding or removing a column and changing `hard_deletes`.
+
+- [dbt Incremental Models](https://iomete.com/resources/integrations/dbt/dbt-incremental-models): IOMETE executes dbt incremental models using Iceberg's `MERGE INTO` for upserts. `unique_key`: use a list for compound keys. `is_incremental()` macro filters rows on incremental runs. `on_schema_change` controls behavior when the model's columns change; with the default, `ignore`, a run fails if the model no longer returns a column that the table has. Use `--full-refresh` flag to rebuild from scratch.
+
+- [dbt Incremental Models by Examples](https://iomete.com/resources/integrations/dbt/dbt-incremental-models-by-examples): Concrete before/after examples of all four `on_schema_change` strategies: `ignore` (new columns not added, run fails if a column is removed), `append_new_columns` (new columns added, old kept), `sync_all_columns` (adds new, removes dropped, changes types where Iceberg allows it), `fail` (raises error on schema change).
 
 ---
 

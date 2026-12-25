@@ -4,7 +4,7 @@ title_meta: "dbt Incremental Models: How They Work and When to Use Them"
 sidebar_label: Incremental Models
 description: "What dbt incremental models are, how is_incremental() and unique_key work, and how to choose a strategy, with examples on Apache Spark and Iceberg."
 last_update:
-  date: 10/01/2026
+  date: 12/25/2026
   author: Abhishek Pathania
 ---
 
@@ -176,7 +176,23 @@ Your model's SQL must stay valid whether `is_incremental()` evaluates to `True` 
 
 A quick note on what IOMETE does once dbt hands off the SQL. Incremental models are supported on Iceberg tables, the platform's default table format. If you explicitly set `file_format` to anything other than `iceberg` (for example, `file_format = 'parquet'`), the incremental build won't work.
 
-Iceberg's ACID transaction management runs the incremental write as a single unit of work, so a partial update can't leave the table in a broken state.
+Iceberg's ACID transaction management runs each write as a single unit of work, so a partial update can't leave the table in a broken state. The `delete+insert` strategy is an exception, because it runs two writes. See [Using `delete+insert`](#using-deleteinsert).
+
+### Overlapping Runs of the Same Model
+
+Schedule runs of the same model so that one finishes before the next starts, because overlapping runs can fail, leave duplicate rows, or replace each other's table.
+
+If two runs of a SQL incremental model do overlap, each one stages its new rows in a temporary view that only its own session can see, so neither run picks up the other's rows. The outcome then depends on what the runs do:
+
+- **Both update the same rows**: One of them may fail with an Iceberg commit conflict. In this case, rerun the failed model.
+- **Both insert the same rows** with `append`, `delete+insert`, or `merge` without a `unique_key`: Both can succeed and leave duplicate rows.
+- **Both build the table**, on a first run or with `--full-refresh`: One run's table replaces the other's, and both can report success.
+
+:::caution
+Python incremental models do not stage their rows separately. The same is true for SQL incremental models and snapshots in dbt-iomete versions before 1.12.1. When two of these runs overlap, one can write the other's rows, lose its own, and still report success.
+
+This risk also applies to a compute cluster that sets `spark.sql.hive.thriftServer.singleSession` to `true` (the default is `false`), because all connections then share their temporary views.
+:::
 
 ### Python Models
 
@@ -197,7 +213,7 @@ def model(dbt, session):
 
 ### What If the Columns of My Incremental Model Change?
 
-Schema drift is the most common reason teams end up running `--full-refresh` more often than they'd like. The optional `on_schema_change` parameter lets dbt keep going when columns are added or removed, so full refreshes become rarer.
+Schema drift is the most common reason teams end up running `--full-refresh` more often than they'd like. The optional `on_schema_change` parameter lets dbt keep going when columns are added or removed, so full refreshes become rarer. By default, a change of case only, such as `amount` to `AMOUNT`, does not count as a column change. See [Column Name Case Sensitivity](./dbt-configuration-reference.md#column-name-case-sensitivity).
 
 Configure `on_schema_change` in one of two places.
 
@@ -228,20 +244,47 @@ The supported values are:
 
 - `ignore`: Default behavior (see below).
 - `fail`: Raises an error when source and target schemas diverge.
-- `append_new_columns`: Adds new columns to the existing table. It does _not_ remove columns that are absent from the new data.
-- `sync_all_columns`: Adds new columns and removes any that are now missing. This is _inclusive_ of data type changes.
+- `append_new_columns`: Adds new columns to the existing table. It does _not_ remove columns that are absent from the new data, and new rows get `NULL` in them.
+- `sync_all_columns`: Adds new columns, drops missing columns together with their data, and changes data types where Iceberg allows it. See [Changing Types and Dropping Columns](#changing-types-and-dropping-columns).
 
 :::info
 None of the `on_schema_change` behaviors backfill old records with values for newly added columns. To populate those values, run manual updates or trigger a `--full-refresh`.
 :::
 
 :::tip Default Behavior
-Here's what `on_schema_change: ignore` actually does (it's the default, and the behavior on older dbt versions).
+With `on_schema_change: ignore`, the default, dbt never changes the table's columns.
 
-Add a column to your incremental model and run `dbt run`, and the column won't show up in the target table. Remove a column and run again, and the column stays in the target table.
+If you add a column to your incremental model, it does not appear in the target table. If you remove or rename a column, the run fails before it changes any rows, and the error message names the missing columns. This applies to every strategy. In dbt-iomete 1.7.9 through 1.12.0, these runs usually succeeded, with `NULL` written to the missing columns for new rows.
 
-So whenever the model logic changes, run a full-refresh on the incremental model and any downstream models.
+When the model logic changes, run a full-refresh on the incremental model and any downstream models, or choose one of the options below.
 :::
+
+#### Removing or Renaming a Column
+
+When an incremental model no longer returns a column that its table has, decide what should happen to that column:
+
+| Goal | Action |
+| --- | --- |
+| Keep the column, with `NULL` for new rows | Set `on_schema_change='append_new_columns'`. This also adds the model's new columns to the table. |
+| Drop the column and its data | Set `on_schema_change='sync_all_columns'`. |
+| Rename the column and keep its data | Rename it in the table first with [`ALTER TABLE ... RENAME COLUMN`](../../reference/iceberg-tables/ddl.mdx#alter-table--rename-column), then run the model. |
+| Rebuild the table with the new columns | Run the model with `--full-refresh`. Rows that the source no longer has are lost. |
+
+With `append_new_columns`, rows that `insert_overwrite` or `delete+insert` replaces also lose their previous value in the missing column. If you need those values, keep returning the column from the model.
+
+dbt cannot tell a renamed column from a removed column and a new one. If you rename a column only in the model and use `sync_all_columns`, dbt therefore drops the old column with its data and adds an empty one.
+
+#### Changing Types and Dropping Columns
+
+With `sync_all_columns`, dbt also changes column types to match the model. Iceberg allows only some type changes, such as `int` to `bigint`, `float` to `double`, or a larger `decimal` precision. Any other change, such as `int` to `string`, fails the run with Iceberg's error.
+
+To make a change that Iceberg refuses, run the model with `--full-refresh`. To keep the current type instead, cast the column to that type in the model.
+
+dbt changes types before it adds or drops columns, so a refused change leaves the columns as they were. On Spark 4, all type changes of a run apply together or not at all. On Spark 3.5, each type change runs on its own, so changes made before the refused one stay in place.
+
+dbt drops removed columns last. Iceberg refuses to drop a column that the table's partitioning, sort order, or identifier fields use. In this case, the run fails after the type changes and new columns are applied, and every rerun fails the same way. To resolve this, keep the column in the model, or first remove it from the table's partitioning, sort order, or identifier fields.
+
+If your project overrides how column types change, override both `alter_column_type`, which dbt uses for a single change, and `alter_column_types`, which it uses for several changes on Spark 4.
 
 ## About incremental_strategy
 
@@ -314,7 +357,7 @@ Use `insert_overwrite` when each run returns the complete contents of every part
 select ...
 ```
 
-Without `partition_by`, the current result replaces every row in the target table. The overwrite is one atomic Iceberg operation, and values map to target columns by name. A target column missing from the current result receives `NULL`.
+Without `partition_by`, the current result replaces every row in the target table. The overwrite is one atomic Iceberg operation, and values map to target columns by name. If the current result does not include a column that the table has, the run fails by default. See [Removing or Renaming a Column](#removing-or-renaming-a-column).
 
 ### Strategy-Specific Configs
 
@@ -323,6 +366,8 @@ The settings below refine `merge` behavior. `incremental_predicates` also applie
 #### `merge_update_columns`
 
 With the `merge` strategy and a `unique_key`, dbt overwrites every column on a matched row by default. To narrow that down, pass a list of column names to `merge_update_columns`. dbt then updates _only_ those columns and leaves the rest untouched.
+
+If the model returns none of the listed columns, for example because of a typo, existing rows stay as they are and dbt only inserts new rows.
 
 ```sql
 {{

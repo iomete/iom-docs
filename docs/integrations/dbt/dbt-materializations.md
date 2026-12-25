@@ -3,7 +3,7 @@ title: Materializations
 sidebar_label: Materializations
 description: DBT Materializations on IOMETE platform. Learn how to set different materialization types (view, table, incremental) and understand their pros & cons
 last_update:
-  date: 09/04/2026
+  date: 12/25/2026
   author: Abhishek Pathania
 ---
 
@@ -16,6 +16,8 @@ import Img from '@site/src/components/Img';
 - [table](https://docs.getdbt.com/docs/build/materializations#table)
 - [view](https://docs.getdbt.com/docs/build/materializations#view)
 - [incremental](./dbt-incremental-models)
+
+To keep a history of how rows change, use [snapshots](./dbt-snapshots.md), which run with their own `dbt snapshot` command.
 
 ## Configuring Materializations
 
