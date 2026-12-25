@@ -107,6 +107,8 @@ Instead of using a hard-coded version:
 iomete/spark-py:3.9.1
 ```
 
+Before IOMETE 4.0.0, use the full address: `iomete.azurecr.io/iomete/spark-py:${stable}`.
+
 ### Steps to Use Tag Aliases
 
 1. Navigate to **Spark Jobs** and create or edit a job
