@@ -14,7 +14,11 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 <Mailer/>
 
-<Release version="4.2.0" date="TBD">
+<Release version="4.2.0" date="December 26, 2026">
+  <ReleaseDescription>
+    This is an STS (short-term support) release, supported until March 26, 2027. See [Supported Releases](./supported-releases.md).
+  </ReleaseDescription>
+
   <BreakingChanges>
     - **Less Data Access by Default on New Installs**: Upgraded installs keep their current data security policies. On a new install:
       - Every user has full access to `spark_catalog.default` only. The data plane admin user also has full access to `spark_catalog.iomete_system_db`, which holds the platform's own records.
