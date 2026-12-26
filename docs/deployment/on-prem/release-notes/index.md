@@ -14,6 +14,157 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
 <Mailer/>
 
+<Release version="4.2.0" date="December 26, 2026">
+  <ReleaseDescription>
+    This is an STS (short-term support) release, supported until March 26, 2027. See [Supported Releases](./supported-releases.md).
+  </ReleaseDescription>
+
+  <BreakingChanges>
+    - **Less Data Access by Default on New Installs**: Upgraded installs keep their current data security policies. On a new install:
+      - Every user has full access to `spark_catalog.default` only. The data plane admin user also has full access to `spark_catalog.iomete_system_db`, which holds the platform's own records.
+      - For any other `spark_catalog` database, an admin has to add a policy in **Data Security**. This applies to the data plane admin user too.
+      - Jobs need policies as well: Spark and marketplace jobs for the user they run as, and table maintenance for the service account set on the catalog.
+      - Without a policy, jobs that create a database (such as MySQL Sync) fail, and an event stream rejects events for tables outside `default`.
+      - Without a policy, streaming jobs that write outside `default` fail too. The Kafka job stops with an error, the Debezium CDC job does not start, and the File Streaming job only logs the error and skips the files. **Skipped files are never loaded, even after you grant access.**
+    - **Before You Narrow Access on an Upgraded Install**: First add a policy for the user of every streaming job that writes outside `default`. Otherwise a running File Streaming or Debezium CDC job loses the data it cannot write.
+    - **Private Domains Need Extra Settings**: If private domains are on (`features.privateDomains.enabled: true`), the install or upgrade stops until these are true, and names the value to change:
+      - Set `internalAuth.mode` to `enforce`.
+      - Set `networkPolicies.controlPlane.enabled` to `true`.
+      - Keep the restricted Kubernetes identities for Spark workloads on (the default).
+      - Keep data access audit and the internal event stream on, with at least one replica (the default).
+      - Use only Spark `4.2.1-v2`, `3.5.9-v2` or later (the default).
+      - After the upgrade, restart private domain computes, Spark jobs and event streams that were already running.
+    - **Event Stream Settings Renamed**: The install or upgrade stops if you still use an old name, and tells you the new one.
+      - `papyrus` is now `handler`: `services.eventStream.resources.papyrus`, `env.papyrus`, `papyrusImageVersion` and `services.cluster.eventStream.papyrus`.
+      - `papyrusLoader` is now `sink`: `resources.papyrusLoader`, `env.papyrusLoader` and `papyrusLoaderImageVersion`.
+    - **Set Your Cloud Provider**: An install on cloud storage without `cloud.provider` now stops with an error. The chart documentation shows which value to set.
+    - **Model Gateway Trace Settings**: Names starting with `OTEL_` in `services.aiServices.extraEnv` now stop the install or upgrade. Use `tracing.otlpEndpoint` instead.
+    - **Job Orchestrator Needs a Password**: Before you upgrade a separately installed data plane, set `services.jobOrchestrator.apiAuth.value` to the value from the control plane. Jobs can also no longer create or change the orchestrator's deployments and flows.
+    - **Spark 4.1.3 Removed**: Move computes and Spark jobs to `4.2.1` or `3.5.9`, or add `4.1.3` back in your settings. Jupyter has no Spark 4.1 kernel even if you add it back.
+    - **No Local Spark in Jupyter**: Notebooks can no longer start Spark inside the Jupyter container with `master("local[*]")`. Run the code on a compute instead.
+    - **Idle JDBC Sessions Close After 30 Minutes**: Temporary views and `SET` settings are lost, and BI tools have to reconnect. You can change this in the domain's Spark settings.
+    - **Some Enterprise Catalog Tables No Longer Supported**: In the Enterprise Catalog (a preview feature), Avro, CSV, JSON, ORC, Parquet and text tables are no longer listed, readable or creatable. Iceberg tables are not affected.
+    - **Interval Column Types in SQL API V2**: Query results from `GET /api/v2/domains/{domain}/sql/queries/{id}/result` now report `interval_day_time` instead of `bigint`, and `interval_year_month` instead of `interval`. The values do not change. V1 is not affected.
+    - **Owner Resource Role Removed** `BETA`: This applies if the `resourceGroupRoles` flag is on. Use **Contributor** for the same access, or add the person as an owner of the resource group to let them manage it.
+  </BreakingChanges>
+
+  <NewFeatures>
+    - **Data Products** `BETA`: A private domain (one managed only by its own owners) can now share selected data with other private domains.
+      - **Turning It On**: Off by default. Admins turn on the `dataProducts` rollout flag. It works only where private domains are on.
+      - **Building**: Owners pick columns from tables in their domain's catalogs. Each selection becomes a view in the data product.
+      - **Sharing**: Owners choose the domains to share with, give a reason and can set an end date. The receiving domain's owners choose who can read it.
+      - **Reading**: Shared data appears under a `data_products` catalog in the SQL editor. Restart a running compute or job to pick up new access.
+      - **Oversight**: The Admin Portal lists all data products, and admins can revoke a domain's access.
+    - **Temporary Storage Keys for Private Domains**: Computes, Spark jobs, notebooks and event streams in a private domain now get short-lived keys that reach only that domain's data, instead of permanent ones. Query results are stored in a separate folder for each domain.
+      - For full access to the domain's catalogs, use Spark image `4.2.1-v2`, `3.5.9-v2` or later. Custom image tags are allowed again.
+    - **Spark Data Cache** `BETA`: A compute can keep Iceberg data on its local disks, so repeated reads are cheaper. Turn on the `dataCache` rollout flag, then pick a cache volume on the compute form. Needs Spark image `4.2.1-v2` or later.
+    - **A Jupyter Kernel for Each Spark Version**: Choose the kernel in the Launcher or with **Kernel → Change Kernel**. Spark ML now works on Spark 4 computes.
+      - Notebooks saved with the old Python 3 kernel open on the Spark 4.2 kernel.
+      - pandas changes from 3.1.2 to 2.3.3, because PySpark does not support pandas 3 yet.
+    - **Resource Group Roles** `BETA`: These apply if the `resourceGroupRoles` flag is on. It is off by default.
+      - A new **Domain Owner** role gives users and groups the same permissions as the owners listed in **Settings → General Info**. A service account that gets the role through a group does not become an owner.
+      - A resource group can use only namespaces that its domain has, and only domain members can get a resource role.
+      - After the upgrade, existing resource groups get their namespaces filled in automatically, based on where their resources run.
+    - **License in the Helm Chart**: Set your IOMETE license with `license.value` or `license.existingSecret`. Without it, the install still works but shows a warning.
+  </NewFeatures>
+
+  <Improvements>
+    - **Computes and Queries**
+      - New computes and Spark jobs use Spark `4.2.1-v2` by default. Existing ones keep their image. See the [Spark release notes](./spark.md).
+      - Newly started computes give the driver more memory, and an idle driver frees memory it does not use. You can change this in the domain's Spark settings.
+      - Saved query results are now read and deleted with the platform's own storage access. Results from a removed data plane show as expired. If your Spark settings changed where results are saved, older results also show as expired until you restart the compute.
+      - **Settings → General Info** shows the Iceberg and Scala versions of each Spark version.
+    - **Spark Jobs**
+      - You can set concurrency (**Allow**, **Replace** or **Forbid**) on jobs without a schedule. Manual and API runs follow it when the job runs on the job orchestrator (**Priority-Based** flow). New jobs default to **Forbid**, and removing a schedule keeps the setting.
+      - An invalid cron schedule is now rejected when you save. `7` now means Sunday. For a job saved with `7` before the upgrade, set the schedule to **None**, save, then set it again and save.
+      - You no longer need to type `local://` before a file path inside the Docker image.
+      - `SHOW VIEWS` and other IOMETE SQL additions now work in jobs as they do on computes. Needs Spark image `3.5.9-v1`, `4.1.3-v2`, `4.2.1-v1` or later.
+      - One private Docker registry can now serve several namespaces.
+      - Run metrics are kept for 7 days when run archival is on. Change this with `services.cluster.sparkAppMetricRetention.days` (`0` keeps them forever).
+      - Logs: the v2 log API can return only the newest lines (`lines`), shorten long lines (`maxLineLength`) and work without `range`. Logs older than 30 days are reported as no longer available (`410`), and a missing pod as `404`. Driver log download now works with Splunk and Elasticsearch.
+      - The v2 job and job run APIs can hide secret-looking values with `redact=true`.
+    - **Marketplace Jobs**: New versions are Data Compaction `1.2.17`, Catalog Sync `5.2.2` and Cleanup Untracked Table Folders `0.1.7`. See the [Marketplace Jobs release notes](./marketplace-jobs.md).
+      - Catalog Sync rules that skip catalogs by property, such as `iomete.governance.index=false`, now work.
+      - Data Compaction records its run statistics through the event stream.
+      - Cleanup Untracked Table Folders waits until a folder has been unchanged for 72 hours. Deleting is still off by default, so you only see what would be deleted.
+    - **Security and Access**
+      - **Encrypted Secrets**: Passwords, storage keys, access tokens and LDAP, email and SSO credentials are now encrypted in the database. SQL worksheets saved from now on are encrypted in storage. `SECRET_ENCRYPTION_KEY` must be set. **Back up this key**, because a later release reads only the encrypted copies.
+      - **Secret References**: A Spark catalog can point to a domain secret, Vault or OpenBao instead of storing the secret itself.
+      - **Vault and OpenBao**: You can keep the Vault token in a secret (`secretStore.vaultSettings.tokenSecret`) and test a connection before saving it.
+      - **Azure**: You can keep the storage account key in a Kubernetes Secret (`storage.azureSettings.storageAccountKeySecret`).
+      - **User Management**: Admins cannot change the email of private domain or LDAP and single sign-on users. Switching a user between personal and service account expires their access tokens and removes service account owners and run-as users. Email changes are logged, and the old address is notified. Where soft delete for users is on, a deleted username cannot be used again.
+      - **First Sign-In**: New installations ask you to change the temporary admin password.
+      - **Changes Apply at Once**: Role, policy, membership, registry and Vault changes now take effect immediately.
+      - **Token Expiry Emails**: A token with several owners sends one email, without showing owners each other's addresses.
+      - **Security Updates**: Fixed critical and high-severity vulnerabilities in several images. The pylint plugin is no longer included in Jupyter notebooks. API responses now include standard browser security headers.
+    - **Private Domains**
+      - A private domain's catalogs are visible only to computes and jobs in that domain.
+      - Those computes and jobs can read a shared global catalog, but cannot create or change anything in it. They also cannot place tables, views or namespaces outside the catalog's storage folder.
+      - A catalog whose storage folder overlaps a private domain's catalog is rejected, as is a private domain catalog in the platform's own bucket.
+      - Notebooks and event streams run as a new limited service account, `iomete-workload-service-account`. If you create service accounts by hand, create this one too.
+    - **System Tables** (`spark_catalog.iomete_system_db`)
+      - They are now created during installation, so audit records and query history are kept from the start. Their files are compacted and old snapshots removed daily, so they do not grow without limit.
+      - On a new install, only the data plane admin user can read them. Grant access to anyone who needs the **Audit** page.
+      - On an upgraded install, the old `default` policy lets every user read, change and delete them, including other users' SQL and audit records. Narrow that policy (see **Breaking Changes** first) and grant access only to those who need it.
+    - **Install and Operations**
+      - The gateway, core, identity, cluster, maintenance and app services can be spread across nodes, so a node drain does not stop several of their pods at once. Off by default, see the chart's values documentation.
+      - The compute proxy can check the TLS certificate of S3-compatible storage (`services.sparkProxy.verifyStorageTls: true`, off by default). You then need the storage's CA in the CA bundle, and a `caCertificates` Secret in each connected Spark namespace.
+      - All release images are now signed, so you can verify them before installing.
+      - The image list for offline installs now includes images that were missing from it.
+    - **Clearer Errors and Timeouts**
+      - A compute or job run that cannot start now shows why and what to do.
+      - When a service, storage, LDAP, Vault, Git or email is slow, you now get an error that names it, instead of a long wait or a raw error page.
+    - **MCP Server** (connects AI assistants to IOMETE)
+      - New tools for reading Spark jobs, runs, events and logs, with secrets masked. Off by default (`services.mcpServer.sparkJobsTools.enabled`).
+      - Query results are now returned in full and in a readable format.
+      - `run_query` and `explain_query` need a full namespace, such as `spark_catalog.default`.
+      - `describe_table` now explains its file and size fields.
+    - **Console**
+      - Folder and worksheet names can contain spaces.
+      - Spark settings can be picked from a searchable list, with an explanation for each.
+      - Job template and streaming job forms have tabs, including a **Review** step.
+      - Table descriptions are edited on the **Details** tab with a formatting editor. Column descriptions are saved all together.
+      - Notebook worksheets follow the light and dark theme and are easier to read.
+      - Data Catalog and Data Explorer filters are sorted and have icons. **Tags** is now **Classifications**.
+      - **Event Logs** are easier to read, and monitoring pages open faster.
+  </Improvements>
+
+  <BugFixes>
+    - **Security**: Fixed several security issues.
+    - **SQL Queries**
+      - A query without a namespace now always uses the compute's default namespace. Temporary views and session settings apply only within the same namespace.
+      - Some failed queries no longer stay **Running**.
+      - Errors from Spark Connect and Arrow Flight queries on very wide tables now return in seconds instead of about ten minutes.
+      - If stored query results were removed, you are now asked to run the query again.
+    - **Spark Jobs**
+      - Starting a job run or streaming job through the API no longer needs a request body.
+      - Executors stopped after a successful run are no longer reported as failed.
+      - Cancelled or failed runs now show when they ended.
+      - Missing creation times, repeated event counts and run metrics now display correctly.
+      - Jobs and Vault integrations in different domains can have the same name.
+      - Moving a domain's jobs back to the **Legacy** flow no longer moves other domains' jobs, and needs permission to manage Spark jobs.
+    - **Audit**: The **Audit** page shows the correct database, table and columns, and shows an error if the data cannot be loaded.
+    - **S3-Compatible Storage**: Private domains can create tables in a new IOMETE-managed catalog. Save older catalogs once to apply the fix. **Test Connection** now fails for a catalog with its own keys but no endpoint.
+    - **Error Messages**: Invalid IDs, empty sign-in headers, failed downloads and rejected worksheet names now return clear errors.
+    - **Console**
+      - The **Enqueued** tab is gone. Queued Spark runs appear under **Starting**.
+      - A disabled **Reset password** button now explains why.
+      - You can start a stopped compute from the chart editor.
+      - Event stream pages show your configured size and no longer warn too early.
+      - External images in descriptions and dashboards show as links.
+      - Links to Data Catalog tabs open the right tab.
+  </BugFixes>
+
+  <Deprecations>
+    - **MCP Server CA Setting**: `services.mcpServer.iometeTls` will be removed. Use `caCertificates` instead. Keep the old setting only if you may still install a version older than `v4.0.2`.
+    - **Moving Spark Jobs Back to the Legacy Flow**: These API calls still work but will be removed. The job orchestrator is now the default.
+  </Deprecations>
+
+**Spark version:** [4.2.1-v2](./spark.md)
+**Iceberg version:** 1.12.0-iomete-6
+
+</Release>
+
 <Release version="4.1.0" date="November 30, 2026">
   <ReleaseDescription>
     This is an STS (short-term support) release, supported until February 28, 2027. See [Supported Releases](./supported-releases.md).
