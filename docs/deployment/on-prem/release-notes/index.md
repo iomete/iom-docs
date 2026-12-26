@@ -111,7 +111,6 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - The compute proxy can check the TLS certificate of S3-compatible storage (`services.sparkProxy.verifyStorageTls: true`, off by default). You then need the storage's CA in the CA bundle, and a `caCertificates` Secret in each connected Spark namespace.
       - All release images are now signed, so you can verify them before installing.
       - The image list for offline installs now includes images that were missing from it.
-      - Doris computes need Kubernetes 1.30 or later. If you manage the install with plain Helm, follow **Upgrade the CRDs** in the chart README.
     - **Clearer Errors and Timeouts**
       - A compute or job run that cannot start now shows why and what to do.
       - When a service, storage, LDAP, Vault, Git or email is slow, you now get an error that names it, instead of a long wait or a raw error page.
