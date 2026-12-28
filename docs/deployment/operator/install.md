@@ -3,8 +3,8 @@ title: Installing the IOMETE Operator
 sidebar_label: Install
 description: Install the IOMETE Operator on Kubernetes or Red Hat OpenShift, verify the installation, reach the console and remove the operator.
 last_update:
-  date: 12/16/2026
-  author: Maksym Kryvchun
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 This page takes you from an empty cluster to a running IOMETE console: you install the operator, create a data plane from one custom resource, check that it came up and expose the console to your users. Before you start, prepare the registry access, database, object storage and cluster capacity listed in [Prerequisites](./prerequisites.md).
@@ -122,7 +122,7 @@ You describe a data plane in an `IometeDataPlaneEnterprise` resource. Its `spec`
      --from-literal=secret-key='<storage-secret-key>'
    ```
 
-   The admin credentials create the IOMETE databases, and the services use the user credentials at runtime. `iomete-s3-credentials` is only for S3-compatible storage with access keys, so skip it for Amazon S3 with an IAM role.
+   The admin credentials create the IOMETE databases, and the services use the user credentials at runtime. `iomete-s3-credentials` is only for S3-compatible storage with access keys, so skip it for Amazon S3 with an IAM role. If you create it, also create it, with the same name and key, in every namespace you list in `spec.namespaces`, because the compute proxy there reads query results from storage with it.
 
 3. **Write the custom resource.** Save this as `data-plane.yaml`:
 

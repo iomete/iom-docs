@@ -3,8 +3,8 @@ title: Install Data-Plane to Kubernetes Namespace
 sidebar_label: Install Data-Plane (Namespace)
 description: Learn how to install and connect a new Data-Plane to IOMETE Control-Plane.
 last_update:
-  date: 12/09/2026
-  author: Maksym Kryvchun
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 import Img from '@site/src/components/Img';
@@ -45,6 +45,15 @@ namespaces:
 ### Create the Image Pull Secret
 
 From 4.1.0, create the IOMETE image pull secret in the new namespace, as in step 2 of [Log In to the IOMETE Registry](./on-prem/install.md#log-in-to-the-iomete-registry), with `-n data-plane-ns`. Pods in the namespace can't pull IOMETE images without it. Do the same for any other secret under `docker.imagePullSecrets` in `values.yaml`.
+
+### Create the Storage Key Secret
+
+Skip this step unless you use S3-compatible storage and keep its key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret` in `values.yaml`). The chart doesn't copy that Secret, so create it in the new namespace with the same name and key. The compute proxy there reads query results from storage with it:
+
+```shell
+kubectl create secret generic <secret-name> -n data-plane-ns \
+  --from-literal=<secret-key-name>='<storage-secret-key>'
+```
 
 ### Create the Service Account and Role
 
