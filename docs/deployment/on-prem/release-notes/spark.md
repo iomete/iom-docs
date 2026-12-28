@@ -3,8 +3,8 @@ title: IOMETE Spark Release Notes
 sidebar_label: Spark
 description: Release notes for IOMETE Spark images. Learn about new features, improvements, security updates, and bug fixes in each Spark image release.
 last_update:
-  date: 12/24/2026
-  author: Shahriyar Novruzov
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 import Mailer from '@site/src/components/Mailer';
@@ -32,6 +32,26 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     `az acr repository show-tags -n iomete --repository iomete/spark --detail`.
     Never an rc push or the tagged commit date; both predate availability.
 */}
+
+<Release name="Spark" version="4.2.1-v3" date="TBD">
+  <BreakingChanges>
+    - **Upgrade IOMETE First with S3-Compatible Storage**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role needs no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
+      3. Move your computes to this image.
+      4. When every compute runs `4.2.1-v3`, `3.5.9-v3` or later, rotate the storage keys, because clients received the old ones in earlier tickets.
+  </BreakingChanges>
+</Release>
+
+<Release name="Spark" version="3.5.9-v3" date="TBD">
+  <BreakingChanges>
+    - **Upgrade IOMETE First with S3-Compatible Storage**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role needs no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
+      3. Move your computes to this image.
+      4. When every compute runs `4.2.1-v3`, `3.5.9-v3` or later, rotate the storage keys, because clients received the old ones in earlier tickets.
+  </BreakingChanges>
+</Release>
 
 <Release name="Spark" version="4.2.1-v2" date="December 24, 2026">
   <BreakingChanges>
