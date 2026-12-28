@@ -8,6 +8,7 @@ last_update:
 ---
 
 import FlexButton from "@site/src/components/FlexButton";
+import Img from "@site/src/components/Img";
 
 ---
 
@@ -170,6 +171,11 @@ The values of keys that look like credentials are masked before the job logs or 
 
 The job comes with a [dashboard](/resources/user-guide/sql-editor/dashboards) for the SQL Editor. It shows the numbers of the latest scan, a link to each compute with the setting, a bar per cluster, and the clusters the scan did not cover.
 
+<Img
+  src="/img/spark-job/marketplace/compute-config-scan/dashboard.png"
+  alt="The Compute Config Scan dashboard in the SQL Editor, with the numbers of the latest scan, links to the computes that have the setting, and a bar per cluster"
+/>
+
 You install the dashboard once, with the `deploy_dashboards.py` script from the job's [source folder](https://github.com/iomete/iomete-marketplace-jobs/tree/main/compute-config-scan). Run it on your own machine after the job's first run, with a running compute to execute the queries:
 
 ```bash
@@ -186,6 +192,13 @@ To change the dashboard, edit `deploy_dashboards.py` and install it again. A cha
 The job can send a short report after every run that leaves something open: a compute with the setting, or a cluster that was not scanned completely. A run that leaves nothing open sends no report.
 
 The report says what is new since the last run, what is fixed, what is still open, and how many of the open computes are running. It lists each compute with a link and its owner, and each cluster that was not covered with the cluster's own error message. A report never contains a config value, a secret, or a token.
+
+<Img
+  src="/img/spark-job/marketplace/compute-config-scan/report-mail.png"
+  alt="A report mail of the Compute Config Scan job, with the counts of new, fixed, still open and running computes, a row per compute, and a cluster that was not scanned completely"
+  maxWidth="560px"
+  centered
+/>
 
 | Channel | How to Turn It On |
 |---|---|
