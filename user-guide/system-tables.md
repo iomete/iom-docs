@@ -2,21 +2,46 @@
 title: System Tables
 description: Learn about IOMETE system tables used for internal platform operations, audit logging, and event streaming.
 last_update:
-  date: 12/09/2026
-  author: Shahriyar Novruzov
+  date: 12/25/2026
+  author: Vugar Dadalov
 ---
 
 IOMETE system tables live in the `spark_catalog.iomete_system_db` database. These tables give you a SQL-queryable view into key platform activity, including audit events, data access decisions, and Iceberg read/write metrics. All tables are automatically populated by the IOMETE Event Stream pipeline, so you can analyze platform behavior directly using SQL.
 
-Setup only takes a few steps. Once the system tables are available, you can query them like any other Iceberg table.
+You can query them like any other Iceberg table.
 
 :::info Before you begin
-From 4.2.0, IOMETE creates the system tables automatically, and adds any column a table is missing. On earlier versions you create them yourself, once, and then they fill in on their own. Two things need to be in place before a table starts collecting data:
+From version 4.2.0, IOMETE creates the five tables on this page for you, whether or not their feature flags are on. The platform checks every minute: it creates a table that is missing, and adds any column a newer version introduces to a table you already have. It never renames, drops or changes the type of a column you have.
 
-1. **Create the table.** From 4.2.0, IOMETE does this for you. On earlier versions, run the `CREATE TABLE` statement for each table you want (provided below). If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed, so nothing breaks while you get set up.
-   Leave out `PARTITIONED BY`, and don't change the table's partitioning later. IOMETE decides how the table is partitioned and sets it up itself.
-2. **Enable the table's feature flag.** Each table starts receiving data once its producer feature flag is on (see the summary below).
+A table starts receiving data once its producer feature flag is on (see the summary below).
+
+Before 4.2.0, run the `CREATE TABLE` statement for each table you want (provided below). Leave out `PARTITIONED BY`, and don't change the table's partitioning later. IOMETE decides how the table is partitioned and sets it up itself. If a table doesn't exist yet, you can lose the events written to it, and the services that send them log errors. Your queries, commits, and data access still succeed.
 :::
+
+## Who Can Read the System Tables
+
+The five tables on this page record platform activity, data access decisions and every user's archived SQL. Like any other table, they follow your [data security policies](./data-security/access-policy.mdx).
+
+A new install from 4.2.0 starts with two policies:
+
+- `default` gives every user full access to `spark_catalog.default`.
+- A second policy gives the data plane's admin user full access to `spark_catalog.iomete_system_db`, where the system tables live.
+
+So on a new install, only the admin user can read the system tables at first. To let auditors, a dashboard or a report read them, add a policy for their users.
+
+An upgraded install keeps the policies it had. Before 4.2.0, the `default` policy covers every database in `spark_catalog`, so every user can read, change and drop these tables. To limit them, first give the **Run as user** of every job a policy for the databases it writes to, since a job that loses access to its tables fails or skips data. Then narrow your `default` policy to the databases your users need, and add a policy for the users who need the system tables.
+
+The platform also keeps these archives in `iomete_system_db`, and the same applies to them:
+
+| Table | Contents |
+| --- | --- |
+| `activity_monitoring_compute_cluster` | Every finished SQL query, with its text, user and domain. |
+| `activity_monitoring_spark_jobs` | Spark job run history, with each run's configuration. |
+| `maintenance_evaluation_runs`, `maintenance_execution_runs`, `maintenance_sql_runs` | [Table Maintenance](./table-maintenance/deployment.md#archival-configuration) run history. |
+
+Marketplace jobs write their own tables in `iomete_system_db` as their **Run as user**. On a new install, or once you narrow `default` on an upgraded one, give that user a policy for `spark_catalog.iomete_system_db`, or the jobs can't record their results.
+
+Table maintenance doesn't run on the system tables or the archives above. IOMETE keeps them compacted and expires their snapshots itself.
 
 ## Enabling System Tables
 
@@ -51,7 +76,7 @@ Apply the change with a `helm upgrade` to roll it out.
 The `platform_event_logs` table stores all platform audit events. This includes user actions, service operations, and other platform-level activities.
 
 :::note Enablement
-This is the easiest one: no feature flag needed. Just create the table, and it populates automatically.
+This is the easiest one: no feature flag needed. It populates as soon as the table exists.
 :::
 
 ```sql
@@ -96,7 +121,7 @@ ALTER TABLE spark_catalog.iomete_system_db.platform_event_logs ADD COLUMNS (
 The `data_access_audit` table stores data access audit events. This includes all data access attempts, policy evaluations, and access control decisions.
 
 :::note Enablement
-Enable the `dataAccessAudit` feature flag, and remember to create the table first so no events are dropped. Good to know: even before you set this table up, your audit data isn't lost. Ranger always writes a copy to its own audit store in object storage, partitioned by day as ORC files:
+Enable the `dataAccessAudit` feature flag. Good to know: even before this table exists, your audit data isn't lost. Ranger always writes a copy to its own audit store in object storage, partitioned by day as ORC files:
 
 ```
 s3a://<your-bucket>/ranger/audit/day=yyyyMMdd/<hostname>-audit-data.orc
@@ -127,8 +152,8 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
   zoneName STRING COMMENT 'Security zone name',
   policyId BIGINT COMMENT 'ID of the policy evaluated',
   clientType STRING COMMENT 'Type of client',
-  eventCount INT COMMENT 'Number of events',
-  seqNum INT COMMENT 'Sequence number',
+  eventCount BIGINT COMMENT 'Number of events',
+  seqNum BIGINT COMMENT 'Sequence number',
   sessionId STRING COMMENT 'Session identifier',
   eventTime BIGINT COMMENT 'Event time as epoch',
   additionalInfo STRING COMMENT 'Additional information',
@@ -138,8 +163,16 @@ CREATE TABLE IF NOT EXISTS spark_catalog.iomete_system_db.data_access_audit (
   user STRING COMMENT 'User who performed the action',
   serviceType INT COMMENT 'Type of service',
   serviceName STRING COMMENT 'Name of the service',
-  policyVersion INT COMMENT 'Version of the policy')
+  policyVersion BIGINT COMMENT 'Version of the policy')
 USING iceberg;
+```
+
+If you created this table by hand before 4.2.0, `eventCount`, `seqNum` and `policyVersion` may be `INT`. IOMETE never changes the type of a column you have, and the table keeps working. To match the layout above, widen them as a user who can change the table, such as the data plane admin user:
+
+```sql
+ALTER TABLE spark_catalog.iomete_system_db.data_access_audit ALTER COLUMN eventCount TYPE BIGINT;
+ALTER TABLE spark_catalog.iomete_system_db.data_access_audit ALTER COLUMN seqNum TYPE BIGINT;
+ALTER TABLE spark_catalog.iomete_system_db.data_access_audit ALTER COLUMN policyVersion TYPE BIGINT;
 ```
 
 ---
@@ -149,7 +182,7 @@ USING iceberg;
 The `iceberg_commit_report` table captures detailed metrics for every Iceberg table commit operation. This includes information about data and delete file changes, record counts, and file sizes. It is useful for monitoring write activity, tracking table growth, and diagnosing commit performance.
 
 :::note Enablement
-The `icebergMetrics` feature flag controls this table, and it's enabled by default. So once you create the table, commit metrics start flowing right away. The same flag also powers `iceberg_scan_report`.
+The `icebergMetrics` feature flag controls this table, and it's enabled by default. So once the table exists, commit metrics start flowing right away. The same flag also powers `iceberg_scan_report`.
 :::
 
 ```sql
@@ -195,7 +228,7 @@ USING iceberg;
 The `iceberg_scan_report` table captures detailed metrics for every Iceberg table scan operation. This includes information about planning duration, manifest and file scanning statistics, and filter expressions. It is useful for monitoring read performance, identifying inefficient queries, and optimizing table layouts.
 
 :::note Enablement
-The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default). Create the table, and scan metrics populate automatically.
+The same `icebergMetrics` feature flag as `iceberg_commit_report` controls this table (enabled by default). Once the table exists, scan metrics populate automatically.
 :::
 
 ```sql
@@ -237,7 +270,7 @@ The `query_archive` table keeps the long-term history of queries run from the SQ
 :::note Enablement
 Unlike the other system tables, `sqlEditorV2` is a rollout flag you set in the admin panel under **Administration → Feature Flags**, not in your Helm values.
 
-The SQL Editor itself works with or without this table — only archival needs it. Until the table exists, the hourly archival job fails and logs an error, and queries stay in the platform database rather than being lost. They are archived on the next run after you create it.
+The SQL Editor itself works with or without this table — only archival needs it. Before 4.2.0, until you create the table, the hourly archival job fails and logs an error, and queries stay in the platform database rather than being lost. They are archived on the next run after you create it.
 :::
 
 ```sql

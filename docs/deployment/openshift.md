@@ -134,7 +134,7 @@ docker:
     - 3.5.9-v1
 ```
 
-Chart 4.1.0 already defaults to Spark `4.2.1-v1`, so `docker.defaultSparkVersion` needs no override. With chart 4.0.3, also set `docker.defaultSparkVersion: 4.2.1-v1`.
+Chart 4.1.0 already defaults to Spark `4.2.1-v1`, so `docker.defaultSparkVersion` needs no override. With chart 4.0.3, also set `docker.defaultSparkVersion: 4.2.1-v1`. From 4.2.0, private domains need newer versions than these. See [Private Domain Requirements](./on-prem/install.md#private-domain-requirements).
 
 Set `platform: openshift` when you render the chart without cluster access, such as with `helm template` or [Argo CD](./argocd.md). Skip the guide's Istio step and expose the console with a Route instead.
 

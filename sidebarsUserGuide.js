@@ -182,7 +182,7 @@ const sidebars = {
           collapsed: false,
           items: [
             "spark-catalogs/internal",
-            "spark-catalogs/enterprise",
+            "spark-catalogs/rest-catalog",
           ],
         },
         {

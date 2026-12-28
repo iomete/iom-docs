@@ -3,7 +3,7 @@ title: Supported Releases
 sidebar_label: Supported Releases
 description: Which IOMETE releases are supported, and when their support ends.
 last_update:
-  date: 12/18/2026
+  date: 12/25/2026
   author: Maksym Kryvchun
 ---
 
@@ -21,10 +21,12 @@ If you don't upgrade to every release, install an STS release, and move to a new
 | --- | --- | --- |
 | 4.2.0 (STS) | December 26, 2026 | March 26, 2027 |
 | 4.1.0 (STS) | November 30, 2026 | February 28, 2027 |
-| 4.0.x and 3.19.x | Earlier | February 28, 2027 |
+| 3.19.x | Earlier | February 28, 2027 |
 
 {/* supported-releases:end */}
 
-The 4.0.x and 3.19.x lines are an exception while the policy starts. They are supported until the same date as 4.1.0.
+3.19.x is an exception while the policy starts, supported until the same date as 4.1.0. 4.0.x is no longer supported: upgrade to 4.1.0 or a newer STS release to keep getting fixes.
+
+[Marketplace jobs](./marketplace-jobs.md) are not included: 4.0.x and 3.19.x get no new job versions or fixes.
 
 A release past its end of support gets no more fixes. To keep getting them, upgrade to a supported STS release.

@@ -3,7 +3,7 @@ title: Iceberg Spark Procedures for Snapshot and Metadata
 sidebar_label: Iceberg Procedures
 description: Iceberg Spark Procedures Usage Procedures that can be used from any configured Iceberg catalog with CALL in the namespace system
 last_update:
-  date: 12/21/2026
+  date: 12/25/2026
   author: Shahriyar Novruzov
 ---
 
@@ -506,6 +506,14 @@ Existing data files are added to the Iceberg table's metadata and can be read us
 
 To leave the original table intact while testing, use [`snapshot`](#snapshot) to create new temporary table that shares source data files and schema.
 
+:::info
+`migrate` works only on tables in `spark_catalog`. A table in a [Rest Catalog](/user-guide/spark-catalogs/rest-catalog) is refused, and stays as it was. To get an Iceberg table from it, copy its rows into a new table:
+
+```sql
+CREATE TABLE catalog_name.db.sample_iceberg USING iceberg AS SELECT * FROM catalog_name.db.sample
+```
+:::
+
 #### Usage
 
 | Argument Name       | Required? | Type                 | Description                                                                         |
@@ -557,6 +565,8 @@ will then treat these files as if they are part of the set of files owned by Ice
 Warning : Schema is not validated, adding files with different schema to the Iceberg table will cause issues.
 
 Warning : Files added by this method can be physically deleted by Iceberg operations
+
+Warning : Don't add the files of a Parquet table created in a Rest Catalog. Paimon writes its own column ids into those files, so Iceberg reads the wrong columns. Copy the rows with `CREATE TABLE ... USING iceberg AS SELECT` instead.
 
 #### Examples
 

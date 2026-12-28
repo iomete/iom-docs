@@ -44,7 +44,7 @@ Open **Job Templates** in the sidebar and click <FlexButton label='New Job Templ
 
 - **Name:** any name you like, for example `mysql-db-sync`
 - **Application type:** `Python`
-- **Docker image:** `iomete.azurecr.io/iomete/iomete_mysql_sync:<version>` (see [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
+- **Docker image:** `iomete/iomete_mysql_sync:<version>` (see [Marketplace Jobs release notes](../deployment/on-prem/release-notes/marketplace-jobs.md) for the latest version)
 - **Main application file:** `local:///app/driver.py`
 
 **2. Environment Variables**

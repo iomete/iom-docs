@@ -4,8 +4,8 @@ title: LDAP Configuration
 description: Connect IOMETE to an LDAP or Active Directory server to import users and groups and authenticate sign-ins against the directory.
 sidebar_label: LDAP Configuration
 last_update:
-  date: 04/28/2026
-  author: Soltan Garayev
+  date: 12/25/2026
+  author: Maksym Kryvchun
 ---
 
 import Img from '@site/src/components/Img';
@@ -26,7 +26,7 @@ Each IOMETE installation supports a single, platform-wide LDAP configuration. Th
 
 The **General Options** section includes the following settings:
 
-- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`
+- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`. LDAPS is also supported, for example `ldaps://ds.example.com:636`.
 - **Bind DN**: The distinguished name (DN) used for binding to the LDAP server. This bind DN must have the necessary permissions on the LDAP directory. Example: `cn=admin,dc=iomete,dc=com`
 - **Bind credential**: The password for the bind DN.
 

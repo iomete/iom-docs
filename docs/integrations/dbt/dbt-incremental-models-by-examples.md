@@ -4,7 +4,7 @@ title_meta: "dbt Incremental Strategy Examples: merge, append, overwrite"
 sidebar_label: Incremental Models By Examples
 description: "Runnable dbt incremental model examples for every strategy (merge, append, insert_overwrite) and on_schema_change setting, using Apache Iceberg on Spark."
 last_update:
-  date: 10/01/2026
+  date: 12/25/2026
   author: Abhishek Pathania
 ---
 
@@ -47,9 +47,9 @@ Incremental models are trickier to get right than views or tables, so it helps t
 
 | Schema change | Description                                                                                             |
 | --- |---------------------------------------------------------------------------------------------------------|
-| ignore | Ignores schema changes. Example: [_ignore_](#ignore)                                                     |
-| append_new_columns | Adds new fields and keeps removed ones. Example: [_append-new-columns_](#append-new-columns) |
-| sync_all_columns | Adds new fields and drops missing ones. Example: [_sync-all-columns_](#sync-all-columns)              |
+| ignore | Never changes the table's columns. New fields are left out, and the run fails if a field is removed. Example: [_ignore_](#ignore) |
+| append_new_columns | Adds new fields and keeps removed ones, with `NULL` for new rows. Example: [_append-new-columns_](#append-new-columns) |
+| sync_all_columns | Adds new fields, drops missing ones, and changes types where Iceberg allows it. Example: [_sync-all-columns_](#sync-all-columns) |
 | fail | Fails the run when a schema change is detected. Example: [_fail_](#fail)                                        |
 
 <DemoCta variant="A" page="dbt-incremental-models-by-examples" position="mid" />
@@ -508,7 +508,7 @@ from source_data
 
 ### Ignore
 
-The target schema stays frozen. New columns in the source are silently dropped on insert.
+The target schema stays as it is. New columns in the source are silently left out on insert, and the run fails if the model no longer returns a column that the table has.
 
 ```sql title="models/incremental_on_schema_change/models/incremental_ignore.sql"
 {{
@@ -584,6 +584,15 @@ Results
 | 6   | kkk     | lll     |
 +-----+---------+---------+
 ```
+
+If the model no longer returns `field2` in a later run, the run fails and the table stays as it is. The error message names the missing column and lists your options:
+
+```text
+Incremental model incremental_ignore is missing columns that exist in iomete_analytics.dbt_database.incremental_ignore: field2. on_schema_change is 'ignore', which does not allow removing columns. Use 'append_new_columns' to keep them (new rows get NULL), 'sync_all_columns' to drop them, or run with --full-refresh.
+```
+
+To choose between these options, see [Removing or Renaming a Column](./dbt-incremental-models.md#removing-or-renaming-a-column).
+
 ---
 
 ### Append New Columns
@@ -680,7 +689,7 @@ Results
 
 ### Sync All Columns
 
-The target schema mirrors the source on every run. New columns are added and missing ones are dropped, so use this when you want the target to track the source exactly.
+The target schema mirrors the source on every run. New columns are added, and missing ones are dropped with their data. Column types also change, but only where Iceberg allows it. Use this mode when you want the target to track the source exactly. For the limits, see [Changing Types and Dropping Columns](./dbt-incremental-models.md#changing-types-and-dropping-columns).
 
 ```sql title="models/incremental_on_schema_change/models/incremental_sync_all_columns.sql"
 {{

@@ -3,8 +3,8 @@ title: Kubernetes Deployment
 description: Tune the iom-maintenance service — resource limits and archival configuration.
 sidebar_label: Deployment
 last_update:
-  date: 09/30/2026
-  author: Shashank Chaudhary
+  date: 12/24/2026
+  author: Vugar Dadalov
 ---
 
 This section covers deployment and tuning for Kubernetes administrators. The `iom-maintenance` service is always deployed, so there is no feature flag to enable.
@@ -52,4 +52,6 @@ How archival works:
 
 :::note
 Archived runs no longer appear in the console's run history. To see runs older than `retentionDays`, query the archive tables in the SQL Editor.
+
+The archive tables follow your [data security policies](../data-security/access-policy.mdx). A new install from 4.2.0 starts with two policies: every user gets `spark_catalog.default`, and the data plane's admin user gets `spark_catalog.iomete_system_db`. So only the admin user can query the archives until you add a policy for anyone else. An upgraded install keeps the policies it had, and the default policy of earlier versions lets every user read, change and drop these tables.
 :::

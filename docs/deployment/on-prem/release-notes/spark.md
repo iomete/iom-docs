@@ -3,7 +3,7 @@ title: IOMETE Spark Release Notes
 sidebar_label: Spark
 description: Release notes for IOMETE Spark images. Learn about new features, improvements, security updates, and bug fixes in each Spark image release.
 last_update:
-  date: 12/21/2026
+  date: 12/24/2026
   author: Shahriyar Novruzov
 ---
 
@@ -33,13 +33,13 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     Never an rc push or the tagged commit date; both predate availability.
 */}
 
-<Release name="Spark" version="4.2.1-v2">
+<Release name="Spark" version="4.2.1-v2" date="December 24, 2026">
   <BreakingChanges>
     - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service account of [Table Maintenance](/user-guide/table-maintenance/catalog-configuration), for Rewrite Data Files and Rewrite Manifest Files. Without it, those operations fail. For the other procedures, see [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
   </BreakingChanges>
 </Release>
 
-<Release name="Spark" version="3.5.9-v2">
+<Release name="Spark" version="3.5.9-v2" date="December 24, 2026">
   <BreakingChanges>
     - **Iceberg Procedures Check Permissions**: `CALL <catalog>.system.<procedure>` now needs permissions on the tables it works on. Before, these calls were not checked. Expiring snapshots, removing orphan files, and rewriting data files or manifests need `Alter Table`. Before you upgrade, grant it to the service account of [Table Maintenance](/user-guide/table-maintenance/catalog-configuration), for Rewrite Data Files and Rewrite Manifest Files. The [Data Compaction Job](../../../open-source-spark-jobs/data-compaction.mdx) has an image of its own; its **Run as user** needs the permission once that image is based on this version. Without it, those operations fail. For the other procedures, see [Required Permissions](../../../reference/iceberg-tables/iceberg-procedures.mdx#required-permissions).
   </BreakingChanges>
