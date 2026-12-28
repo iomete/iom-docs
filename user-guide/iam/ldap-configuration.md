@@ -4,7 +4,7 @@ title: LDAP Configuration
 description: Connect IOMETE to an LDAP or Active Directory server to import users and groups and authenticate sign-ins against the directory.
 sidebar_label: LDAP Configuration
 last_update:
-  date: 12/25/2026
+  date: 12/28/2026
   author: Maksym Kryvchun
 ---
 
@@ -26,7 +26,7 @@ Each IOMETE installation supports a single, platform-wide LDAP configuration. Th
 
 The **General Options** section includes the following settings:
 
-- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`. LDAPS is also supported, for example `ldaps://ds.example.com:636`.
+- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`. Use `ldaps://` to encrypt the connection, for example `ldaps://ds.example.com:636`, and see [LDAPS Certificate Validation](#ldaps-certificate-validation). Without a port, IOMETE uses `389` for `ldap://` and `636` for `ldaps://`.
 - **Bind DN**: The distinguished name (DN) used for binding to the LDAP server. This bind DN must have the necessary permissions on the LDAP directory. Example: `cn=admin,dc=iomete,dc=com`
 - **Bind credential**: The password for the bind DN.
 
@@ -102,6 +102,31 @@ Use **Periodic full sync** to control whether IOMETE regularly synchronizes LDAP
 <Img src="/img/user-guide/iam/ldap/ldap-sync-settings.png" alt="LDAP sync settings with Periodic full sync enabled and a 86400 second interval" maxWidth="600px" />
 
 After filling in all required information, click **Save**.
+
+## LDAPS Certificate Validation
+
+From IOMETE `4.3.0`, IOMETE checks the certificate of an `ldaps://` server. The certificate must be valid and list the host name from your **Connection URL**. If you already use `ldaps://` with a company or self-signed certificate, follow the steps below before you upgrade, or LDAP sign-in and sync fail.
+
+Certificates from public certificate authorities (CAs) work without any setup. If your company's own CA signed the certificate, or it is self-signed:
+
+1. Add the CA to a `truststore.jks` and store it in a Kubernetes Secret, as described in [Custom Java Truststore](/deployment/truststore). If you already have this Secret, add the CA to its `truststore.jks` and keep its other files.
+2. Point your Helm values at the Secret and run `helm upgrade`:
+
+   ```yaml
+   javaTrustStore:
+     enabled: true
+     secretName: java-truststore
+     fileName: truststore.jks
+     password: changeit
+   ```
+
+   If you use `caCertificates.jvm`, add the CA to that truststore instead.
+
+3. If `javaTrustStore` was already enabled before step 2, or you later change only the Secret, restart the identity service:
+
+   ```bash
+   kubectl rollout restart deployment/iom-identity -n iomete-system
+   ```
 
 ## Validating LDAP Filters
 
