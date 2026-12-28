@@ -120,6 +120,7 @@ const sidebars = {
         "secrets",
         "api-reference",
         "register-table",
+        "data-products",
         "storage-configs",
         "system-tables",
         "security-overview",
@@ -138,6 +139,7 @@ const sidebars = {
         "feature-flags/resource-group-roles",
         "feature-flags/schema-v1-forward-to-v2",
         "feature-flags/data-cache",
+        "feature-flags/data-products",
       ],
     },
     {
