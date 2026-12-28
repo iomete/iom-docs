@@ -105,21 +105,11 @@ After filling in all required information, click **Save**.
 
 ## LDAPS Certificate Validation
 
-From IOMETE `4.3.0`, every `ldaps://` connection checks the LDAP server's certificate. This covers **Test connection**, **Test authentication**, filter validation, saving the settings, user sign-in, and sync.
+From IOMETE `4.3.0`, IOMETE checks the certificate of an `ldaps://` server. The certificate must be valid and list the host name from your **Connection URL**.
 
-The connection is refused unless:
+Certificates from public certificate authorities (CAs) work without any setup. If your company's own CA signed the certificate, or it is self-signed:
 
-- A trusted certificate authority (CA) signed the certificate, directly or through intermediate certificates.
-- The certificate is within its validity dates.
-- The certificate lists the host name (or IP address) from your **Connection URL**.
-
-IOMETE does not check revocation lists (CRL or OCSP), so it can accept a revoked certificate. `ldap://` connections are not encrypted and have no certificate to check.
-
-### Trusting a Company CA
-
-Certificates from public CAs work without extra setup. If your company's own CA signed the certificate, or it is self-signed:
-
-1. Create a `truststore.jks` with the public CAs plus yours, and store it in a Kubernetes Secret. Follow [Custom Java Truststore](/deployment/truststore). If you already have this Secret, add your CA to its `truststore.jks` instead of building a new one, and keep its other files.
+1. Add the CA to a `truststore.jks` and store it in a Kubernetes Secret, as described in [Custom Java Truststore](/deployment/truststore). If you already have this Secret, add the CA to its `truststore.jks` and keep its other files.
 2. Point your Helm values at the Secret and run `helm upgrade`:
 
    ```yaml
@@ -130,52 +120,13 @@ Certificates from public CAs work without extra setup. If your company's own CA 
      password: changeit
    ```
 
+   If you use `caCertificates.jvm`, add the CA to that truststore instead.
+
 3. If you later change only the Secret, restart the identity service:
 
    ```bash
    kubectl rollout restart deployment/iom-identity -n iomete-system
    ```
-
-If you set `caCertificates.jvm`, the identity service reads that JKS instead of `javaTrustStore`, so add your CA there. A PEM bundle alone (`caCertificates.pemKey`) is not enough.
-
-### Checking Your Server Before Upgrading
-
-Run this from a machine that can reach the LDAP server (OpenSSL 1.1.1 or later). Add `-CAfile your_ca.crt` for a company CA. For an IP address, use `-verify_ip` instead of `-verify_hostname`.
-
-```bash
-openssl s_client -connect ds.example.com:636 -servername ds.example.com \
-  -verify_hostname ds.example.com -verify_return_error </dev/null
-```
-
-A passing check prints `Verification: OK` and no `verify error` lines. `openssl` trusts this machine's CAs, not IOMETE's, so a company-signed certificate still needs the truststore step above.
-
-### Fixing a Refused Certificate
-
-**Test connection** and **Test authentication** name the reason. Users see a normal failed sign-in. For sign-in and sync, find the reason in the `iom-identity` log.
-
-| Reason | What to do |
-| ------ | ---------- |
-| The certificate is not trusted | Add the CA to the truststore. Also check that the server sends its intermediate certificates. |
-| The certificate has expired or is not yet valid | Renew the certificate on the LDAP server. |
-| The certificate is for another host | Use a host name listed in the certificate in the **Connection URL**, or reissue the certificate. |
-| The certificate was rejected: revoked, badly signed or using a weak algorithm | Reissue the certificate. |
-
-### Turning Validation Off Temporarily
-
-If an upgrade locks LDAP users out before you can fix the certificate, set this Helm value and run `helm upgrade`:
-
-```yaml
-services:
-  identity:
-    ldap:
-      trustAnyCertificate: true
-```
-
-:::warning
-With this on, IOMETE accepts any certificate for any host, so another machine can pose as your LDAP server and collect passwords. Turn it off as soon as the certificate works. The setting will be removed in the next minor release.
-:::
-
-Local (non-LDAP) accounts sign in as before, so one with the **IAM Manager** role can still open the settings page.
 
 ## Validating LDAP Filters
 
