@@ -61,7 +61,7 @@ kubectl create secret generic java-truststore \
 
 ## Trusting Your LDAP Server's CA
 
-From IOMETE `4.3.0`, LDAPS connections check the server certificate against this truststore. If your company's own CA signed it, add that CA in step 2. See [LDAPS Certificate Validation](/user-guide/ldap-configuration#ldaps-certificate-validation).
+From IOMETE `4.3.0`, LDAPS connections check the server certificate against this truststore. If your company's own CA signed it, add that CA in step 2. If you already have a `java-truststore` Secret, add the CA to its `truststore.jks` and keep the other files. See [LDAPS Certificate Validation](/user-guide/ldap-configuration#ldaps-certificate-validation).
 
 ## Setting CA Certificates for the MCP Server
 

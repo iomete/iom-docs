@@ -113,13 +113,13 @@ The connection is refused unless:
 - The certificate is within its validity dates.
 - The certificate lists the host name (or IP address) from your **Connection URL**.
 
-IOMETE does not check revocation lists (CRL or OCSP). `ldap://` connections are not encrypted and have no certificate to check.
+IOMETE does not check revocation lists (CRL or OCSP), so it can accept a revoked certificate. `ldap://` connections are not encrypted and have no certificate to check.
 
 ### Trusting a Company CA
 
 Certificates from public CAs work without extra setup. If your company's own CA signed the certificate, or it is self-signed:
 
-1. Create a `truststore.jks` with the public CAs plus yours, and store it in a Kubernetes Secret. Follow [Custom Java Truststore](/deployment/truststore).
+1. Create a `truststore.jks` with the public CAs plus yours, and store it in a Kubernetes Secret. Follow [Custom Java Truststore](/deployment/truststore). If you already have this Secret, add your CA to its `truststore.jks` instead of building a new one, and keep its other files.
 2. Point your Helm values at the Secret and run `helm upgrade`:
 
    ```yaml
@@ -140,18 +140,18 @@ If you set `caCertificates.jvm`, the identity service reads that JKS instead of 
 
 ### Checking Your Server Before Upgrading
 
-Run this from a machine that can reach the LDAP server (OpenSSL 1.1.1 or later). Add `-CAfile your_ca.crt` for a company CA.
+Run this from a machine that can reach the LDAP server (OpenSSL 1.1.1 or later). Add `-CAfile your_ca.crt` for a company CA. For an IP address, use `-verify_ip` instead of `-verify_hostname`.
 
 ```bash
 openssl s_client -connect ds.example.com:636 -servername ds.example.com \
   -verify_hostname ds.example.com -verify_return_error </dev/null
 ```
 
-A passing check prints `Verification: OK` and no `verify error` lines.
+A passing check prints `Verification: OK` and no `verify error` lines. `openssl` trusts this machine's CAs, not IOMETE's, so a company-signed certificate still needs the truststore step above.
 
 ### Fixing a Refused Certificate
 
-**Test connection** and **Test authentication** name the reason. Sync failures write it to the `iom-identity` log.
+**Test connection** and **Test authentication** name the reason. Users see a normal failed sign-in. For sign-in and sync, find the reason in the `iom-identity` log.
 
 | Reason | What to do |
 | ------ | ---------- |
@@ -162,7 +162,7 @@ A passing check prints `Verification: OK` and no `verify error` lines.
 
 ### Turning Validation Off Temporarily
 
-If an upgrade locks LDAP users out before you can fix the certificate, set this Helm value:
+If an upgrade locks LDAP users out before you can fix the certificate, set this Helm value and run `helm upgrade`:
 
 ```yaml
 services:
@@ -175,7 +175,7 @@ services:
 With this on, IOMETE accepts any certificate for any host, so another machine can pose as your LDAP server and collect passwords. Turn it off as soon as the certificate works. The setting will be removed in the next minor release.
 :::
 
-Local IOMETE accounts sign in without LDAP, so you can still reach the settings page.
+Local (non-LDAP) accounts sign in as before, so one with the **IAM Manager** role can still open the settings page.
 
 ## Validating LDAP Filters
 
