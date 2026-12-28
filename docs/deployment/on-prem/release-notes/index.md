@@ -52,111 +52,69 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </BreakingChanges>
 
   <NewFeatures>
-    - **Data Products** `BETA`: Private domains (managed only by their own owners) can share selected data with each other.
-      - Owners pick table columns, choose which domains get them and can set an end date. The receiving domain's owners choose who can read them.
-      - Shared data appears in the `data_products` catalog. Restart running computes and jobs to pick up new access.
-      - Admins can see all data products and revoke access.
+    - **Data Products** `BETA`: Private domains can share selected table columns with each other.
+      - The receiving domain's owners choose who can read them. Shared data appears in the `data_products` catalog. Restart running computes and jobs to get new access.
       - On by default where private domains are on. To turn it off, use the `dataProducts` rollout flag.
-    - **Spark Data Cache** `BETA`: Computes can keep Iceberg data on local disks, so repeated reads are cheaper. Turn on the `dataCache` rollout flag, then pick a cache volume on the compute form. Needs Spark `4.2.1-v2` or later.
-    - **A Jupyter Kernel for Each Spark Version**: Choose it in the Launcher or with **Kernel → Change Kernel**. Spark ML now works on Spark 4.
+    - **Spark Data Cache** `BETA`: Computes can cache Iceberg data on local disks. Turn on the `dataCache` rollout flag, then pick a cache volume on the compute. Needs Spark `4.2.1-v2` or later.
+    - **A Jupyter Kernel for Each Spark Version**: Spark ML now works on Spark 4.
       - Old Python 3 notebooks open on the Spark 4.2 kernel.
       - pandas changes from 3.1.2 to 2.3.3, because PySpark does not support pandas 3 yet.
-    - **Resource Group Roles** `BETA`: Off by default, behind the `resourceGroupRoles` flag.
-      - The new **Domain Owner** role gives the same permissions as the owners in **Settings → General Info**. A service account that gets it through a group does not become an owner.
+    - **Resource Group Roles** `BETA`: Behind the `resourceGroupRoles` flag, off by default.
+      - Adds a **Domain Owner** role with the same permissions as domain owners. A service account that gets it through a group does not become an owner.
       - Resource groups can use only their domain's namespaces, and only domain members can get a resource role.
-      - On upgrade, existing resource groups get namespaces filled in from where their resources run.
-    - **Private Domains**: Each domain's query results are stored in their own folder. Custom Spark image tags are allowed again, but must be based on `4.2.1-v2`, `3.5.9-v2` or later.
-    - **License in the Helm Chart**: Set it with `license.value` or `license.existingSecret`. Without it, 4.2.0 works but shows a warning. **A later release will be read-only without a valid license**, so add yours now.
+      - On upgrade, existing resource groups get namespaces from where their resources run.
+    - **Private Domains**: Query results are stored per domain. Custom Spark image tags work again if based on `4.2.1-v2`, `3.5.9-v2` or later.
+    - **License in the Helm Chart**: Set `license.value` or `license.existingSecret`. **A later release will be read-only without a valid license.**
   </NewFeatures>
 
   <Improvements>
     - **Computes and Queries**
       - New computes and Spark jobs use Spark `4.2.1-v2`. Existing ones keep their image. See the [Spark release notes](./spark.md).
       - **Before you run table maintenance on `4.2.1-v2` or `3.5.9-v2`, give its service account the `Alter Table` permission**, or rewriting data files and manifests fails.
-      - New computes give the driver more memory, and idle drivers free unused memory. You can change this in the domain's Spark settings.
-      - Saved query results are read and deleted with the platform's own storage access. Results from removed data planes show as expired. If you changed where results are saved, older ones also show as expired until you restart the compute.
-      - **Settings → General Info** shows each Spark version's Iceberg and Scala versions.
+      - New computes give the driver more memory.
+      - Saved query results show as expired if their data plane was removed. If you changed where results are saved, restart the compute to see older ones.
     - **Spark Jobs**
-      - Jobs without a schedule now have a concurrency setting (**Allow**, **Replace** or **Forbid**). New jobs default to **Forbid**. Manual and API runs follow it in the **Priority-Based** flow.
-      - Invalid cron schedules are rejected on save. `7` now means Sunday. For a job saved with `7` earlier, set the schedule to **None**, save, then set it again and save.
-      - File paths inside the Docker image no longer need `local://`.
-      - `SHOW VIEWS` and other IOMETE SQL additions now work in jobs. Needs Spark `3.5.9-v1`, `4.1.3-v2`, `4.2.1-v1` or later.
-      - One private Docker registry can serve several namespaces.
-      - With run archival on, run metrics are kept for 7 days. Change this with `services.cluster.sparkAppMetricRetention.days` (`0` keeps them forever).
-      - The v2 log API can return only the newest lines (`lines`), shorten long lines (`maxLineLength`) and work without `range`. Logs older than 30 days return `410`, and a missing pod `404`.
-      - Driver log download works with Splunk and Elasticsearch.
-      - The v2 job and job run APIs can hide secret-looking values with `redact=true`.
+      - Jobs without a schedule can set concurrency (**Allow**, **Replace** or **Forbid**). New jobs default to **Forbid**. Manual and API runs follow it in the **Priority-Based** flow.
+      - Invalid cron schedules are rejected. `7` now means Sunday. For a job saved with `7` earlier, set the schedule to **None**, save, then set it again and save.
+      - With run archival on, run metrics are kept for 7 days (`services.cluster.sparkAppMetricRetention.days`, `0` keeps them forever).
+      - The v2 log API adds `lines` and `maxLineLength`. Logs older than 30 days return `410`, and a missing pod `404`.
+      - The v2 job and job run APIs can hide secrets with `redact=true`.
+      - File paths inside the Docker image no longer need `local://`, and one private registry can serve several namespaces.
     - **Marketplace Jobs**: Data Compaction `1.2.17`, Catalog Sync `5.2.2` and Cleanup Untracked Table Folders `0.1.7`. See the [Marketplace Jobs release notes](./marketplace-jobs.md).
-      - Catalog Sync rules that skip catalogs by property, such as `iomete.governance.index=false`, now work.
-      - Data Compaction records its run statistics through the event stream.
-      - Cleanup Untracked Table Folders waits until a folder is unchanged for 72 hours. Deleting is still off by default.
+      - Cleanup waits until a folder is unchanged for 72 hours. Deleting is still off by default.
     - **Security and Access**
-      - **Encrypted Secrets**: Passwords, storage keys, access tokens and LDAP, email and SSO credentials are encrypted in the database, and newly saved SQL worksheets in storage. **Back up the key** in the `iom-secret-encryption-key` Secret, or your own (`secretEncryptionKey.existingSecret`). Without it, this data cannot be read.
-      - **Secret References**: Spark catalogs can point to a domain secret, Vault or OpenBao instead of storing the secret.
-      - **Vault and OpenBao**: Keep the Vault token in a secret (`secretStore.vaultSettings.tokenSecret`) and test the connection before saving.
-      - **Azure**: Keep the storage account key in a Kubernetes Secret (`storage.azureSettings.storageAccountKeySecret`).
-      - **Users**: Admins cannot change the email of private domain, LDAP or SSO users. Email changes are logged, and the old address is notified.
-      - **Account Type Changes**: Switching between personal and service account expires the user's access tokens and removes service account owners and run-as users.
-      - **Deleted Usernames**: Where soft delete for users is on, they cannot be used again.
-      - **First Sign-In**: New installs ask you to change the temporary admin password.
-      - Role, policy, membership, registry and Vault changes now apply immediately.
-      - A token with several owners sends one expiry email, without showing their addresses to each other.
-      - Fixed critical and high-severity vulnerabilities, added browser security headers and removed the pylint plugin from Jupyter.
+      - **Encrypted Secrets**: Passwords, keys, tokens, sign-in credentials and newly saved SQL worksheets are encrypted. **Back up the key** in the `iom-secret-encryption-key` Secret, or your own (`secretEncryptionKey.existingSecret`). Without it, this data cannot be read.
+      - **Secrets**: Spark catalogs can point to a domain secret, Vault or OpenBao. You can also keep the Vault token (`secretStore.vaultSettings.tokenSecret`) and Azure storage key (`storage.azureSettings.storageAccountKeySecret`) in secrets.
+      - **Users**: Admins cannot change the email of private domain, LDAP or SSO users. Deleted usernames cannot be reused where soft delete is on.
+      - Switching between personal and service account expires the user's access tokens and removes service account owners and run-as users.
+      - New installs ask you to change the temporary admin password.
+      - Fixed critical and high-severity vulnerabilities. The pylint plugin is removed from Jupyter.
     - **Private Domains**
-      - A domain's catalogs are visible only to its own computes and jobs.
-      - Those can read a shared global catalog, but not change it. They cannot put tables, views or namespaces outside a catalog's storage folder.
-      - A catalog that overlaps a private domain's storage folder is rejected, as is a private domain catalog in the platform's own bucket.
-      - Notebooks and event streams run as a new limited service account, `iomete-workload-service-account`. If you create service accounts by hand, create this one too.
+      - A domain's catalogs are visible only to its own computes and jobs. Those can read shared global catalogs, but not change them.
+      - Catalogs that overlap a private domain's storage are rejected, as are private domain catalogs in the platform's own bucket.
+      - Notebooks and event streams run as `iomete-workload-service-account`. If you create service accounts by hand, create this one too.
     - **System Tables** (`spark_catalog.iomete_system_db`)
-      - Now created during installation, and cleaned up daily so they do not grow without limit.
       - On a new install, only the data plane admin can read them. Give access to anyone who needs the **Audit** page.
-      - **On an upgraded install, the old `default` policy lets every user read, change and delete them**, including others' SQL and audit records. Narrow that policy (see **Breaking Changes** first).
+      - **On an upgraded install, every user can still read, change and delete them.** Narrow the `default` policy (see **Breaking Changes** first).
     - **Install and Operations**
-      - Gateway, core, identity, cluster, maintenance and app pods can be spread across nodes, so draining a node does not stop several at once. Off by default, see the chart's values documentation.
-      - The compute proxy can check the TLS certificate of S3-compatible storage (`services.sparkProxy.verifyStorageTls: true`, off by default). Add the storage's CA to the CA bundle, and a `caCertificates` Secret in each connected Spark namespace.
-      - All release images are now signed, so you can verify them.
-      - The offline install image list now includes the missing images.
-    - **Clearer Errors and Timeouts**
-      - A compute or job run that cannot start now says why and what to do.
-      - When a service, storage, LDAP, Vault, Git or email is slow, the error names it.
-    - **MCP Server** (connects AI assistants to IOMETE)
-      - New tools read Spark jobs, runs, events and logs, with secrets masked. Off by default (`services.mcpServer.sparkJobsTools.enabled`).
+      - Platform pods can be spread across nodes (off by default, see the chart's values).
+      - The compute proxy can check S3-compatible storage's TLS certificate (`services.sparkProxy.verifyStorageTls: true`). Add the storage's CA to the CA bundle, and a `caCertificates` Secret in each connected Spark namespace.
+      - Release images are now signed.
+    - **MCP Server**
+      - New tools read Spark jobs, runs, events and logs. Off by default (`services.mcpServer.sparkJobsTools.enabled`).
       - `run_query` and `explain_query` need a full namespace, such as `spark_catalog.default`.
-      - Query results come back in full and are easier to read. `describe_table` explains its file and size fields.
     - **Console**
-      - Folder and worksheet names can contain spaces.
-      - Pick Spark settings from a searchable list with explanations.
-      - Job template and streaming job forms have tabs, including a **Review** step.
-      - Edit table descriptions on the **Details** tab with a formatting editor. Column descriptions save all at once.
-      - Notebook worksheets follow the light and dark theme.
-      - Data Catalog and Data Explorer filters are sorted and have icons. **Tags** is now **Classifications**.
-      - **Event Logs** are easier to read, and monitoring pages open faster.
+      - Clearer errors, searchable Spark settings, tabbed job forms and easier table description editing.
+      - **Tags** is now **Classifications**.
   </Improvements>
 
   <BugFixes>
     - **Security**: Fixed several security issues.
-    - **SQL Queries**
-      - Queries without a namespace now use the compute's default one. Temporary views and session settings apply only within the same namespace.
-      - Some failed queries no longer stay **Running**.
-      - Errors on very wide tables (Spark Connect and Arrow Flight) return in seconds, not minutes.
-      - If stored query results are gone, you are asked to run the query again.
-    - **Spark Jobs**
-      - Starting a job run or streaming job through the API needs no request body.
-      - Executors stopped after a successful run are no longer reported as failed.
-      - Cancelled and failed runs show when they ended.
-      - Creation times, event counts and run metrics display correctly.
-      - Jobs and Vault integrations in different domains can share a name.
-      - Moving one domain's jobs back to the **Legacy** flow no longer moves other domains' jobs, and needs permission to manage Spark jobs.
-    - **Audit**: The **Audit** page shows the correct database, table and columns, and an error if data cannot load.
+    - **SQL Queries**: Queries without a namespace use the compute's default one. Fixed stuck **Running** queries and slow errors on very wide tables.
+    - **Spark Jobs**: Fixed wrong run statuses, times and metrics. Jobs in different domains can share a name. Moving jobs to the **Legacy** flow no longer affects other domains, and needs permission to manage Spark jobs.
+    - **Audit**: The **Audit** page shows the correct database, table and columns.
     - **S3-Compatible Storage**: Private domains can create tables in new IOMETE-managed catalogs. Save older catalogs once to fix them. **Test Connection** now fails for a catalog with its own keys but no endpoint.
-    - **Error Messages**: Clearer errors for invalid IDs, empty sign-in headers, failed downloads and rejected worksheet names.
-    - **Console**
-      - Queued Spark runs appear under **Starting**. The **Enqueued** tab is gone.
-      - A disabled **Reset password** button explains why.
-      - Start a stopped compute from the chart editor.
-      - Event stream pages show your configured size and no longer warn too early.
-      - External images in descriptions and dashboards show as links.
-      - Data Catalog tab links open the right tab.
+    - **Console**: Queued Spark runs now appear under **Starting**, not **Enqueued**. Fixed smaller display and link issues.
   </BugFixes>
 
   <Deprecations>
