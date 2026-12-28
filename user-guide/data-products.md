@@ -54,6 +54,7 @@ A view has these rules:
 - It reads a table, not another view.
 - The table is in a catalog your domain owns. You can't share data from a global catalog, or from a product another domain shared with you.
 - You need `SELECT` access to every column you share.
+- Column masks and row filters on the source table don't apply inside the view. Readers see the real values of every shared column, in every row, so leave out columns you mask.
 
 To change a view's table or columns later, open the product and choose **Configure** from the view's menu on the **Views** tab. The view keeps its name.
 
@@ -68,17 +69,19 @@ To change a view's table or columns later, open the product and choose **Configu
 
 Access starts at once. The consumer domain's owners still have to [pick the readers](#choosing-who-can-read-a-product).
 
-The tab shows each domain's access as **Active** or **Expired**. To change or clear the end date or the reason, choose **Configure** from the domain's menu. A new end date also renews expired access, and the readers picked before get it back.
+The tab shows each domain's access as **Active** or **Expired**. To change or clear the end date or the reason, choose **Configure** from the domain's menu. A new end date also renews expired access, and the readers picked before get it back. Compute clusters and jobs that started while access was expired need a [restart](#querying-a-product) first.
 
 ### Revoking Access
 
-On the **Shared with** tab, choose **Revoke access** from the domain's menu. Queries stop working within about a minute.
+On the **Shared with** tab, choose **Revoke access** from the domain's menu. Queries stop working within about a minute. Code on the consumer's compute can keep access for longer. See [After Access Ends](#after-access-ends).
 
 Revoking also removes the domain's readers. If you grant access again, its owners have to pick them again.
 
 ### Fixing a Broken View
 
 A view shows as **Broken**, with the reason, when the catalog it reads was deleted or moved to another domain. Choose **Configure** and pick another table, or delete the view.
+
+Other changes to the source also break a view, but it isn't marked **Broken**. If you drop or rename the table or a shared column, consumers' queries fail. After such a change, choose **Configure** and pick the table and columns again.
 
 <Img src="/img/user-guide/data-products/product-views.png" alt="Views tab of a data product, listing three views, one of them marked Broken because its catalog is gone" />
 
@@ -105,11 +108,16 @@ Owners of the consumer domain open **Governance → Data Products** and go to th
 
 Readers can query every view in the product. No one reads a product by default, domain owners included. To query it yourself, add yourself.
 
-Someone who leaves the domain can no longer query the product. They stay on the list, marked **Left the domain**, until you remove them.
+Someone who leaves the domain can no longer query the product. They stay on the list, marked **Left the domain**, until you remove them. Remove them soon: while they are listed, they still count as a picked reader, so [code on your domain's compute](#what-a-view-doesnt-protect) can still reach the product's source tables.
 
 ### Querying a Product
 
-Restart compute clusters and jobs that were already running when the product was shared or its readers were picked. New ones get access when they start.
+Compute clusters and jobs get access to a product's source catalogs when they start. Restart the ones that started before any of these:
+
+- The product was shared, or its first reader was picked.
+- Expired access was renewed.
+- A view was changed to read a table in another catalog.
+- The [Data Products feature flag](./feature-flags/data-products.md) was turned back on.
 
 ```sql
 SELECT * FROM data_products.<product>.<view>;
@@ -133,8 +141,15 @@ In this release, a view limits what people see through SQL. It doesn't limit cod
 
 - Read every row and column of the source tables, including columns the view leaves out.
 - Read a product without its author being picked as a reader.
-- Use the password of a JDBC or external source catalog to reach that source directly, with all the access the password gives.
-
-After access ends, code can keep reading source tables for up to an hour. It can use a source password until the compute cluster restarts.
+- Use the password of a JDBC or external source catalog to reach that source directly. Unless the credentials are read-only, the code can also change or delete the source's data.
 
 Share a product only with domains you trust with the full source tables. To limit the exposure, copy the data to share into its own table and build the view on that. For JDBC and external sources, use read-only credentials.
+
+### After Access Ends
+
+When access is revoked or expires, or the feature flag is turned off, SQL queries stop within about a minute. Code can keep access for longer:
+
+- It can keep reading source tables for up to an hour.
+- It can keep using a JDBC or external source password. Restarting the consumer's compute clusters and jobs removes the password from them, but a copy that code saved works until you change the password.
+
+To close access fully, change the passwords of the JDBC and external sources the product reads.
