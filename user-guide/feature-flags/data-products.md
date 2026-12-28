@@ -45,7 +45,7 @@ None.
 
 Disabling the flag is safe. Nothing is deleted.
 
-- Readers' SQL queries stop within about a minute. Code on the consumer's compute can keep reading source tables for up to an hour, and can keep using JDBC and external source passwords. To close access fully, restart the consumer's compute clusters and jobs, and change those passwords. See [After Access Ends](../data-products.md#after-access-ends).
+- Readers' SQL queries stop within about a minute. Code on the consumer's compute can keep reading source tables for up to an hour, and can keep using JDBC and external source credentials. To close access fully, restart the consumer's compute clusters and jobs, and change those credentials. See [After Access Ends](../data-products.md#after-access-ends).
 - The **Data Products** pages are hidden and the APIs answer `404`. Owners and admins can't revoke access while the flag is off.
 - When you enable the flag again, products, views and readers come back. Access that hasn't reached its end date is active again. Restart compute clusters and jobs that started while the flag was off, so they can read products.
 

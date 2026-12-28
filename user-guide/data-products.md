@@ -28,8 +28,11 @@ Data products are in beta, from release `4.2.0`. They are on by default where [p
 | Consumer domain owners | See products shared with their domain, with views and columns. Pick the readers. |
 | Readers | Query the products they were picked for. |
 | [Data Security and Audit Managers](./iam/admin-roles.md) | List every product and the domains it is shared with. Revoke access. |
+| [Read-Only Admins](./iam/admin-roles.md) | See the same list, but can't revoke access. |
 
-Before you share, read [What a View Doesn't Protect](#what-a-view-doesnt-protect).
+:::warning
+A view hides columns from SQL queries only. Code on the consumer's compute can still read the full source tables. Before you share, read [What a View Doesn't Protect](#what-a-view-doesnt-protect).
+:::
 
 ## Sharing Data From Your Domain
 
@@ -45,7 +48,7 @@ You need to be an owner of a private domain. In the domain's menu, open **Govern
 
 <Img src="/img/user-guide/data-products/create-general.png" alt="General tab of the Create data product page, with a name, a description and one view that shares three columns" />
 
-The view form lists the table's columns, so you can clear the ones to keep private:
+The view form lists the table's columns, so you can clear the ones to leave out of the view:
 
 <Img src="/img/user-guide/data-products/create-view.png" alt="Add view form with a catalog, database and table selected, and three of five columns picked to share" maxWidth="600px" />
 
@@ -116,7 +119,7 @@ Compute clusters and jobs get access to a product's source catalogs when they st
 
 - The product was shared, or its first reader was picked.
 - Expired access was renewed.
-- A view was changed to read a table in another catalog.
+- A view was added or changed to read a table in a catalog the product didn't use before.
 - The [Data Products feature flag](./feature-flags/data-products.md) was turned back on.
 
 ```sql
@@ -141,15 +144,17 @@ In this release, a view limits what people see through SQL. It doesn't limit cod
 
 - Read every row and column of the source tables, including columns the view leaves out.
 - Read a product without its author being picked as a reader.
-- Use the password of a JDBC or external source catalog to reach that source directly. Unless the credentials are read-only, the code can also change or delete the source's data.
+- Use the credentials of a JDBC or external source catalog, such as a password, token or storage key, to reach that source directly. This covers everything the credentials can reach, including tables you didn't share. Unless the credentials are read-only, the code can also change or delete the source's data.
 
-Share a product only with domains you trust with the full source tables. To limit the exposure, copy the data to share into its own table and build the view on that. For JDBC and external sources, use read-only credentials.
+Share a product only with domains you trust with the full source tables. For a JDBC or external source, that means everything its credentials can reach, not only the tables you share.
+
+To limit the exposure, copy the data to share into its own table in an IOMETE-managed catalog and build the view on that. If you must share from a JDBC or external source, use read-only credentials that can reach only the shared tables.
 
 ### After Access Ends
 
 When access is revoked or expires, or the feature flag is turned off, SQL queries stop within about a minute. Code can keep access for longer:
 
 - It can keep reading source tables for up to an hour.
-- It can keep using a JDBC or external source password. Restarting the consumer's compute clusters and jobs removes the password from them, but a copy that code saved works until you change the password.
+- It can keep using the credentials of a JDBC or external source. Restarting the consumer's compute clusters and jobs removes the credentials from them, but a copy that code saved works until you change the credentials.
 
-To close access fully, change the passwords of the JDBC and external sources the product reads.
+To close access fully, change the credentials of the JDBC and external sources the product reads. Ending access doesn't remove data the consumer already copied.
