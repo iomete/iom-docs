@@ -20,6 +20,9 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
   </ReleaseDescription>
 
   <BreakingChanges>
+    - **No Way Back to 4.1.0 Without a Backup**: 4.2.0 encrypts catalog secrets, Jupyter tokens and newly saved SQL worksheets in a form 4.1.0 cannot read.
+      - Back up the database before you upgrade. To go back to 4.1.0, restore that backup. Worksheets saved in 4.2.0 stay unreadable there.
+      - If several installs share one database, upgrade them together and give them the same encryption key.
     - **Less Data Access by Default on New Installs**: Upgraded installs keep their current data security policies. On a new install:
       - Every user has full access to `spark_catalog.default` only. The data plane admin user also has full access to `spark_catalog.iomete_system_db`, which holds the platform's own records.
       - For any other `spark_catalog` database, an admin has to add a policy in **Data Security**. This applies to the data plane admin user too.
@@ -34,29 +37,31 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - Keep data access audit and the internal event stream on, with at least one replica (the default).
       - Use only Spark `4.2.1-v2`, `3.5.9-v2` or later (the default).
       - After the upgrade, restart private domain computes, Spark jobs and event streams that were already running.
-    - **Event Stream Settings Renamed**: The install or upgrade stops if you still use an old name, and tells you the new one.
-      - `papyrus` is now `handler`: `services.eventStream.resources.papyrus`, `env.papyrus`, `papyrusImageVersion` and `services.cluster.eventStream.papyrus`.
-      - `papyrusLoader` is now `sink`: `resources.papyrusLoader`, `env.papyrusLoader` and `papyrusLoaderImageVersion`.
+    - **Event Stream Settings Renamed**
+      - `papyrus` is now `handler`: `services.eventStream.resources.papyrus`, `env.papyrus`, `papyrusImageVersion` and `services.cluster.eventStream.papyrus`. The install or upgrade stops if you still use an old name, and tells you the new one.
+      - `papyrusLoader` is now `sink`: `services.eventStream.resources.papyrusLoader`, `env.papyrusLoader`, `papyrusLoaderImageVersion` and `services.cluster.eventStream.papyrusLoader`. **The old names are ignored without an error**, so move your values before you upgrade. Some `env` settings were removed, see the chart's values file.
+    - **Event Stream Pods Need More Resources**: Each pod of the internal event stream now requests 4 CPU and 8 GiB by default, up from 3 CPU and 6 GiB. There are two pods by default, so check that the cluster has room.
     - **Set Your Cloud Provider**: An install on cloud storage without `cloud.provider` now stops with an error. The chart documentation shows which value to set.
+    - **Copy Your Storage Key Secret**: If you use S3-compatible storage and keep its key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. 4.2.0 works without it, but in a later release query results in those namespaces will fail to load until the Secret exists.
     - **Model Gateway Trace Settings**: Names starting with `OTEL_` in `services.aiServices.extraEnv` now stop the install or upgrade. Use `tracing.otlpEndpoint` instead.
-    - **Job Orchestrator Needs a Password**: Before you upgrade a separately installed data plane, set `services.jobOrchestrator.apiAuth.value` to the value from the control plane. Jobs can also no longer create or change the orchestrator's deployments and flows.
+    - **Job Orchestrator Needs a Password**: Data planes get it from the key they already share with the control plane (`multiCluster.trustSecret`), so there is nothing to copy. A separately installed data plane on an older version does not send the password and is refused. Set `services.jobOrchestrator.apiAuth.enabled: false` on the control plane while you upgrade those data planes, then remove it. Jobs can also no longer create or change the orchestrator's deployments and flows.
     - **Spark 4.1.3 Removed**: Move computes and Spark jobs to `4.2.1` or `3.5.9`, or add `4.1.3` back in your settings. Jupyter has no Spark 4.1 kernel even if you add it back.
     - **No Local Spark in Jupyter**: Notebooks can no longer start Spark inside the Jupyter container with `master("local[*]")`. Run the code on a compute instead.
     - **Idle JDBC Sessions Close After 30 Minutes**: Temporary views and `SET` settings are lost, and BI tools have to reconnect. You can change this in the domain's Spark settings.
     - **Some Enterprise Catalog Tables No Longer Supported**: In the Enterprise Catalog (a preview feature), Avro, CSV, JSON, ORC, Parquet and text tables are no longer listed, readable or creatable. Iceberg tables are not affected.
     - **Interval Column Types in SQL API V2**: Query results from `GET /api/v2/domains/{domain}/sql/queries/{id}/result` now report `interval_day_time` instead of `bigint`, and `interval_year_month` instead of `interval`. The values do not change. V1 is not affected.
-    - **Owner Resource Role Removed** `BETA`: This applies if the `resourceGroupRoles` flag is on. Use **Contributor** for the same access, or add the person as an owner of the resource group to let them manage it.
+    - **Owner Resource Role Removed** `BETA`: This applies if the `resourceGroupRoles` flag is on. People who have this role lose the access it gave them when you upgrade. Give them **Contributor** for the same access, or add them as owners of the resource group to let them manage it.
   </BreakingChanges>
 
   <NewFeatures>
     - **Data Products** `BETA`: A private domain (one managed only by its own owners) can now share selected data with other private domains.
-      - **Turning It On**: Off by default. Admins turn on the `dataProducts` rollout flag. It works only where private domains are on.
+      - **Turning It Off**: On by default where private domains are on. Admins can turn off the `dataProducts` rollout flag. Nothing is shared until an owner shares a data product and the receiving domain's owners choose who can read it.
       - **Building**: Owners pick columns from tables in their domain's catalogs. Each selection becomes a view in the data product.
       - **Sharing**: Owners choose the domains to share with, give a reason and can set an end date. The receiving domain's owners choose who can read it.
       - **Reading**: Shared data appears under a `data_products` catalog in the SQL editor. Restart a running compute or job to pick up new access.
       - **Oversight**: The Admin Portal lists all data products, and admins can revoke a domain's access.
-    - **Temporary Storage Keys for Private Domains**: Computes, Spark jobs, notebooks and event streams in a private domain now get short-lived keys that reach only that domain's data, instead of permanent ones. Query results are stored in a separate folder for each domain.
-      - For full access to the domain's catalogs, use Spark image `4.2.1-v2`, `3.5.9-v2` or later. Custom image tags are allowed again.
+    - **Separate Query Results for Private Domains**: Query results are stored in a separate folder for each private domain.
+    - **Spark Images in Private Domains**: For full access to the domain's catalogs, use Spark image `4.2.1-v2`, `3.5.9-v2` or later. Custom image tags are allowed again.
     - **Spark Data Cache** `BETA`: A compute can keep Iceberg data on its local disks, so repeated reads are cheaper. Turn on the `dataCache` rollout flag, then pick a cache volume on the compute form. Needs Spark image `4.2.1-v2` or later.
     - **A Jupyter Kernel for Each Spark Version**: Choose the kernel in the Launcher or with **Kernel → Change Kernel**. Spark ML now works on Spark 4 computes.
       - Notebooks saved with the old Python 3 kernel open on the Spark 4.2 kernel.
@@ -65,12 +70,12 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - A new **Domain Owner** role gives users and groups the same permissions as the owners listed in **Settings → General Info**. A service account that gets the role through a group does not become an owner.
       - A resource group can use only namespaces that its domain has, and only domain members can get a resource role.
       - After the upgrade, existing resource groups get their namespaces filled in automatically, based on where their resources run.
-    - **License in the Helm Chart**: Set your IOMETE license with `license.value` or `license.existingSecret`. Without it, the install still works but shows a warning.
+    - **License in the Helm Chart**: Set your IOMETE license with `license.value` or `license.existingSecret`. Without it, 4.2.0 still works but shows a warning. **A later release will be read-only without a valid license**, so add yours now.
   </NewFeatures>
 
   <Improvements>
     - **Computes and Queries**
-      - New computes and Spark jobs use Spark `4.2.1-v2` by default. Existing ones keep their image. See the [Spark release notes](./spark.md).
+      - New computes and Spark jobs use Spark `4.2.1-v2` by default. Existing ones keep their image. **Before you move the compute that runs table maintenance to `4.2.1-v2` or `3.5.9-v2`, give the maintenance service account the `Alter Table` permission**, or rewriting data files and manifests fails. See the [Spark release notes](./spark.md).
       - Newly started computes give the driver more memory, and an idle driver frees memory it does not use. You can change this in the domain's Spark settings.
       - Saved query results are now read and deleted with the platform's own storage access. Results from a removed data plane show as expired. If your Spark settings changed where results are saved, older results also show as expired until you restart the compute.
       - **Settings → General Info** shows the Iceberg and Scala versions of each Spark version.
@@ -88,7 +93,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - Data Compaction records its run statistics through the event stream.
       - Cleanup Untracked Table Folders waits until a folder has been unchanged for 72 hours. Deleting is still off by default, so you only see what would be deleted.
     - **Security and Access**
-      - **Encrypted Secrets**: Passwords, storage keys, access tokens and LDAP, email and SSO credentials are now encrypted in the database. SQL worksheets saved from now on are encrypted in storage. `SECRET_ENCRYPTION_KEY` must be set. **Back up this key**, because a later release reads only the encrypted copies.
+      - **Encrypted Secrets**: Passwords, storage keys, access tokens and LDAP, email and SSO credentials are now encrypted in the database. SQL worksheets saved from now on are encrypted in storage. The key is in the `iom-secret-encryption-key` Secret, which the chart creates unless you set your own in `secretEncryptionKey.existingSecret`. **Back up this key**: without it, these secrets and worksheets cannot be read.
       - **Secret References**: A Spark catalog can point to a domain secret, Vault or OpenBao instead of storing the secret itself.
       - **Vault and OpenBao**: You can keep the Vault token in a secret (`secretStore.vaultSettings.tokenSecret`) and test a connection before saving it.
       - **Azure**: You can keep the storage account key in a Kubernetes Secret (`storage.azureSettings.storageAccountKeySecret`).
