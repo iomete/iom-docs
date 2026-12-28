@@ -22,7 +22,9 @@ You can also open JupyterLab from the list view by selecting **Open JupyterLab**
 
 ## Choosing a Kernel
 
-JupyterLab offers one Python kernel for each Spark version that IOMETE offers by default. Each kernel has the PySpark client that matches its Spark version.
+From IOMETE 4.2.0, JupyterLab offers one Python kernel for each Spark version that IOMETE offers by default. Each kernel has the PySpark client that matches its Spark version.
+
+Earlier versions have a single Python 3 kernel with PySpark 3.5. If a container was already running when you upgraded, [terminate it and start it again](./manage-containers.mdx#starting-and-stopping-containers) to get the new kernels.
 
 | Kernel | Use it with | PySpark client | Python |
 | -- | -- | -- | -- |
