@@ -48,6 +48,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
     - **Spark 4.1.3 Removed**: Move computes and Spark jobs to `4.2.1` or `3.5.9`, or add `4.1.3` back in your settings. With private domains on, you cannot add it back, because the upgrade stops. Jupyter has no Spark 4.1 kernel even if you add it back.
     - **No Local Spark in Jupyter**: Notebooks can no longer start Spark inside the Jupyter container with `master("local[*]")`. Run the code on a compute instead.
     - **Idle JDBC Sessions Close After 30 Minutes**: Temporary views and `SET` settings are lost, and BI tools have to reconnect. You can change this in the domain's Spark settings.
+    - **Temporary Views in SQL Editor V2**: Temporary views and `SET` settings now work only in the namespace where you created them. Create them again in each namespace you use.
     - **Some Enterprise Catalog Tables No Longer Supported**: In the Enterprise Catalog (a preview feature), Avro, CSV, JSON, ORC, Parquet and text tables are no longer listed, readable or creatable. Iceberg tables are not affected.
     - **Interval Column Types in SQL API V2**: Query results from `GET /api/v2/domains/{domain}/sql/queries/{id}/result` now report `interval_day_time` instead of `bigint`, and `interval_year_month` instead of `interval`. The values do not change. V1 is not affected.
     - **Owner Resource Role Removed** `BETA`: This applies if the `resourceGroupRoles` flag is on. People who have this role lose the access it gave them when you upgrade. Give them **Contributor** for the same access, or add them as owners of the resource group to let them manage it.
@@ -75,15 +76,21 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - **Before you run table maintenance on `4.2.1-v2` or `3.5.9-v2`, give its service account the `Alter Table` permission**, or rewriting data files and manifests fails.
       - New computes give the driver more memory.
       - Saved query results show as expired if their data plane was removed. If you changed where results are saved, restart the compute to see older ones.
+      - SQL API V2 can return results in pages, with `offset` and `limit`. Add `cellFormat=display` to get readable dates and timestamps, and exact numbers. Results removed from storage now return `410` instead of `500`.
     - **Spark Jobs**
       - Jobs without a schedule can set concurrency (**Allow**, **Replace** or **Forbid**). New jobs default to **Forbid**. Manual and API runs follow it in the **Priority-Based** flow.
       - Invalid cron schedules are rejected. `7` now means Sunday. For a job saved with `7` earlier, set the schedule to **None**, save, then set it again and save.
       - With run archival on, run metrics are kept for 7 days (`services.cluster.sparkAppMetricRetention.days`, `0` keeps them forever).
-      - The v2 log API adds `lines` and `maxLineLength`. Logs older than 30 days return `410`, and a missing pod `404`.
+      - The v2 log API adds `lines` and `maxLineLength`.
+      - Logs of a run that ended more than 30 days ago now return `410` in all API versions, so update scripts that expect an empty log. Downloading logs from a pod that no longer exists returns `404` instead of `500`.
       - The v2 job and job run APIs can hide secrets with `redact=true`.
       - File paths inside the Docker image no longer need `local://`, and one private registry can serve several namespaces.
     - **Marketplace Jobs**: Data Compaction `1.2.17`, Catalog Sync `5.2.2` and Cleanup Untracked Table Folders `0.1.7`. See the [Marketplace Jobs release notes](./marketplace-jobs.md).
       - Cleanup waits until a folder is unchanged for 72 hours. Deleting is still off by default.
+    - **MCP Server** `BETA`
+      - Where SQL Editor V2 is on, agents can page through a whole query result with `get_query_result`. Query tools return dates, timestamps, big numbers and nested values as readable text.
+      - `describe_table` also returns the table's current partitioning and properties.
+      - Tools that only read data are marked read-only, so MCP clients can tell them apart from tools that may change it.
     - **Security and Access**
       - **Encrypted Secrets**: Passwords, keys, tokens, sign-in credentials and newly saved SQL worksheets are encrypted. **Back up the key** in the `iom-secret-encryption-key` Secret, or your own (`secretEncryptionKey.existingSecret`). Without it, this data cannot be read.
       - **Secrets**: Spark catalogs can point to a domain secret, Vault or OpenBao. You can also keep the Vault token (`secretStore.vaultSettings.tokenSecret`) and Azure storage key (`storage.azureSettings.storageAccountKeySecret`) in secrets.
@@ -109,11 +116,12 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
 
   <BugFixes>
     - **Security**: Fixed several security issues.
-    - **SQL Queries**: Queries without a namespace use the compute's default one. Fixed stuck **Running** queries and slow errors on very wide tables.
-    - **Spark Jobs**: Fixed wrong run statuses, times and metrics. Jobs in different domains can share a name. Moving jobs to the **Legacy** flow no longer affects other domains, and needs permission to manage Spark jobs.
+    - **SQL Queries**: Queries without a namespace use the compute's default. Fixed failed queries that stayed in **Running** and didn't show their error, for example generated SQL with a long `IN (...)` list. Fixed slow errors on very wide tables.
+    - **Spark Jobs**: Fixed wrong run statuses, times and metrics. Fixed driver log downloads for Spark jobs when logs are kept in Splunk or Elasticsearch. Jobs in different domains can share a name. Moving jobs to the **Legacy** flow no longer affects other domains, and needs permission to manage Spark jobs.
     - **Audit**: The **Audit** page shows the correct database, table and columns.
     - **S3-Compatible Storage**: Private domains can create tables in new IOMETE-managed catalogs. Save older catalogs once to fix them. **Test Connection** now fails for a catalog with its own keys but no endpoint.
     - **Console**: Queued Spark runs now appear under **Starting**, not **Enqueued**. Fixed smaller display and link issues.
+    - **Install and Operations**: Fixed Helm 4 upgrades that failed with a conflict on the `iomete-plane-trust-secret` Secret. This affected platforms first installed on 4.0.3 or 4.1.0.
   </BugFixes>
 
   <Deprecations>
