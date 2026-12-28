@@ -87,6 +87,7 @@ const sidebars = {
             "deployment/life-cycle-management",
             "deployment/truststore",
             "deployment/network-policies",
+            "deployment/encryption-in-transit",
             "deployment/connect-namespace",
             "deployment/argocd",
             "deployment/nutanix-nkp",
