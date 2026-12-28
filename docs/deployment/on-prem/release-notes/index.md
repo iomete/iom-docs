@@ -28,14 +28,15 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - Without a policy, jobs and event streams that write there fail. So do jobs that create a database, such as MySQL Sync.
       - File Streaming doesn't fail. It skips the files and **never loads them, even after you add the policy**.
     - **Before You Narrow Access on an Upgraded Install**: First add a policy for the user of every streaming job that writes outside `default`. Otherwise a running File Streaming or Debezium CDC job loses the data it cannot write.
-    - **Private Domains Need Extra Settings**: If private domains are on (`features.privateDomains.enabled: true`), the install or upgrade stops until these are true, and names the value to change:
-      - Set `internalAuth.mode` to `enforce`.
-      - Set `networkPolicies.controlPlane.enabled` to `true`.
-      - Keep the restricted Kubernetes identities for Spark workloads on (the default).
-      - Keep data access audit and the internal event stream on, with at least one replica (the default).
-      - Use only Spark `4.2.1-v2`, `3.5.9-v2` or later (the default).
-      - After the upgrade, restart private domain computes, Spark jobs and event streams that were already running.
-      - Move existing private domain computes and Spark jobs on older Spark images to a supported version, and rebuild custom images on one. A compute on an outdated custom image still starts, but every query fails with "Compute cluster is not ready or reachable". See [Upgrading Private Domains to 4.2.0](../install.md#upgrading-private-domains-to-420).
+    - **Private Domains Need Extra Settings**: This applies if you have any private domain, even if `features.privateDomains.enabled` is now `false` (Helm only checks while it is `true`). Follow [Upgrading Private Domains to 4.2.0](../install.md#upgrading-private-domains-to-420).
+      - Before the upgrade, set `internalAuth.mode` to `warn` and check the logs for calls that would be rejected.
+      - Then set `internalAuth.mode` to `enforce` and `networkPolicies.controlPlane.enabled` to `true`.
+      - Keep the restricted Spark identities on. With `serviceAccount.annotations` or administrator-created service accounts, set `serviceAccount.restrictSparkJobs: true` after your cloud role trusts both Spark accounts.
+      - Keep data access audit and the internal event stream on (the default).
+      - Use only Spark `4.2.1-v2`, `3.5.9-v2` or later, and rebuild custom images on these. Otherwise queries fail with "Compute cluster is not ready or reachable".
+      - Upgrade separately installed data planes too. Private domains do not work on older ones.
+      - After the upgrade, restart running private domain computes, Spark jobs, event streams and notebooks.
+      - Not supported in private domains yet: File Streaming, MySQL Sync, Kafka Iceberg Stream, Cleanup Untracked Table Folders, and the Data Compaction `1.2.17` that 4.2.0 ships.
     - **Event Stream Settings Renamed**
       - `papyrus` is now `handler`: `services.eventStream.resources.papyrus`, `env.papyrus`, `papyrusImageVersion` and `services.cluster.eventStream.papyrus`. The install or upgrade stops if you still use an old name, and tells you the new one.
       - `papyrusLoader` is now `sink`: `services.eventStream.resources.papyrusLoader`, `env.papyrusLoader`, `papyrusLoaderImageVersion` and `services.cluster.eventStream.papyrusLoader`. **The old names are ignored without an error**, so move your values before you upgrade. Some `env` settings were removed, see the chart's values file.
@@ -44,7 +45,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
     - **Copy Your Storage Key Secret**: If you use S3-compatible storage and keep its key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. 4.2.0 works without it, but in a later release query results in those namespaces will fail to load until the Secret exists.
     - **Model Gateway Trace Settings**: Names starting with `OTEL_` in `services.aiServices.extraEnv` now stop the install or upgrade. Use `tracing.otlpEndpoint` instead.
     - **Job Orchestrator Needs a Password**: Data planes get it from the key they already share with the control plane (`multiCluster.trustSecret`), so there is nothing to copy. A separately installed data plane on an older version does not send the password and is refused. Set `services.jobOrchestrator.apiAuth.enabled: false` on the control plane while you upgrade those data planes, then remove it. Jobs can also no longer create or change the orchestrator's deployments and flows.
-    - **Spark 4.1.3 Removed**: Move computes and Spark jobs to `4.2.1` or `3.5.9`, or add `4.1.3` back in your settings. Jupyter has no Spark 4.1 kernel even if you add it back.
+    - **Spark 4.1.3 Removed**: Move computes and Spark jobs to `4.2.1` or `3.5.9`, or add `4.1.3` back in your settings. With private domains on, you cannot add it back, because the upgrade stops. Jupyter has no Spark 4.1 kernel even if you add it back.
     - **No Local Spark in Jupyter**: Notebooks can no longer start Spark inside the Jupyter container with `master("local[*]")`. Run the code on a compute instead.
     - **Idle JDBC Sessions Close After 30 Minutes**: Temporary views and `SET` settings are lost, and BI tools have to reconnect. You can change this in the domain's Spark settings.
     - **Some Enterprise Catalog Tables No Longer Supported**: In the Enterprise Catalog (a preview feature), Avro, CSV, JSON, ORC, Parquet and text tables are no longer listed, readable or creatable. Iceberg tables are not affected.
