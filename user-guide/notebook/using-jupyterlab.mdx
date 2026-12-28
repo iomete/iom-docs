@@ -3,7 +3,7 @@ title: Using JupyterLab
 description: Open JupyterLab, choose a kernel for your Spark version, connect to Spark clusters, and work with Git and S3 in Jupyter Containers.
 sidebar_label: Using JupyterLab
 last_update:
-  date: 12/23/2026
+  date: 12/28/2026
   author: Valid Akhundov
 ---
 
@@ -22,34 +22,37 @@ You can also open JupyterLab from the list view by selecting **Open JupyterLab**
 
 ## Choosing a Kernel
 
-JupyterLab offers one Python kernel for each Spark version your computes can run. Each kernel has the PySpark client that matches its Spark version.
+JupyterLab offers one Python kernel for each Spark version that IOMETE offers by default. Each kernel has the PySpark client that matches its Spark version.
 
 | Kernel | Use it with | PySpark client | Python |
 | -- | -- | -- | -- |
 | **Python 3.14 · Spark 4.2** (default) | Spark 4.2 computes | 4.2.1 | 3.14 |
-| **Python 3.14 · Spark 4.1** | Spark 4.1 computes | 4.1.3 | 3.14 |
 | **Python 3.12 · Spark 3.5** | Spark 3.5 computes | 3.5.9 | 3.12 |
 
-Pick the kernel that matches the Spark version of the compute you connect to. You'll find the compute's version on its detail page. A client newer than the compute can fail, and `pyspark.ml` over Spark Connect works only on Spark 4.x.
+Pick the kernel that matches the Spark version of the compute you connect to. To find it, open the compute's detail page and check the tag in the **Docker image** field: `4.2.1-v2` means Spark 4.2. A client newer than the compute can fail, and `pyspark.ml` over Spark Connect works only on Spark 4.x.
+
+There's no kernel for Spark 4.1. If your compute still runs Spark 4.1.3, move it to 4.2.1 and use the Spark 4.2 kernel.
 
 - **New notebooks:** choose the kernel in the Launcher. A notebook remembers its kernel when you save it.
 
-  <Img src="/img/jupyter/kernel-launcher.png" alt="JupyterLab Launcher showing one notebook card for each kernel: Spark 4.2, Spark 3.5, and Spark 4.1" maxWidth="385px" />
+  <Img src="/img/jupyter/kernel-launcher.png" alt="JupyterLab Launcher showing one notebook card for each kernel: Spark 4.2 and Spark 3.5" maxWidth="267px" />
 
-- **Existing notebooks:** a notebook saved before these kernels existed opens on the default kernel. If its compute runs Spark 4.1 or 3.5, switch with **Kernel > Change Kernel** and save the notebook.
+- **Existing notebooks:** a notebook saved before these kernels existed opens on the default kernel. If its compute runs Spark 3.5, switch with **Kernel > Change Kernel** and save the notebook.
 
-  <Img src="/img/jupyter/change-kernel.png" alt="Select Kernel dialog with the Python 3.14 · Spark 4.1 kernel selected" maxWidth="322px" />
+  <Img src="/img/jupyter/change-kernel.png" alt="Select Kernel dialog with the Python 3.12 · Spark 3.5 kernel selected" maxWidth="318px" />
 
-- **Installing packages:** `%pip install` in a notebook installs into that notebook's kernel only. `python` and `pip` in a terminal use the default kernel.
+- **Installing packages:** `%pip install` in a notebook installs into that notebook's kernel only. `!pip install`, and `python` and `pip` in a terminal, use the default Spark 4.2 kernel. Installed packages don't survive a container restart, so run `%pip install` again after one.
 
 Notebooks run Spark on a compute through Spark Connect. Local mode, such as `SparkSession.builder.master("local[*]")`, isn't available in Jupyter Containers.
 
 :::info Python UDFs on Spark 4.2
-On Spark 4.2 computes, Python UDFs need Arrow turned off for now. Run this in the notebook before you call the UDF:
+On Spark 4.2 computes, Python UDFs need Arrow turned off for now. Run this in the notebook before you define the UDF:
 
 ```python
 spark.conf.set("spark.sql.execution.pythonUDF.arrow.enabled", "false")
 ```
+
+If you already defined the UDF, run its cell again after you change the setting. Pandas UDFs don't work on Spark 4.2 computes yet, even with this setting.
 :::
 
 ## Connecting to IOMETE Compute Clusters
