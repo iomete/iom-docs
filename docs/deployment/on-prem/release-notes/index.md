@@ -102,9 +102,6 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - Platform pods can be spread across nodes (off by default, see the chart's values).
       - The compute proxy can check S3-compatible storage's TLS certificate (`services.sparkProxy.verifyStorageTls: true`). Add the storage's CA to the CA bundle, and a `caCertificates` Secret in each connected Spark namespace.
       - Release images are now signed.
-    - **MCP Server**
-      - New tools read Spark jobs, runs, events and logs. Off by default (`services.mcpServer.sparkJobsTools.enabled`).
-      - `run_query` and `explain_query` need a full namespace, such as `spark_catalog.default`.
     - **Console**
       - Clearer errors, searchable Spark settings, tabbed job forms and easier table description editing.
       - **Tags** is now **Classifications**.
