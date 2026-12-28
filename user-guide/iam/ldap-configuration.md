@@ -4,7 +4,7 @@ title: LDAP Configuration
 description: Connect IOMETE to an LDAP or Active Directory server to import users and groups and authenticate sign-ins against the directory.
 sidebar_label: LDAP Configuration
 last_update:
-  date: 12/25/2026
+  date: 12/28/2026
   author: Maksym Kryvchun
 ---
 
@@ -26,7 +26,7 @@ Each IOMETE installation supports a single, platform-wide LDAP configuration. Th
 
 The **General Options** section includes the following settings:
 
-- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`. LDAPS is also supported, for example `ldaps://ds.example.com:636`.
+- **Connection URL**: The URL to connect to your LDAP server. Example: `ldap://openldap.infra.svc:389`. Use `ldaps://` to encrypt the connection, for example `ldaps://ds.example.com:636`, and see [LDAPS Certificate Validation](#ldaps-certificate-validation). Without a port, IOMETE uses `389` for `ldap://` and `636` for `ldaps://`.
 - **Bind DN**: The distinguished name (DN) used for binding to the LDAP server. This bind DN must have the necessary permissions on the LDAP directory. Example: `cn=admin,dc=iomete,dc=com`
 - **Bind credential**: The password for the bind DN.
 
@@ -102,6 +102,80 @@ Use **Periodic full sync** to control whether IOMETE regularly synchronizes LDAP
 <Img src="/img/user-guide/iam/ldap/ldap-sync-settings.png" alt="LDAP sync settings with Periodic full sync enabled and a 86400 second interval" maxWidth="600px" />
 
 After filling in all required information, click **Save**.
+
+## LDAPS Certificate Validation
+
+From IOMETE `4.3.0`, every `ldaps://` connection checks the LDAP server's certificate. This covers **Test connection**, **Test authentication**, filter validation, saving the settings, user sign-in, and sync.
+
+The connection is refused unless:
+
+- A trusted certificate authority (CA) signed the certificate, directly or through intermediate certificates.
+- The certificate is within its validity dates.
+- The certificate lists the host name (or IP address) from your **Connection URL**.
+
+IOMETE does not check revocation lists (CRL or OCSP). `ldap://` connections are not encrypted and have no certificate to check.
+
+### Trusting a Company CA
+
+Certificates from public CAs work without extra setup. If your company's own CA signed the certificate, or it is self-signed:
+
+1. Create a `truststore.jks` with the public CAs plus yours, and store it in a Kubernetes Secret. Follow [Custom Java Truststore](/deployment/truststore).
+2. Point your Helm values at the Secret and run `helm upgrade`:
+
+   ```yaml
+   javaTrustStore:
+     enabled: true
+     secretName: java-truststore
+     fileName: truststore.jks
+     password: changeit
+   ```
+
+3. If you later change only the Secret, restart the identity service:
+
+   ```bash
+   kubectl rollout restart deployment/iom-identity -n iomete-system
+   ```
+
+If you set `caCertificates.jvm`, the identity service reads that JKS instead of `javaTrustStore`, so add your CA there. A PEM bundle alone (`caCertificates.pemKey`) is not enough.
+
+### Checking Your Server Before Upgrading
+
+Run this from a machine that can reach the LDAP server (OpenSSL 1.1.1 or later). Add `-CAfile your_ca.crt` for a company CA.
+
+```bash
+openssl s_client -connect ds.example.com:636 -servername ds.example.com \
+  -verify_hostname ds.example.com -verify_return_error </dev/null
+```
+
+A passing check prints `Verification: OK` and no `verify error` lines.
+
+### Fixing a Refused Certificate
+
+**Test connection** and **Test authentication** name the reason. Sync failures write it to the `iom-identity` log.
+
+| Reason | What to do |
+| ------ | ---------- |
+| The certificate is not trusted | Add the CA to the truststore. Also check that the server sends its intermediate certificates. |
+| The certificate has expired or is not yet valid | Renew the certificate on the LDAP server. |
+| The certificate is for another host | Use a host name listed in the certificate in the **Connection URL**, or reissue the certificate. |
+| The certificate was rejected: revoked, badly signed or using a weak algorithm | Reissue the certificate. |
+
+### Turning Validation Off Temporarily
+
+If an upgrade locks LDAP users out before you can fix the certificate, set this Helm value:
+
+```yaml
+services:
+  identity:
+    ldap:
+      trustAnyCertificate: true
+```
+
+:::warning
+With this on, IOMETE accepts any certificate for any host, so another machine can pose as your LDAP server and collect passwords. Turn it off as soon as the certificate works. The setting will be removed in the next minor release.
+:::
+
+Local IOMETE accounts sign in without LDAP, so you can still reach the settings page.
 
 ## Validating LDAP Filters
 
