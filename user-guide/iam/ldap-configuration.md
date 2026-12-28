@@ -105,7 +105,7 @@ After filling in all required information, click **Save**.
 
 ## LDAPS Certificate Validation
 
-From IOMETE `4.3.0`, IOMETE checks the certificate of an `ldaps://` server. The certificate must be valid and list the host name from your **Connection URL**.
+From IOMETE `4.3.0`, IOMETE checks the certificate of an `ldaps://` server. The certificate must be valid and list the host name from your **Connection URL**. If you already use `ldaps://` with a company or self-signed certificate, follow the steps below before you upgrade, or LDAP sign-in and sync fail.
 
 Certificates from public certificate authorities (CAs) work without any setup. If your company's own CA signed the certificate, or it is self-signed:
 
@@ -122,7 +122,7 @@ Certificates from public certificate authorities (CAs) work without any setup. I
 
    If you use `caCertificates.jvm`, add the CA to that truststore instead.
 
-3. If you later change only the Secret, restart the identity service:
+3. If `javaTrustStore` was already enabled before step 2, or you later change only the Secret, restart the identity service:
 
    ```bash
    kubectl rollout restart deployment/iom-identity -n iomete-system
