@@ -23,10 +23,10 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
     - **No Way Back to 4.1.0 Without a Backup**: 4.2.0 encrypts catalog secrets, Jupyter tokens and newly saved SQL worksheets in a form 4.1.0 cannot read.
       - Back up the database before you upgrade. To go back to 4.1.0, restore that backup. Worksheets saved in 4.2.0 stay unreadable there.
       - If several installs share one database, upgrade them together and give them the same encryption key.
-    - **Less Data Access by Default on New Installs**: On a new install, `default` is the only `spark_catalog` database that every user can access. Upgraded installs keep their current policies.
-      - For other databases, add a policy in **Data Security**. Admins need one too, and so does the user each job runs as (for table maintenance, the catalog's service account).
-      - Without a policy, event streams reject events for those databases, and jobs that write to them or create new ones (such as MySQL Sync) fail.
-      - The File Streaming job does not fail. It logs an error and skips the files. **Skipped files are never loaded, even after you grant access.**
+    - **Less Data Access on New Installs**: Users can access only the `default` database in `spark_catalog`. Upgraded installs don't change.
+      - For any other database, add a policy in **Data Security**. Admins and job users, including table maintenance, need one too.
+      - Without a policy, jobs and event streams that write there fail. So do jobs that create a database, such as MySQL Sync.
+      - File Streaming doesn't fail. It skips the files and **never loads them, even after you add the policy**.
     - **Before You Narrow Access on an Upgraded Install**: First add a policy for the user of every streaming job that writes outside `default`. Otherwise a running File Streaming or Debezium CDC job loses the data it cannot write.
     - **Private Domains Need Extra Settings**: If private domains are on (`features.privateDomains.enabled: true`), the install or upgrade stops until these are true, and names the value to change:
       - Set `internalAuth.mode` to `enforce`.
