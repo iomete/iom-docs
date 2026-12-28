@@ -35,6 +35,7 @@ import { Release, NewFeatures, Improvements, BugFixes, ReleaseDescription, Depre
       - Keep data access audit and the internal event stream on, with at least one replica (the default).
       - Use only Spark `4.2.1-v2`, `3.5.9-v2` or later (the default).
       - After the upgrade, restart private domain computes, Spark jobs and event streams that were already running.
+      - Move existing private domain computes and Spark jobs on older Spark images to a supported version, and rebuild custom images on one. A compute on an outdated custom image still starts, but every query fails with "Compute cluster is not ready or reachable". See [Upgrading Private Domains to 4.2.0](../install.md#upgrading-private-domains-to-420).
     - **Event Stream Settings Renamed**
       - `papyrus` is now `handler`: `services.eventStream.resources.papyrus`, `env.papyrus`, `papyrusImageVersion` and `services.cluster.eventStream.papyrus`. The install or upgrade stops if you still use an old name, and tells you the new one.
       - `papyrusLoader` is now `sink`: `services.eventStream.resources.papyrusLoader`, `env.papyrusLoader`, `papyrusLoaderImageVersion` and `services.cluster.eventStream.papyrusLoader`. **The old names are ignored without an error**, so move your values before you upgrade. Some `env` settings were removed, see the chart's values file.
