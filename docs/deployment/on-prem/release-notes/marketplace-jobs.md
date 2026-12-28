@@ -31,7 +31,7 @@ If an existing job's image starts with `iomete.azurecr.io/`, it keeps working on
 | TPC-DS Iceberg Generator        | tpcds-iceberg-generator         | 3.5.5    | 3.5.5             | Use job-templates in IOMETE                                                 |
 | Lakehouse Backup                | iomete-lakehouse-backup         | 1.4.2    | 1.4.2             | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)              |
 | Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7    | 0.1.7             | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
-| Compute Config Scan             | compute-config-scan             | 2.0.0    | Not available     | [Open ↗](/resources/open-source-spark-jobs/compute-config-scan)             |
+| Compute Config Scan             | compute-config-scan             | 2.0.0    | Private registry only | [Open ↗](/resources/open-source-spark-jobs/compute-config-scan)             |
 
 ---
 
@@ -46,6 +46,7 @@ If an existing job's image starts with `iomete.azurecr.io/`, it keeps working on
     - **Run-to-run tracking**: Each run is compared with the previous one and records every open compute as new, worse, the same, or fixed, in Iceberg tables under `spark_catalog.iomete_system_db`.
     - **Dashboard**: A SQL Editor dashboard shows the latest scan, with a link to each compute that has the setting.
     - **Reports**: A run that leaves something open can send a report by mail (`SCAN_EMAIL_TO`), to a Microsoft Teams channel (`SCAN_TEAMS_WEBHOOK`), or both.
+    - **Supported releases**: Tested on IOMETE 3.19.0 and 4.1.0. The image is only in the private registry, so a release before 4.1.0 needs it copied to a registry it pulls from. See [Running on an Earlier Release](/resources/open-source-spark-jobs/compute-config-scan#running-on-an-earlier-release).
 
     See [Compute Config Scan Job](/resources/open-source-spark-jobs/compute-config-scan).
   </NewFeatures>

@@ -21,8 +21,10 @@ Use it to keep an eye on a setting that should not stay on a compute, such as `s
 
 The job only reads. It calls each cluster's REST API, never changes a compute, and never reads the value of a secret. The one thing it writes outside its own tables is the link list of its [dashboard](#dashboard).
 
-:::info Image registry
-The image is published only to the private registry `iometerelease.azurecr.io`, which IOMETE 4.1.0 and later pull from.
+:::info Supported Releases
+The job is tested on IOMETE 3.19.0 and 4.1.0.
+
+The image is published only to the private registry `iometerelease.azurecr.io`, which IOMETE 4.1.0 and later pull from. A release before 4.1.0 cannot pull it on its own. See [Running on an Earlier Release](#running-on-an-earlier-release).
 :::
 
 ## What the Job Checks
@@ -73,6 +75,15 @@ Specify the following parameters when creating the job manually:
 | Main application file | `local:///app/spark_config_scan.py` |
 
 A daily schedule is the usual choice. One driver is enough, because Spark only writes the tables.
+
+### Running on an Earlier Release
+
+A release before 4.1.0 has no Marketplace card for this job, and it pulls job images from the public registry, where this image is not published. The job itself runs there once the release can pull the image:
+
+1. Pull `iometerelease.azurecr.io/iomete/compute-config-scan:2.0.0` with your [IOMETE registry username and pull token](../deployment/on-prem/install.md#log-in-to-the-iomete-registry), and push it to a registry your installation pulls from.
+2. Create the job with the [manual setup](#manual-setup). Set **Docker image** to the image's full name in that registry, for example `registry.example.com/iomete/compute-config-scan:2.0.0`.
+
+The tables, the dashboard, and the reports work the same way as on 4.1.0.
 
 ## Configuring the Job
 
