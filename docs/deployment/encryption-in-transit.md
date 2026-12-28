@@ -7,7 +7,7 @@ last_update:
   author: maksym-iomete
 ---
 
-IOMETE encrypts traffic between its services through [Istio ambient mode](https://istio.io/latest/docs/ambient/overview/). Ambient mode runs an agent on each node that encrypts connections between pods with mutual TLS (mTLS). You don't change IOMETE, and pods don't restart when you turn it on.
+IOMETE encrypts traffic between its services through [Istio ambient mode](https://istio.io/latest/docs/ambient/overview/). Ambient mode runs an agent on each node that encrypts connections between pods with mutual TLS (mTLS). You keep your IOMETE version, and pods don't restart when you turn it on.
 
 ## What Gets Encrypted
 
@@ -59,6 +59,7 @@ In the files below, replace:
 
 - `<iomete-namespace>` with the namespace of the IOMETE Helm release
 - `<helm-release-name>` with the release name (`helm list -n <iomete-namespace>`)
+- `<gateway-app>` with `iom-gateway-dp`, or with `iom-gateway` if `kubectl get pods -n <iomete-namespace> -l app=iom-gateway-dp` finds no pods
 
 ### If You Turned On the Control Plane Policy
 
@@ -88,7 +89,7 @@ spec:
     matchExpressions:
       - key: app
         operator: In
-        values: [iom-gateway, iom-gateway-dp, metastore]
+        values: [<gateway-app>, metastore]
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -159,7 +160,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [iom-gateway, iom-gateway-dp, metastore, presidio-analyzer]
+                values: [<gateway-app>, metastore, presidio-analyzer]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: <iomete-namespace>
