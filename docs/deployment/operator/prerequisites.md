@@ -3,8 +3,8 @@ title: Prerequisites for the IOMETE Operator
 sidebar_label: Prerequisites
 description: Prepare registry access, cluster capacity, PostgreSQL, object storage and namespaces before you install the IOMETE Operator.
 last_update:
-  date: 12/16/2026
-  author: Maksym Kryvchun
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 Before you install the IOMETE Operator, prepare access to the IOMETE registry, the cluster capacity, the PostgreSQL database, the object storage and the namespaces the data plane runs in. The operator creates none of them, and the data plane doesn't start until all of them are in place.
@@ -151,7 +151,8 @@ The chart selects these namespaces by name, so they need no IOMETE label. If you
 
 The chart doesn't copy Secrets between namespaces:
 
-- Create the database and storage credential Secrets in the data plane namespace.
+- Create the database credential Secrets in the data plane namespace.
+- If you keep the S3-compatible storage key in a Secret, create that Secret in the data plane namespace and in every namespace in `spec.namespaces`, because the compute proxy there reads query results from storage with it.
 - Create every image pull Secret in `docker.imagePullSecrets` in the data plane namespace and in every namespace in `spec.namespaces`, because Spark pods there use it to pull images.
 - If you enable `javaTrustStore`, create its Secret in every namespace as well.
 
