@@ -26,10 +26,22 @@ You can encrypt the traffic between IOMETE services with [Istio ambient mode](ht
 - Istio 1.31 or later, from a [supported release](https://istio.io/latest/docs/releases/supported-releases/). IOMETE tested 1.32.2 on Amazon EKS.
 - Rights to install node agents. They reserve about 0.3 CPU and 0.6 GiB of memory on each node.
 - No Istio sidecars. IOMETE doesn't support them, so remove any `istio-injection` label from IOMETE namespaces.
+- [`internalAuth.mode`](./on-prem/install.md#private-domain-requirements) set to `enforce`, so internal services reject unknown callers. Use `warn` first, and switch once [the logs](./on-prem/install.md#upgrading-private-domains-to-420) show no `internal-auth would reject`.
+- [`istioctl`](https://istio.io/latest/docs/ops/diagnostic-tools/istioctl/), to check the result.
 
-Try it on a test environment first, including your Spark jobs and Jupyter Containers. Repeat the steps on every cluster that runs IOMETE.
+Try it on a test environment first, including your Spark jobs and Jupyter Containers. Doris computes aren't tested with the mesh yet. Repeat the steps on every cluster that runs IOMETE.
 
 ## 1. Install Istio
+
+On OpenShift, GKE, EKS or k3s, or using Cilium? Check [Istio's platform requirements](https://istio.io/latest/docs/ambient/install/platform-prerequisites/) first.
+
+:::warning Already run Istio?
+Don't run the commands below as they are. [Configure Istio Ingress](./configure-ingress.md) installs an older Istio, so you may be many releases behind.
+
+- Follow [Istio's upgrade guide](https://istio.io/latest/docs/setup/upgrade/helm/) and don't skip many releases at once.
+- Pass your own values files again with `-f`, or `helm upgrade` can drop your settings.
+- If Helm says a resource already exists, add `--take-ownership` (Helm 3.17 or later) to the `base` command.
+:::
 
 ```bash
 helm repo add istio https://istio-release.storage.googleapis.com/charts
@@ -47,9 +59,6 @@ If you use an Istio ingress gateway, upgrade it to the same version:
 helm upgrade istio-ingress istio/gateway -n istio-system --version 1.32.2 --wait
 ```
 
-- **Already run an older Istio?** Read [Istio's upgrade guide](https://istio.io/latest/docs/setup/upgrade/helm/) first and don't skip many releases at once. If Helm says a resource already exists, add `--take-ownership` (Helm 3.17 or later) to the `base` command.
-- **On OpenShift, GKE or k3s?** Check [Istio's platform requirements](https://istio.io/latest/docs/ambient/install/platform-prerequisites/) first.
-
 ## 2. Update Your Network Policies
 
 Skip this step if you have no NetworkPolicies.
@@ -66,9 +75,11 @@ networkPolicies:
 
 If you run separate data planes (`iomete-lakehouse-runtime` releases), set the same value on each.
 
+With the [IOMETE Operator](./operator/configuration.md), set it under `spec` in your custom resource. The operator doesn't support this setting yet when `networkPolicies.controlPlane` or `networkPolicies.dataPlaneWorkloads` is on, because it can't create the Istio rules.
+
 If you applied files from [Network Policies](./network-policies.md), remove `# ` from the lines under each `Istio ambient only` note and apply the files again.
 
-In policies you wrote yourself:
+In policies you wrote yourself, including `extraIngress` and `extraEgress` entries:
 
 - Where a policy limits ports, also allow TCP `15008`.
 - Where a policy limits incoming traffic, also allow the health check address.
@@ -86,8 +97,6 @@ With `networkPolicies.controlPlane` or `networkPolicies.dataPlaneWorkloads` on, 
 To limit other ports, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/).
 :::
 
-Before you turn on the mesh, set [`internalAuth.mode`](./on-prem/install.md#private-domain-requirements) to `enforce`, so internal services reject unknown callers. Use `warn` first, and switch once the logs show no `internal-auth would reject`.
-
 ## 3. Turn On Encryption
 
 1. Label the IOMETE namespace and every Spark namespace, including [connected namespaces](./connect-namespace.md). Do the same for new ones later.
@@ -96,13 +105,13 @@ Before you turn on the mesh, set [`internalAuth.mode`](./on-prem/install.md#priv
    kubectl label namespace <namespace> istio.io/dataplane-mode=ambient
    ```
 
-2. Restart IOMETE, because open connections can stay unencrypted:
+2. Restart IOMETE, because open connections can stay unencrypted. Run this for the IOMETE namespace and every connected namespace. `helm list -n <iomete-namespace>` shows the release name.
 
    ```bash
-   kubectl rollout restart deployment,statefulset -n <iomete-namespace>
+   kubectl rollout restart deployment,statefulset -n <namespace> -l app.kubernetes.io/instance=<helm-release-name>
    ```
 
-3. Restart your running computes and jobs from the console.
+3. Restart your running computes, jobs, Jupyter Containers and event streams from the console. Warn users first, because notebooks lose their running kernels.
 
 ## 4. Check That It Works
 

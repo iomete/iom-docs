@@ -149,6 +149,8 @@ spec:
     # - from:
     #     - ipBlock:
     #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - {}
   policyTypes:
@@ -206,6 +208,8 @@ spec:
     # - from:
     #     - ipBlock:
     #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - {}
   policyTypes:
@@ -301,6 +305,8 @@ spec:
     # - from:
     #     - ipBlock:
     #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - ports:
         - protocol: UDP
