@@ -64,6 +64,8 @@ networkPolicies:
     enabled: true
 ```
 
+If you run separate data planes (`iomete-lakehouse-runtime` releases), set the same value on each.
+
 If you applied files from [Network Policies](./network-policies.md), remove `# ` from the lines under each `Istio ambient only` note and apply the files again.
 
 In policies you wrote yourself:
@@ -71,10 +73,17 @@ In policies you wrote yourself:
 - Where a policy limits ports, also allow TCP `15008`.
 - Where a policy limits incoming traffic, also allow the health check address.
 
-:::warning Network policies become less strict
-With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports.
+IOMETE's policies don't cover [waypoint proxies](https://istio.io/latest/docs/ambient/usage/waypoint/). If you use one, allow traffic to and from its pods yourself.
 
-To limit ports again, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/). IOMETE doesn't provide them yet.
+:::warning Network policies become less strict
+With the mesh, a policy still controls which pods can connect, but no longer to which port.
+
+With `networkPolicies.controlPlane` or `networkPolicies.dataPlaneWorkloads` on, the Helm setting above also adds Istio rules. They keep Spark on the same ports of the gateway, metastore and lakehouse agent as before.
+
+- The rules work only where Spark runs as its [restricted identities](./on-prem/install.md#restricted-spark-identities). Notebooks and event streams outside private domains aren't limited.
+- The rules also block other ports of these services that you opened to Spark with `extraIngress` or `extraEgress`.
+
+To limit other ports, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/).
 :::
 
 ## 3. Turn On Encryption
