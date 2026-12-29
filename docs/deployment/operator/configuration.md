@@ -3,8 +3,8 @@ title: Configuring a Data Plane with the IOMETE Operator
 sidebar_label: Configuration
 description: How the IometeDataPlaneEnterprise custom resource maps to chart values, which values the operator sets and how to keep credentials in Secrets.
 last_update:
-  date: 12/11/2026
-  author: Maksym Kryvchun
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 You configure a data plane through the `spec` of its `IometeDataPlaneEnterprise` custom resource. This page covers what the operator adds on top of the `iomete-data-plane-enterprise` Helm chart: how the resource maps to chart values, the values the operator always sets, and how to keep credentials out of the resource. For every other setting, use the chart reference on [Artifact Hub](https://artifacthub.io/packages/helm/iomete/iomete-data-plane-enterprise).
@@ -87,7 +87,7 @@ unset IOMETE_REGISTRY_TOKEN
 
 On OpenShift, `oc` accepts the same commands. On OpenShift, you can add the token to the cluster's global pull secret instead and skip `iomete-pull-secret`, as described in [Registry Access](./prerequisites.md#registry-access). For a mirror, create the Secret with your own registry's host and credentials instead, as described in [Pointing IOMETE at the Mirror](./air-gapped.md#pointing-iomete-at-the-mirror).
 
-The chart doesn't copy Secrets between namespaces, so also create `iomete-pull-secret` and `java-truststore` in every namespace in `spec.namespaces`. Spark pods there use `iomete-pull-secret` to pull images.
+The chart doesn't copy Secrets between namespaces, so also create `iomete-pull-secret`, `java-truststore` and `iomete-s3-credentials` in every namespace in `spec.namespaces`, with the same names and keys. Spark pods there use `iomete-pull-secret` to pull images, and the compute proxy there reads query results from storage with `iomete-s3-credentials`.
 
 Two values still go in the custom resource, because the chart can't read them from a Secret:
 

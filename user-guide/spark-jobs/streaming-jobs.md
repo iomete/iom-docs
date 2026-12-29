@@ -163,7 +163,7 @@ Below the metrics, you'll find **application details**: driver state, executor s
 
 ### Logs
 
-Kubernetes logs for the driver and executors. Use the **Instance selector** to switch between pods (when executor logs are enabled), adjust the **Log range**, and toggle **Auto-refresh** (on by default for active applications). You can also **Download** log files for offline analysis.
+Kubernetes logs for the driver and executors. Use the **Instance selector** to switch between pods (when executor logs are enabled), adjust the **Log range**, and toggle **Auto-refresh** (on by default for active applications). You can also **Download** log files for offline analysis. The **Log range** selector goes back 14 days at most. For older logs, use **Download**, which goes back 30 days. From 4.2.0, for a run that ended more than 30 days ago, the tab shows "Logs are no longer available for this run."
 
 <Img src="/img/guides/streaming-job/streaming-job-application-logs.png" alt="Application logs tab showing Kubernetes log viewer with instance selector and log range options" maxWidth="700px"/>
 

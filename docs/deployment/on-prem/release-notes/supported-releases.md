@@ -19,6 +19,7 @@ If you don't upgrade to every release, install an STS release, and move to a new
 
 | Release | Released | End of support |
 | --- | --- | --- |
+| 4.2.0 (STS) | December 26, 2026 | March 26, 2027 |
 | 4.1.0 (STS) | November 30, 2026 | February 28, 2027 |
 | 3.19.x | Earlier | February 28, 2027 |
 
