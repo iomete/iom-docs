@@ -3,8 +3,8 @@ title: Kubernetes Network Policies
 sidebar_label: Network Policies
 description: Learn how to configure network policies for IOMETE services in a Kubernetes cluster.
 last_update:
-  date: 12/14/2026
-  author: Shahriyar Novruzov
+  date: 12/29/2026
+  author: maksym-iomete
 ---
 
 IOMETE services rely on specific network configurations to function properly in a Kubernetes cluster. These network policies govern how different components communicate securely and efficiently.
@@ -145,6 +145,12 @@ spec:
     - from:
         - ipBlock:
             cidr: [API_SERVER_IP]/32  # Replace with your API server's IP
+    # Istio ambient only: health checks
+    # - from:
+    #     - ipBlock:
+    #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - {}
   policyTypes:
@@ -198,6 +204,12 @@ spec:
         - namespaceSelector:
             matchLabels:
               iomete.com/managed: "true"
+    # Istio ambient only: health checks
+    # - from:
+    #     - ipBlock:
+    #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - {}
   policyTypes:
@@ -286,6 +298,15 @@ spec:
       ports:
         - protocol: TCP
           port: 8888
+        # Istio ambient only: mesh traffic
+        # - protocol: TCP
+        #   port: 15008
+    # Istio ambient only: health checks
+    # - from:
+    #     - ipBlock:
+    #         cidr: 169.254.7.127/32
+    #     - ipBlock:
+    #         cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
   egress:
     - ports:
         - protocol: UDP
