@@ -39,7 +39,7 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
       1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
       2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
       3. Move your computes to this image.
-      4. When every compute runs `4.2.1-v3`, `3.5.9-v3` or later, rotate the storage keys, because clients received the old ones in earlier tickets.
+      4. When every compute, including those on custom images, runs `4.2.1-v3`, `3.5.9-v3` or later, replace the storage keys. Earlier images gave them to any client that used Arrow Fetch, which any user of a compute can turn on. Restart your computes with the new key, then delete the old one.
   </BreakingChanges>
 </Release>
 
@@ -49,7 +49,7 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
       1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
       2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
       3. Move your computes to this image.
-      4. When every compute runs `4.2.1-v3`, `3.5.9-v3` or later, rotate the storage keys, because clients received the old ones in earlier tickets.
+      4. When every compute, including those on custom images, runs `4.2.1-v3`, `3.5.9-v3` or later, replace the storage keys. Earlier images gave them to any client that used Arrow Fetch, which any user of a compute can turn on. Restart your computes with the new key, then delete the old one.
   </BreakingChanges>
 </Release>
 
