@@ -1,0 +1,226 @@
+---
+title: Compute Config Scan Job
+sidebar_label: Compute Config Scan
+description: Find every compute whose Spark configuration has a setting you name, across one or more IOMETE clusters, and track it in tables, a dashboard, and mail or Teams reports.
+last_update:
+  date: 12/29/2026
+  author: Turkel Mammadli
+---
+
+import FlexButton from "@site/src/components/FlexButton";
+import Img from "@site/src/components/Img";
+
+---
+
+The **Compute Config Scan Job** finds every compute whose Spark configuration has a setting you name, across every IOMETE cluster you list.
+
+Use it to keep an eye on a setting that should not stay on a compute, such as `spark.log.level=DEBUG`. Each run records what it finds in Iceberg tables and compares it with the previous run, so you can see what is new, what is fixed, and what is still open.
+
+- **Version**: `2.0.0`
+- **Source**: [View on GitHub](https://github.com/iomete/iomete-marketplace-jobs/tree/main/compute-config-scan)
+
+The job only reads. It calls each cluster's REST API, never changes a compute, and never reads the value of a secret. The one thing it writes outside its own tables is the link list of its [dashboard](#dashboard).
+
+:::info Supported Releases
+The job is tested on IOMETE 3.19.0 and 4.1.0.
+
+The image is published only to the private registry `iometerelease.azurecr.io`, which IOMETE 4.1.0 and later pull from. A release before 4.1.0 cannot pull it on its own. See [Running on an Earlier Release](#running-on-an-earlier-release).
+:::
+
+## What the Job Checks
+
+You choose the setting with two environment variables. `SCAN_KEY` is the config key and `SCAN_VALUE` is the value. Both are case-insensitive patterns that accept `*` and `?`.
+
+| Looking For | `SCAN_KEY` | `SCAN_VALUE` |
+|---|---|---|
+| Computes that log at DEBUG level | `spark.log.level` | `DEBUG` |
+| Computes with speculative execution switched on | `spark.speculation` | `true` |
+| Computes that set any shuffle option | `spark.shuffle.*` | Empty, which means any value |
+
+For every domain of every cluster, the job looks in these places:
+
+| Place | Detail |
+|---|---|
+| The domain's [Global Spark Settings](/resources/user-guide/global-spark-settings) | A match here applies to every compute of the domain that does not set the key itself. |
+| Each compute | The Spark config, the environment variables, the Java options (`-Dkey=value`), and the keys of the secrets the compute references. Deleted computes are skipped. |
+
+A compute's own value wins over the domain's value. A secret whose key matches counts as a finding, because the job cannot read its value and it may be the one you are looking for.
+
+For each compute with the setting, the job records who to talk to: who created the compute, who changed it last, and the domain owners.
+
+## Installation
+
+You can deploy this job from the Marketplace or create the job template manually. The Marketplace flow is recommended because it pre-fills the image, the main application file, and an example of each required environment variable.
+
+### Marketplace
+
+- Open **Job Templates** from the left sidebar.
+- Click <FlexButton label="Marketplace" /> to open the list of preconfigured Marketplace jobs.
+- Find `compute-config-scan`, open the actions menu, and click <FlexButton label="Deploy" />.
+- The Marketplace template opens a pre-filled **Create New Job** form. Replace the example values with your own, as described in [Configuring the Job](#configuring-the-job).
+
+If your IOMETE release has no `compute-config-scan` card yet, use the manual setup.
+
+### Manual Setup
+
+Create a job template manually with [**New Job Template**](/resources/user-guide/spark-jobs/creating-spark-job) if you do not use the Marketplace flow.
+
+Specify the following parameters when creating the job manually:
+
+| Field | Value |
+|---|---|
+| Name | `compute-config-scan` |
+| Docker image | `iomete/compute-config-scan:2.0.0` |
+| Application type | Python |
+| Main application file | `local:///app/spark_config_scan.py` |
+
+A daily schedule is the usual choice. One driver is enough, because Spark only writes the tables.
+
+### Running on an Earlier Release
+
+A release before 4.1.0 has no Marketplace card for this job, and it pulls job images from the public registry, where this image is not published. The job itself runs there once the release can pull the image:
+
+1. On 3.19.x, set the Helm value `features.secretsV2.enabled` to `true`. [Secrets V2](/resources/user-guide/feature-flags/secrets-v2) is off by default there, and without it the job cannot read its tokens from secrets.
+2. Pull `iometerelease.azurecr.io/iomete/compute-config-scan:2.0.0` with your [IOMETE registry username and pull token](../deployment/on-prem/install.md#log-in-to-the-iomete-registry), and push it to a registry your installation pulls from.
+3. Create the job with the [manual setup](#manual-setup). Set **Docker image** to the image's full name in that registry, for example `registry.example.com/iomete/compute-config-scan:2.0.0`.
+
+The tables, the dashboard, and the reports work the same way as on 4.1.0.
+
+## Configuring the Job
+
+You configure the job with environment variables. Three of them are required: `SCAN_TARGETS`, one `SCAN_TOKEN_<NAME>` per cluster, and `SCAN_KEY`. Set `SCAN_SOURCE_CLUSTER` as well, because the dashboard and the report mail need it.
+
+### Listing the Clusters
+
+`SCAN_TARGETS` lists the clusters to scan as `name=address` pairs, separated by commas:
+
+```text
+SCAN_TARGETS=prod=https://console.prod.example.com,test=https://console.test.example.com
+```
+
+The name is yours to choose. The reports, the tables, and the token variables use it.
+
+### Providing Access Tokens
+
+The job needs an [access token](/resources/user-guide/access-tokens/personal) of an admin user of each cluster it scans.
+
+1. Create the token in the cluster you want to scan.
+2. In the domain where the job runs, create a [secret](/resources/user-guide/secrets) named `SCAN_TOKEN_<NAME>`. `<NAME>` is the cluster's name from `SCAN_TARGETS` in upper case, with every character that is not a letter or a digit replaced by `_`. For example, the cluster `dev_east-1` needs the secret `SCAN_TOKEN_DEV_EAST_1`.
+3. In the job, add an environment variable of the same name and take its value from that secret.
+
+Do not type a token into the job as a plain value.
+
+With a token that is not an admin's, the scan can miss computes without any error, because the job sees only the computes the token's user may view. It skips the domains the token cannot read and reports their cluster as not scanned completely.
+
+The job sends each token only to that cluster's address in `SCAN_TARGETS`. It does not follow redirects, so give each cluster the address that answers itself.
+
+### Naming the Job's Own Cluster
+
+Set `SCAN_SOURCE_CLUSTER` to the name of the cluster the job runs in, and list that cluster in `SCAN_TARGETS` too. The job sends the report mail and updates the dashboard through that cluster's API.
+
+From inside a cluster, the console's public address is often not reachable. In that case, use the in-cluster gateway address for that cluster and give the public address in `SCAN_CONSOLE_URIS`, so that the links in the reports and the dashboard still open:
+
+```text
+SCAN_TARGETS=prod=http://iom-gateway.iomete-system.svc.cluster.local
+SCAN_SOURCE_CLUSTER=prod
+SCAN_CONSOLE_URIS=prod=https://console.prod.example.com
+```
+
+Replace `iomete-system` with the namespace IOMETE is installed in.
+
+### Environment Variables
+
+| Variable | Meaning |
+|---|---|
+| `SCAN_TARGETS` | `name=address` for each cluster to scan. Required. |
+| `SCAN_TOKEN_<NAME>` | Admin access token of each cluster, from a domain secret. Required. |
+| `SCAN_KEY` | Config key to look for, as a case-insensitive pattern. Required. |
+| `SCAN_VALUE` | Only values that match this case-insensitive pattern count. Empty or not set means any value. |
+| `SCAN_SOURCE_CLUSTER` | Name of the cluster the job runs in. Required for the dashboard and the report mail. |
+| `SCAN_CONSOLE_URIS` | `name=address` for each cluster whose console opens at another address than the one in `SCAN_TARGETS`. |
+| `SCAN_TITLE` | Name of the report mail, the Teams card, and the Spark application. Default: `Compute config scan`. |
+| `SCAN_DATABASE` | Database for the tables. Default: `spark_catalog.iomete_system_db`. |
+| `SCAN_RUNS_TABLE`, `SCAN_FINDINGS_TABLE`, `SCAN_CHANGES_TABLE` | Table names. Defaults: `spark_config_scan_runs`, `spark_config_scan_findings`, `spark_config_scan_changes`. |
+| `SCAN_EMAIL_TO` | Comma-separated addresses that receive the report mail. |
+| `SCAN_SMTP_PASSWORD` | Password of the cluster's mail server, when it requires a login. Take it from a domain secret. |
+| `SCAN_TEAMS_WEBHOOK` | Address of a Teams channel's Workflows webhook. Take it from a domain secret. |
+| `SCAN_TIMEOUT` | Seconds one API request may take. Default: `60`. |
+| `SCAN_INSECURE` | `1` skips TLS certificate verification. |
+| `SCAN_CA_BUNDLE` | Path of a CA file to verify certificates against. |
+
+### Scanning for More Than One Setting
+
+One job looks for one setting. To look for another, create a second job with its own `SCAN_KEY`, its own `SCAN_TITLE`, and its own tables (`SCAN_RUNS_TABLE`, `SCAN_FINDINGS_TABLE`, and `SCAN_CHANGES_TABLE`, or another `SCAN_DATABASE`).
+
+:::warning Do not share tables between two jobs
+Two jobs that write to the same tables each take the other's last run for their own. Each then reports the other's computes as fixed. The same happens when you change `SCAN_KEY` or `SCAN_VALUE` of an existing job, so give it new tables too.
+:::
+
+## Tables
+
+The job creates its tables on the first run, in `SCAN_DATABASE`. They are Iceberg tables partitioned by day. Every column has a comment, which `DESCRIBE TABLE EXTENDED` shows.
+
+| Table | One Row Per |
+|---|---|
+| `spark_config_scan_runs` | Run: when it ran, what it looked for, its status, and how much of each cluster it scanned. |
+| `spark_config_scan_findings` | Place a compute gets the setting from: the compute, its owner, where the key sits, and its value. |
+| `spark_config_scan_changes` | Compute and cluster, compared with the previous run. `is_open` says whether it still needs attention, and `open_since` since when. `change` is `WORSE` (for example, a compute that now has the setting), `BETTER` (for example, fixed), `SAME`, or `NEW` (no earlier scan to compare with). |
+| `spark_config_scan_dashboards` | Installed dashboard, so that the job knows which link lists to update. |
+
+A run ends in one of three statuses:
+
+| Status | Meaning |
+|---|---|
+| `SUCCEEDED` | Every cluster was scanned completely. |
+| `PARTIAL` | At least one cluster was not scanned completely. What the job read is recorded. |
+| `FAILED` | Nothing could be read. |
+
+A compute stays open until a run reads its domain and no longer finds the setting there. The job carries over what a run could not read as not rechecked. It never reports it as fixed.
+
+The values of keys that look like credentials are masked before the job logs or stores them.
+
+## Dashboard
+
+The job comes with a [dashboard](/resources/user-guide/sql-editor/dashboards) for the SQL Editor. It shows the numbers of the latest scan, a link to each compute with the setting, a bar per cluster, and the clusters the scan did not cover.
+
+<Img
+  src="/img/spark-job/marketplace/compute-config-scan/dashboard.png"
+  alt="The Compute Config Scan dashboard in the SQL Editor, with the numbers of the latest scan, links to the computes that have the setting, and a bar per cluster"
+/>
+
+You install the dashboard once, with the `deploy_dashboards.py` script from the job's [source folder](https://github.com/iomete/iomete-marketplace-jobs/tree/main/compute-config-scan). Run it on your own machine after the job's first run, with a running compute to execute the queries:
+
+```bash
+cp envs.example.csv envs.csv   # the cluster's name, console address, and an access token
+python deploy_dashboards.py --envs envs.csv --host <cluster-name> --domain <domain> --compute <compute-name>
+```
+
+The dashboard appears in the domain's SQL Editor under **Worksheets** > **Shared** > `compute-config-scan`. From then on, the job updates the dashboard's link list after every run, so the links always match the numbers.
+
+If the job does not use the default tables, add `--database`, `--runs-table`, and `--findings-table` with the job's values. For a second dashboard in the same domain, also add `--folder` with a new name, or it replaces the first one.
+
+To change the dashboard, edit `deploy_dashboards.py` and install it again. A change made in the editor is lost on the next install.
+
+## Reports
+
+The job can send a short report after every run that leaves something open: a compute with the setting, or a cluster that was not scanned completely. A run that leaves nothing open sends no report.
+
+The report says what is new since the last run, what is fixed, what is still open, and how many of the open computes are running. It lists each compute with a link and its owner, and each cluster that was not covered with the cluster's own error message. The report shows the `SCAN_KEY` and `SCAN_VALUE` you search for, so never put a credential in `SCAN_VALUE`. It contains no other config value, no secret, and no token.
+
+<Img
+  src="/img/spark-job/marketplace/compute-config-scan/report-mail.png"
+  alt="A report mail of the Compute Config Scan job, with the counts of new, fixed, still open and running computes, a row per compute, and a cluster that was not scanned completely"
+  maxWidth="560px"
+  centered
+/>
+
+| Channel | How to Turn It On |
+|---|---|
+| Mail | Set `SCAN_EMAIL_TO`. The job sends through the [mail server configured](/resources/user-guide/email-settings) for its own cluster. If that server requires a login, also set `SCAN_SMTP_PASSWORD` from a domain secret. |
+| Microsoft Teams | In the channel, create a Workflows webhook from the template **When a Teams webhook request is received**. Store its address in a domain secret and set `SCAN_TEAMS_WEBHOOK` from it. |
+
+You can turn on both. Each is sent on its own, so a failure of one does not hold back the other.
+
+:::info A report that cannot be sent fails the run
+No report means that nothing is open. So when a report is due and the job cannot send it, the run fails.
+:::

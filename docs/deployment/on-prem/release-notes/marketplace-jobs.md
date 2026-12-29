@@ -3,8 +3,8 @@ title: Marketplace Jobs
 sidebar_label: Marketplace Jobs
 description: Release notes for IOMETE Marketplace Jobs. Learn about updates, improvements, and bug fixes for various data integration and processing jobs.
 last_update:
-  date: 10/21/2026
-  author: Abhishek Pathania
+  date: 12/28/2026
+  author: Turkel Mammadli
 ---
 
 import Img from '@site/src/components/Img';
@@ -31,10 +31,26 @@ If an existing job's image starts with `iomete.azurecr.io/`, it keeps working on
 | TPC-DS Iceberg Generator        | tpcds-iceberg-generator         | 3.5.5    | 3.5.5             | Use job-templates in IOMETE                                                 |
 | Lakehouse Backup                | iomete-lakehouse-backup         | 1.4.2    | 1.4.2             | [Open ↗](../../../open-source-spark-jobs/lakehouse-backup.mdx)              |
 | Cleanup Untracked Table Folders | cleanup-untracked-table-folders | 0.1.7    | 0.1.7             | [Open ↗](/resources/open-source-spark-jobs/cleanup-untracked-table-folders) |
+| Compute Config Scan             | compute-config-scan             | 2.0.0    | Private registry only | [Open ↗](/resources/open-source-spark-jobs/compute-config-scan)             |
 
 ---
 
 ## Recent Releases
+
+<Release name="Compute Config Scan Job" version="2.0.0" date="December 28, 2026">
+  <NewFeatures>
+    Added a new marketplace job that finds every compute whose Spark configuration has a setting you name, across one or more IOMETE clusters. This is its first release in the Marketplace.
+
+    - **Any setting**: `SCAN_KEY` and `SCAN_VALUE` choose the config key and value to look for, as case-insensitive patterns, for example `spark.log.level` and `DEBUG`.
+    - **Several clusters**: One job scans every cluster listed in `SCAN_TARGETS` through its REST API, with an admin access token per cluster taken from a domain secret. The job only reads.
+    - **Run-to-run tracking**: Each run is compared with the previous one and records every open compute as new, worse, the same, or fixed, in Iceberg tables under `spark_catalog.iomete_system_db`.
+    - **Dashboard**: A SQL Editor dashboard shows the latest scan, with a link to each compute that has the setting.
+    - **Reports**: A run that leaves something open can send a report by mail (`SCAN_EMAIL_TO`), to a Microsoft Teams channel (`SCAN_TEAMS_WEBHOOK`), or both.
+    - **Supported releases**: Tested on IOMETE 3.19.0 and 4.1.0. The image is only in the private registry, so a release before 4.1.0 needs it copied to a registry it pulls from. See [Running on an Earlier Release](/resources/open-source-spark-jobs/compute-config-scan#running-on-an-earlier-release).
+
+    See [Compute Config Scan Job](/resources/open-source-spark-jobs/compute-config-scan).
+  </NewFeatures>
+</Release>
 
 <Release name="Cleanup Untracked Table Folders Job" version="0.1.7" date="December 10, 2026">
   <ReleaseDescription>
