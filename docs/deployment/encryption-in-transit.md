@@ -1,7 +1,7 @@
 ---
 title: Encrypting Traffic Between IOMETE Services
 sidebar_label: Encryption in Transit
-description: Encrypt traffic between IOMETE services, Spark and Doris pods with Istio ambient mode.
+description: Encrypt traffic between IOMETE services and Spark pods with Istio ambient mode.
 last_update:
   date: 12/29/2026
   author: maksym-iomete
@@ -13,7 +13,7 @@ You can encrypt the traffic between IOMETE services with [Istio ambient mode](ht
 
 | Traffic | Encrypted? |
 | --- | --- |
-| Between IOMETE services, Spark and Doris pods | Yes, with this setup |
+| Between IOMETE services and Spark pods | Yes, with this setup |
 | From an Istio ingress gateway to IOMETE | Yes, with this setup |
 | From users to your ingress | Yes, with [your ingress certificate](./configure-ingress.md) |
 | To your database, object storage, LDAP and email | Only if you set up TLS for each one. See [private certificates](./truststore.md). |
@@ -27,7 +27,7 @@ You can encrypt the traffic between IOMETE services with [Istio ambient mode](ht
 - Rights to install node agents. They reserve about 0.3 CPU and 0.6 GiB of memory on each node.
 - No Istio sidecars. IOMETE doesn't support them, so remove any `istio-injection` label from IOMETE namespaces.
 
-Try it on a test environment first, including your Spark jobs, Jupyter Containers and Doris computes. Repeat the steps on every cluster that runs IOMETE.
+Try it on a test environment first, including your Spark jobs and Jupyter Containers. Repeat the steps on every cluster that runs IOMETE.
 
 ## 1. Install Istio
 
@@ -52,7 +52,7 @@ helm upgrade istio-ingress istio/gateway -n istio-system --version 1.32.2 --wait
 
 ## 2. Update Your Network Policies
 
-Skip this step if you have no NetworkPolicies and no Doris computes.
+Skip this step if you have no NetworkPolicies.
 
 Your policies must allow two things: mesh traffic on TCP port `15008`, and health checks from `169.254.7.127`. On IPv6 clusters, also allow `fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128`.
 
@@ -177,9 +177,6 @@ spec:
       - key: iomete.com/appType
         operator: In
         values: [compute, sparkApp, scheduledSparkApp, eventStream]
-      - key: iomete.com/engine
-        operator: NotIn
-        values: [doris]
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -231,55 +228,6 @@ Apply it to the IOMETE namespace and every Spark namespace.
 </details>
 
 <details>
-<summary>You use Doris computes</summary>
-
-Add this next to the [policy IOMETE creates](./network-policies.md#networkpolicy-enforcement-is-a-prerequisite-for-doris-computes) for each Doris compute. Keep the `network-policy-canary` lines, or IOMETE refuses Doris computes.
-
-```yaml title="ambient-doris.yaml"
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: istio-ambient-doris
-spec:
-  podSelector:
-    matchLabels:
-      iomete.com/engine: doris
-    matchExpressions:
-      - key: iomete.com/network-policy-canary
-        operator: DoesNotExist
-  policyTypes: [Ingress]
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              service: spark-proxy-server
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: <iomete-namespace>
-          podSelector:
-            matchLabels:
-              service: doris-operator
-        - namespaceSelector:
-            matchExpressions:
-              - key: kubernetes.io/metadata.name
-                operator: In
-                values: [<iomete-namespace>, monitoring]
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: prometheus
-      ports:
-        - protocol: TCP
-          port: 15008
-    - from:
-        - ipBlock:
-            cidr: 169.254.7.127/32
-```
-
-Apply it to every namespace that runs Doris computes.
-
-</details>
-
-<details>
 <summary>You have your own policies</summary>
 
 - Where a policy limits ports, also allow TCP `15008`.
@@ -289,7 +237,7 @@ Apply it to every namespace that runs Doris computes.
 </details>
 
 :::warning Network policies become less strict
-With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports. The compute proxy, doris-operator and Prometheus can reach every Doris port, including internal ones that need no login.
+With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports.
 
 To limit ports again, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/). IOMETE doesn't provide them yet.
 :::
@@ -336,7 +284,6 @@ To limit ports again, use [Istio authorization policies](https://istio.io/latest
 | --- | --- |
 | Pods stay not ready | A policy blocks health checks from `169.254.7.127`. |
 | Connections time out | A policy blocks TCP `15008`. |
-| Doris computes are refused | The `network-policy-canary` lines are missing. Add them and restart the lakehouse agent. |
 
 To turn encryption off, remove the label:
 
