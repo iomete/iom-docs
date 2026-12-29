@@ -177,6 +177,9 @@ spec:
       - key: iomete.com/appType
         operator: In
         values: [compute, sparkApp, scheduledSparkApp, eventStream]
+      - key: iomete.com/engine
+        operator: NotIn
+        values: [doris]
   policyTypes: [Ingress]
   ingress:
     - from:
