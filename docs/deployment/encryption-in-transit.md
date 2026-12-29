@@ -74,6 +74,8 @@ In policies you wrote yourself:
 :::warning Network policies become less strict
 With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports.
 
+Before you turn on the mesh, set [`internalAuth.mode`](./on-prem/install.md#private-domain-requirements) to `enforce`, so internal services reject unknown callers. Use `warn` first, and switch once the logs show no `internal-auth would reject`.
+
 To limit ports again, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/). IOMETE doesn't provide them yet.
 :::
 
