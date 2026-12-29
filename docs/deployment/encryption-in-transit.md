@@ -83,10 +83,10 @@ With `networkPolicies.controlPlane` or `networkPolicies.dataPlaneWorkloads` on, 
 - The rules work only where Spark runs as its [restricted identities](./on-prem/install.md#restricted-spark-identities). Notebooks and event streams outside private domains aren't limited.
 - The rules also block other ports of these services that you opened to Spark with `extraIngress` or `extraEgress`.
 
-Before you turn on the mesh, set [`internalAuth.mode`](./on-prem/install.md#private-domain-requirements) to `enforce`, so internal services reject unknown callers. Use `warn` first, and switch once the logs show no `internal-auth would reject`.
-
 To limit other ports, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/).
 :::
+
+Before you turn on the mesh, set [`internalAuth.mode`](./on-prem/install.md#private-domain-requirements) to `enforce`, so internal services reject unknown callers. Use `warn` first, and switch once the logs show no `internal-auth would reject`.
 
 ## 3. Turn On Encryption
 
