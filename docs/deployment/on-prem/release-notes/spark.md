@@ -3,8 +3,8 @@ title: IOMETE Spark Release Notes
 sidebar_label: Spark
 description: Release notes for IOMETE Spark images. Learn about new features, improvements, security updates, and bug fixes in each Spark image release.
 last_update:
-  date: 12/24/2026
-  author: Shahriyar Novruzov
+  date: 12/28/2026
+  author: Shashank Chaudhary
 ---
 
 import Mailer from '@site/src/components/Mailer';
@@ -32,6 +32,26 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
     `az acr repository show-tags -n iomete --repository iomete/spark --detail`.
     Never an rc push or the tagged commit date; both predate availability.
 */}
+
+<Release name="Spark" version="4.2.1-v3" date="TBD">
+  <BreakingChanges>
+    - **Upgrade IOMETE First, Then Replace Your Storage Key**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role, Azure and Google Cloud storage need no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later, including every separately installed data plane. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`, or `secretKeySecret` under the older `minioSettings` or `dellEcsSettings`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. Without the Secret, query results from computes on this image don't load there.
+      3. Move your computes to this image. Rebuild custom images on it first. Also replace older images in `docker.defaultSparkVersion` and `docker.additionalSparkVersions`, or new computes can still run one.
+      4. When every compute runs `4.2.1-v3` or later in the 4.2 line, or `3.5.9-v3` or later in the 3.5 line, replace the storage key. Earlier images gave it to any client that used Arrow Fetch, which any user of a compute can turn on. Spark 4.1 has no fixed image, so move those computes to 4.2 or 3.5 first. Jobs and IOMETE's services use the same key and fail if you delete it too early, so follow the steps in order. **A copied key works until you finish them.** See [Storage Keys in Query Results](../install.md#storage-keys-in-query-results) for the commands and the full steps.
+  </BreakingChanges>
+</Release>
+
+<Release name="Spark" version="3.5.9-v3" date="TBD">
+  <BreakingChanges>
+    - **Upgrade IOMETE First, Then Replace Your Storage Key**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role, Azure and Google Cloud storage need no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later, including every separately installed data plane. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`, or `secretKeySecret` under the older `minioSettings` or `dellEcsSettings`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. Without the Secret, query results from computes on this image don't load there.
+      3. Move your computes to this image. Rebuild custom images on it first. Also replace older images in `docker.defaultSparkVersion` and `docker.additionalSparkVersions`, or new computes can still run one.
+      4. When every compute runs `4.2.1-v3` or later in the 4.2 line, or `3.5.9-v3` or later in the 3.5 line, replace the storage key. Earlier images gave it to any client that used Arrow Fetch, which any user of a compute can turn on. Spark 4.1 has no fixed image, so move those computes to 4.2 or 3.5 first. Jobs and IOMETE's services use the same key and fail if you delete it too early, so follow the steps in order. **A copied key works until you finish them.** See [Storage Keys in Query Results](../install.md#storage-keys-in-query-results) for the commands and the full steps.
+  </BreakingChanges>
+</Release>
 
 <Release name="Spark" version="4.2.1-v2" date="December 24, 2026">
   <BreakingChanges>
