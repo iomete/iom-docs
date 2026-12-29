@@ -64,10 +64,12 @@ networkPolicies:
     enabled: true
 ```
 
-Update policies you wrote yourself by hand:
+If you applied files from [Network Policies](./network-policies.md), remove `# ` from the lines under each `Istio ambient only` note and apply the files again.
+
+In policies you wrote yourself:
 
 - Where a policy limits ports, also allow TCP `15008`.
-- Where a policy limits incoming traffic, also allow the health check address. This includes `iomete-ingress-egress` and `iomete-spark-operator` from [Network Policies](./network-policies.md).
+- Where a policy limits incoming traffic, also allow the health check address.
 
 :::warning Network policies become less strict
 With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports.
