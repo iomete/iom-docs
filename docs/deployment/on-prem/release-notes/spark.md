@@ -35,21 +35,29 @@ IOMETE Spark images ship on their own cadence, independent of platform releases.
 
 <Release name="Spark" version="4.2.1-v3" date="TBD">
   <BreakingChanges>
-    - **Upgrade IOMETE First with S3-Compatible Storage**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role needs no action. If you use S3-compatible storage with access keys, follow these steps in order:
-      1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
-      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
-      3. Move your computes to this image.
-      4. When every compute, including those on custom images, runs `4.2.1-v3`, `3.5.9-v3` or later, replace the storage keys. Earlier images gave them to any client that used Arrow Fetch, which any user of a compute can turn on. Restart your computes with the new key, then delete the old one.
+    - **Upgrade IOMETE First, Then Replace Your Storage Key**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role, Azure and Google Cloud storage need no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later, including every separately installed data plane. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`, or `secretKeySecret` under the older `minioSettings` or `dellEcsSettings`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. Without the Secret, query results from computes on this image don't load there.
+      3. Move your computes to this image. Rebuild custom images on it first.
+      4. When every compute runs `4.2.1-v3` or later in the 4.2 line, or `3.5.9-v3` or later in the 3.5 line, replace the storage key. Earlier images gave it to any client that used Arrow Fetch, which any user of a compute can turn on. Spark 4.1 has no fixed image, so move those computes to 4.2 or 3.5 first.
+         - Create a new key and keep the old one active.
+         - Put the new key in your Helm values, or in every copy of your Secret, and run the Helm upgrade. Change it everywhere you entered it yourself, such as in Spark catalogs.
+         - Restart IOMETE's services first, then everything that runs on Spark: computes, Spark Connect clusters, streaming jobs, event streams and notebooks. They keep the old key until then.
+         - Check that query results load and jobs still run, then delete the old key. **Until you delete it, a copied key still works.**
   </BreakingChanges>
 </Release>
 
 <Release name="Spark" version="3.5.9-v3" date="TBD">
   <BreakingChanges>
-    - **Upgrade IOMETE First with S3-Compatible Storage**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role needs no action. If you use S3-compatible storage with access keys, follow these steps in order:
-      1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
-      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there.
-      3. Move your computes to this image.
-      4. When every compute, including those on custom images, runs `4.2.1-v3`, `3.5.9-v3` or later, replace the storage keys. Earlier images gave them to any client that used Arrow Fetch, which any user of a compute can turn on. Restart your computes with the new key, then delete the old one.
+    - **Upgrade IOMETE First, Then Replace Your Storage Key**: Query result tickets no longer contain storage keys. IOMETE reads results with its own keys instead, and fetching results works as before. Amazon S3 with an IAM role, Azure and Google Cloud storage need no action. If you use S3-compatible storage with access keys, follow these steps in order:
+      1. Upgrade IOMETE to 4.2.0 or later, including every separately installed data plane. On older versions, query results from computes on this image don't load, and their stored result files are not cleaned up.
+      2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`, or `secretKeySecret` under the older `minioSettings` or `dellEcsSettings`), create the same Secret, with the same name and key, in each connected Spark namespace. Then restart the compute proxy there. Without the Secret, query results from computes on this image don't load there.
+      3. Move your computes to this image. Rebuild custom images on it first.
+      4. When every compute runs `4.2.1-v3` or later in the 4.2 line, or `3.5.9-v3` or later in the 3.5 line, replace the storage key. Earlier images gave it to any client that used Arrow Fetch, which any user of a compute can turn on. Spark 4.1 has no fixed image, so move those computes to 4.2 or 3.5 first.
+         - Create a new key and keep the old one active.
+         - Put the new key in your Helm values, or in every copy of your Secret, and run the Helm upgrade. Change it everywhere you entered it yourself, such as in Spark catalogs.
+         - Restart IOMETE's services first, then everything that runs on Spark: computes, Spark Connect clusters, streaming jobs, event streams and notebooks. They keep the old key until then.
+         - Check that query results load and jobs still run, then delete the old key. **Until you delete it, a copied key still works.**
   </BreakingChanges>
 </Release>
 
