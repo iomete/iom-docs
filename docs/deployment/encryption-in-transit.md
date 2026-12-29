@@ -3,7 +3,7 @@ title: Encrypting Traffic Between IOMETE Services
 sidebar_label: Encryption in Transit
 description: Encrypt traffic between IOMETE services, Spark and Doris pods with Istio ambient mode.
 last_update:
-  date: 12/28/2026
+  date: 12/29/2026
   author: maksym-iomete
 ---
 
@@ -341,3 +341,4 @@ kubectl label namespace <namespace> istio.io/dataplane-mode-
 
 - Connections from pods outside the mesh are still accepted without encryption. Don't switch Istio to strict mTLS without first adding an exception for the webhooks on port `9443`. IOMETE hasn't tried strict mode.
 - Upgrading Istio can reset long-running connections. Upgrade when no Spark jobs are running.
+- The mesh adds a little delay. At very high request rates it can limit throughput, so test under your own load.
