@@ -39,7 +39,7 @@ On OpenShift, GKE, EKS or k3s, or using Cilium? Check [Istio's platform requirem
 Don't run the commands below as they are. [Configure Istio Ingress](./configure-ingress.md) installs an older Istio, so you may be many releases behind.
 
 - Follow [Istio's upgrade guide](https://istio.io/latest/docs/setup/upgrade/helm/), one minor version at a time.
-- Once you are on 1.31 or later, run the commands below to add ambient mode. Pass your own values files with `-f`, or `helm upgrade` can drop your settings.
+- Once you are on 1.31 or later, run the commands below to add ambient mode. If you run a version later than 1.32.2, use your version in them. Pass your own values files with `-f`, or `helm upgrade` can drop your settings.
 - If Helm says a resource already exists, add `--take-ownership` (Helm 3.17 or later) to the `base` command.
 :::
 
@@ -105,7 +105,7 @@ To limit other ports, use [Istio authorization policies](https://istio.io/latest
    kubectl label namespace <namespace> istio.io/dataplane-mode=ambient
    ```
 
-2. Restart IOMETE, because open connections can stay unencrypted. Run this for the IOMETE namespace and every connected namespace. `helm list -n <iomete-namespace>` shows the release name. With Argo CD, use the `releaseName` from your Application.
+2. Restart IOMETE, because open connections can stay unencrypted. Run this for the IOMETE namespace and every connected namespace. `helm list -n <iomete-namespace>` shows the release name. With Argo CD, use the `releaseName` from your Application. If that finds nothing, use the Application name.
 
    ```bash
    kubectl rollout restart deployment,statefulset -n <namespace> -l app.kubernetes.io/instance=<helm-release-name>
