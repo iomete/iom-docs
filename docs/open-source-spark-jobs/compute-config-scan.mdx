@@ -3,7 +3,7 @@ title: Compute Config Scan Job
 sidebar_label: Compute Config Scan
 description: Find every compute whose Spark configuration has a setting you name, across one or more IOMETE clusters, and track it in tables, a dashboard, and mail or Teams reports.
 last_update:
-  date: 12/28/2026
+  date: 12/29/2026
   author: Turkel Mammadli
 ---
 
@@ -34,7 +34,7 @@ You choose the setting with two environment variables. `SCAN_KEY` is the config 
 | Looking For | `SCAN_KEY` | `SCAN_VALUE` |
 |---|---|---|
 | Computes that log at DEBUG level | `spark.log.level` | `DEBUG` |
-| Computes with dynamic allocation switched off | `spark.dynamicAllocation.enabled` | `false` |
+| Computes with speculative execution switched on | `spark.speculation` | `true` |
 | Computes that set any shuffle option | `spark.shuffle.*` | Empty, which means any value |
 
 For every domain of every cluster, the job looks in these places:
@@ -80,8 +80,9 @@ A daily schedule is the usual choice. One driver is enough, because Spark only w
 
 A release before 4.1.0 has no Marketplace card for this job, and it pulls job images from the public registry, where this image is not published. The job itself runs there once the release can pull the image:
 
-1. Pull `iometerelease.azurecr.io/iomete/compute-config-scan:2.0.0` with your [IOMETE registry username and pull token](../deployment/on-prem/install.md#log-in-to-the-iomete-registry), and push it to a registry your installation pulls from.
-2. Create the job with the [manual setup](#manual-setup). Set **Docker image** to the image's full name in that registry, for example `registry.example.com/iomete/compute-config-scan:2.0.0`.
+1. On 3.19.x, set the Helm value `features.secretsV2.enabled` to `true`. [Secrets V2](/resources/user-guide/feature-flags/secrets-v2) is off by default there, and without it the job cannot read its tokens from secrets.
+2. Pull `iometerelease.azurecr.io/iomete/compute-config-scan:2.0.0` with your [IOMETE registry username and pull token](../deployment/on-prem/install.md#log-in-to-the-iomete-registry), and push it to a registry your installation pulls from.
+3. Create the job with the [manual setup](#manual-setup). Set **Docker image** to the image's full name in that registry, for example `registry.example.com/iomete/compute-config-scan:2.0.0`.
 
 The tables, the dashboard, and the reports work the same way as on 4.1.0.
 
@@ -109,7 +110,7 @@ The job needs an [access token](/resources/user-guide/access-tokens/personal) of
 
 Do not type a token into the job as a plain value.
 
-With a token that is not an admin's, the job skips the domains the token cannot read and reports the cluster as not scanned completely.
+With a token that is not an admin's, the scan can miss computes without any error, because the job sees only the computes the token's user may view. It skips the domains the token cannot read and reports their cluster as not scanned completely.
 
 The job sends each token only to that cluster's address in `SCAN_TARGETS`. It does not follow redirects, so give each cluster the address that answers itself.
 
@@ -152,7 +153,7 @@ Replace `iomete-system` with the namespace IOMETE is installed in.
 One job looks for one setting. To look for another, create a second job with its own `SCAN_KEY`, its own `SCAN_TITLE`, and its own tables (`SCAN_RUNS_TABLE`, `SCAN_FINDINGS_TABLE`, and `SCAN_CHANGES_TABLE`, or another `SCAN_DATABASE`).
 
 :::warning Do not share tables between two jobs
-Two jobs that write to the same tables each take the other's last run for their own. Each then reports the other's computes as fixed.
+Two jobs that write to the same tables each take the other's last run for their own. Each then reports the other's computes as fixed. The same happens when you change `SCAN_KEY` or `SCAN_VALUE` of an existing job, so give it new tables too.
 :::
 
 ## Tables
@@ -163,7 +164,7 @@ The job creates its tables on the first run, in `SCAN_DATABASE`. They are Iceber
 |---|---|
 | `spark_config_scan_runs` | Run: when it ran, what it looked for, its status, and how much of each cluster it scanned. |
 | `spark_config_scan_findings` | Place a compute gets the setting from: the compute, its owner, where the key sits, and its value. |
-| `spark_config_scan_changes` | Open compute and cluster, compared with the previous run: `WORSE`, `BETTER`, `SAME`, or `NEW`, and since when it is open. |
+| `spark_config_scan_changes` | Compute and cluster, compared with the previous run. `is_open` says whether it still needs attention, and `open_since` since when. `change` is `WORSE` (for example, a compute that now has the setting), `BETTER` (for example, fixed), `SAME`, or `NEW` (no earlier scan to compare with). |
 | `spark_config_scan_dashboards` | Installed dashboard, so that the job knows which link lists to update. |
 
 A run ends in one of three statuses:
@@ -196,13 +197,15 @@ python deploy_dashboards.py --envs envs.csv --host <cluster-name> --domain <doma
 
 The dashboard appears in the domain's SQL Editor under **Worksheets** > **Shared** > `compute-config-scan`. From then on, the job updates the dashboard's link list after every run, so the links always match the numbers.
 
+If the job does not use the default tables, add `--database`, `--runs-table`, and `--findings-table` with the job's values. For a second dashboard in the same domain, also add `--folder` with a new name, or it replaces the first one.
+
 To change the dashboard, edit `deploy_dashboards.py` and install it again. A change made in the editor is lost on the next install.
 
 ## Reports
 
 The job can send a short report after every run that leaves something open: a compute with the setting, or a cluster that was not scanned completely. A run that leaves nothing open sends no report.
 
-The report says what is new since the last run, what is fixed, what is still open, and how many of the open computes are running. It lists each compute with a link and its owner, and each cluster that was not covered with the cluster's own error message. A report never contains a config value, a secret, or a token.
+The report says what is new since the last run, what is fixed, what is still open, and how many of the open computes are running. It lists each compute with a link and its owner, and each cluster that was not covered with the cluster's own error message. The report shows the `SCAN_KEY` and `SCAN_VALUE` you search for, so never put a credential in `SCAN_VALUE`. It contains no other config value, no secret, and no token.
 
 <Img
   src="/img/spark-job/marketplace/compute-config-scan/report-mail.png"
