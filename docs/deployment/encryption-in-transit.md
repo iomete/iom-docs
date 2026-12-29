@@ -7,33 +7,29 @@ last_update:
   author: maksym-iomete
 ---
 
-IOMETE encrypts traffic between its services through [Istio ambient mode](https://istio.io/latest/docs/ambient/overview/). Ambient mode runs an agent on each node that encrypts connections between pods with mutual TLS (mTLS). You keep your IOMETE version.
+You can encrypt the traffic between IOMETE services with [Istio ambient mode](https://istio.io/latest/docs/ambient/overview/). Istio runs a small agent on each node that encrypts connections between pods.
 
 ## What Gets Encrypted
 
-| Traffic | Encrypted by |
+| Traffic | Encrypted? |
 | --- | --- |
-| Between IOMETE services, Spark pods and Doris pods in namespaces you add to the mesh | The mesh (this page) |
-| From an Istio ingress gateway on the same Istio version to IOMETE | The mesh |
-| From users to your ingress | [Your ingress TLS certificate](./configure-ingress.md) |
-| To your database, object storage, LDAP and email servers | Each connection's own TLS settings. The mesh doesn't cover them. See [Custom Java Truststore](./truststore.md) for private certificate authorities. |
-| From the Kubernetes API server to IOMETE webhooks | HTTPS, without the mesh |
-| Pods on the host network, and pods in namespaces outside the mesh | Not covered |
-
-The mesh covers one cluster. Repeat these steps on every cluster that runs IOMETE.
+| Between IOMETE services, Spark and Doris pods | Yes, with this setup |
+| From an Istio ingress gateway to IOMETE | Yes, with this setup |
+| From users to your ingress | Yes, with [your ingress certificate](./configure-ingress.md) |
+| To your database, object storage, LDAP and email | Only if you set up TLS for each one. See [private certificates](./truststore.md). |
+| From Kubernetes to IOMETE webhooks | Yes, they already use HTTPS |
+| Pods outside the mesh or on the host network | No |
 
 ## Before You Start
 
-- IOMETE 4.1.0 or later.
-- A [supported Istio release](https://istio.io/latest/docs/releases/supported-releases/), 1.31 or later. These steps use 1.32.2, which IOMETE has tried on Amazon EKS.
-- Permission to install node agents on the cluster. By default they reserve about 0.3 CPU and 0.6 GiB of memory on each node.
-- Use ambient mode only. IOMETE doesn't support sidecar injection, so remove any `istio-injection` label from IOMETE namespaces.
+- IOMETE 4.3.0 or later.
+- Istio 1.31 or later, from a [supported release](https://istio.io/latest/docs/releases/supported-releases/). IOMETE tested 1.32.2 on Amazon EKS.
+- Rights to install node agents. They reserve about 0.3 CPU and 0.6 GiB of memory on each node.
+- No Istio sidecars. IOMETE doesn't support them, so remove any `istio-injection` label from IOMETE namespaces.
 
-Try this on a test environment first, including your Spark jobs, Jupyter Containers and Doris computes.
+Try it on a test environment first, including your Spark jobs, Jupyter Containers and Doris computes. Repeat the steps on every cluster that runs IOMETE.
 
-## 1. Installing Istio in Ambient Mode
-
-If you already run an older Istio, such as the one from [Configure ISTIO Ingress](./configure-ingress.md), read [Istio's upgrade guide](https://istio.io/latest/docs/setup/upgrade/helm/) first. Istio doesn't support skipping many releases at once. If Helm then says a custom resource definition already exists, add `--take-ownership` (Helm 3.17 or later) to the `base` command.
+## 1. Install Istio
 
 ```bash
 helm repo add istio https://istio-release.storage.googleapis.com/charts
@@ -45,31 +41,31 @@ helm upgrade --install istio-cni istio/cni -n istio-system --version 1.32.2 --se
 helm upgrade --install ztunnel istio/ztunnel -n istio-system --version 1.32.2 --wait
 ```
 
-If you use an Istio ingress gateway, upgrade it to the same version, so that it encrypts traffic to IOMETE:
+If you use an Istio ingress gateway, upgrade it to the same version:
 
 ```bash
 helm upgrade istio-ingress istio/gateway -n istio-system --version 1.32.2 --wait
 ```
 
-Some platforms, such as OpenShift, GKE and k3s, need extra settings. Check [Istio's platform prerequisites](https://istio.io/latest/docs/ambient/install/platform-prerequisites/) before you install.
+- **Already run an older Istio?** Read [Istio's upgrade guide](https://istio.io/latest/docs/setup/upgrade/helm/) first and don't skip many releases at once. If Helm says a resource already exists, add `--take-ownership` (Helm 3.17 or later) to the `base` command.
+- **On OpenShift, GKE or k3s?** Check [Istio's platform requirements](https://istio.io/latest/docs/ambient/install/platform-prerequisites/) first.
 
-## 2. Allowing Mesh Traffic in Your Network Policies
+## 2. Update Your Network Policies
 
-Skip this step if you have no NetworkPolicies and don't use Doris computes.
+Skip this step if you have no NetworkPolicies and no Doris computes.
 
-Meshed pods receive traffic on TCP port `15008`, and Kubernetes health checks arrive from `169.254.7.127`. Policies that don't allow both block the platform. **Apply only the parts that match what you use.** A part you don't need can cut off pods that are open today.
+Your policies must allow two things: mesh traffic on TCP port `15008`, and health checks from `169.254.7.127`. On IPv6 clusters, also allow `fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128`.
 
-On IPv6 or dual-stack clusters, also allow `fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128` wherever you allow `169.254.7.127/32`.
+**Open only the sections that match your setup.** Extra policies can block pods that work today. In the files, replace:
 
-In the files below, replace:
+- `<iomete-namespace>`: the namespace where IOMETE is installed
+- `<helm-release-name>`: the release name, from `helm list -n <iomete-namespace>`
+- `<gateway-app>`: `iom-gateway-dp`, or `iom-gateway` if you have no `iom-gateway-dp` pods
 
-- `<iomete-namespace>` with the namespace of the IOMETE Helm release
-- `<helm-release-name>` with the release name (`helm list -n <iomete-namespace>`)
-- `<gateway-app>` with `iom-gateway-dp`, or with `iom-gateway` if `kubectl get pods -n <iomete-namespace> -l app=iom-gateway-dp` finds no pods
+<details>
+<summary>You turned on the control plane policy</summary>
 
-### If You Turned On the Control Plane Policy
-
-Add the health check address to your values file and run `helm upgrade`. If `extraIngress` already has entries, add this one to the list:
+Allow health checks in your values file and run `helm upgrade`. If `extraIngress` already has entries, add this one to the list.
 
 ```yaml title="values.yaml"
 networkPolicies:
@@ -81,7 +77,7 @@ networkPolicies:
               cidr: 169.254.7.127/32
 ```
 
-Then let workloads reach the three platform services they call:
+Then let workloads reach the platform services:
 
 ```yaml title="ambient-control-plane.yaml"
 apiVersion: networking.k8s.io/v1
@@ -134,7 +130,10 @@ spec:
 kubectl apply -f ambient-control-plane.yaml -n <iomete-namespace>
 ```
 
-### If You Turned On the Data Plane Workloads Policy
+</details>
+
+<details>
+<summary>You turned on the data plane workloads policy</summary>
 
 ```yaml title="ambient-workloads.yaml"
 apiVersion: networking.k8s.io/v1
@@ -194,7 +193,10 @@ Apply it to the IOMETE namespace and every Spark namespace:
 kubectl apply -f ambient-workloads.yaml -n <namespace>
 ```
 
-### If You Turned On the Jupyter Containers Policy
+</details>
+
+<details>
+<summary>You turned on the Jupyter Containers policy</summary>
 
 ```yaml title="ambient-jupyter.yaml"
 apiVersion: networking.k8s.io/v1
@@ -226,9 +228,12 @@ spec:
 
 Apply it to the IOMETE namespace and every Spark namespace.
 
-### If You Use Doris Computes
+</details>
 
-IOMETE creates a [network policy for each Doris compute](./network-policies.md#networkpolicy-enforcement-is-a-prerequisite-for-doris-computes). Add this one next to it. Keep the `network-policy-canary` line: without it, IOMETE can't check that your cluster enforces policies and refuses Doris computes.
+<details>
+<summary>You use Doris computes</summary>
+
+Add this next to the [policy IOMETE creates](./network-policies.md#networkpolicy-enforcement-is-a-prerequisite-for-doris-computes) for each Doris compute. Keep the `network-policy-canary` lines, or IOMETE refuses Doris computes.
 
 ```yaml title="ambient-doris.yaml"
 apiVersion: networking.k8s.io/v1
@@ -272,52 +277,54 @@ spec:
 
 Apply it to every namespace that runs Doris computes.
 
-### Your Own Policies
+</details>
 
-- Where a policy limits ports, also allow TCP `15008` from the same sources, or to the same destinations.
-- Where a policy limits incoming traffic, also allow `169.254.7.127/32`. This includes the `iomete-ingress-egress` and `iomete-spark-operator` policies from [Network Policies](./network-policies.md).
+<details>
+<summary>You have your own policies</summary>
+
+- Where a policy limits ports, also allow TCP `15008`.
+- Where a policy limits incoming traffic, also allow `169.254.7.127/32`. This includes `iomete-ingress-egress` and `iomete-spark-operator` from [Network Policies](./network-policies.md).
 - If you turned on `services.ratelimiter.networkPolicy`, allow TCP `15008` from `app: iom-rest-catalog` to `app: iom-ratelimiter`.
 
-:::warning The mesh weakens network isolation
-Meshed pods send everything through port `15008`, so a NetworkPolicy can't tell which application port a connection is for. Policies still control which pods can connect, but no longer to which port. For example:
+</details>
 
-- A Spark driver or executor that may reach the gateway can reach every port on the gateway pods.
-- The compute proxy, doris-operator and Prometheus can reach every Doris port, including the internal ones that accept no login.
+:::warning Network policies become less strict
+With the mesh, a policy still controls which pods can connect, but no longer to which port. For example, a Spark pod that can reach the gateway can reach all of its ports. The compute proxy, doris-operator and Prometheus can reach every Doris port, including internal ones that need no login.
 
-To limit ports again, write [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/). IOMETE doesn't provide them yet.
+To limit ports again, use [Istio authorization policies](https://istio.io/latest/docs/ambient/usage/l4-policy/). IOMETE doesn't provide them yet.
 :::
 
-## 3. Adding the IOMETE Namespaces to the Mesh
+## 3. Turn On Encryption
 
-Label the IOMETE namespace and every Spark namespace, including [connected namespaces](./connect-namespace.md):
+1. Label the IOMETE namespace and every Spark namespace, including [connected namespaces](./connect-namespace.md). Do the same for new ones later.
 
-```bash
-kubectl label namespace <namespace> istio.io/dataplane-mode=ambient
-```
+   ```bash
+   kubectl label namespace <namespace> istio.io/dataplane-mode=ambient
+   ```
 
-Label new Spark namespaces the same way when you add them.
+2. Restart IOMETE, because open connections can stay unencrypted:
 
-Connections that were open before you added the label can stay unencrypted. Restart IOMETE, then restart your running computes and jobs from the console:
+   ```bash
+   kubectl rollout restart deployment,statefulset -n <iomete-namespace>
+   ```
 
-```bash
-kubectl rollout restart deployment,statefulset -n <iomete-namespace>
-```
+3. Restart your running computes and jobs from the console.
 
-## 4. Checking That Traffic Is Encrypted
+## 4. Check That It Works
 
-1. Check that IOMETE pods are ready:
+1. Check that the pods are ready:
 
    ```bash
    kubectl get pods -n <namespace>
    ```
 
-2. List the workloads in the mesh. The `PROTOCOL` column shows `HBONE` for encrypted workloads:
+2. Check that the `PROTOCOL` column shows `HBONE`, which means encrypted:
 
    ```bash
    istioctl ztunnel-config workloads | grep <namespace>
    ```
 
-3. Run a query, then look at the connection logs. Encrypted connections show `src.identity` and `dst.identity`:
+3. Run a query, then check that the connection logs show `src.identity` and `dst.identity`:
 
    ```bash
    kubectl logs -n istio-system -l app=ztunnel --tail=50 --max-log-requests=100 | grep "connection complete"
@@ -325,11 +332,11 @@ kubectl rollout restart deployment,statefulset -n <iomete-namespace>
 
 ## Troubleshooting
 
-| Symptom | Check |
+| Problem | Likely cause |
 | --- | --- |
-| Pods stay not ready after you label the namespace | A policy blocks health checks from `169.254.7.127`. |
-| Connections between services time out | A policy blocks TCP `15008`. |
-| IOMETE refuses to create or start Doris computes | The Doris policy is missing the `network-policy-canary` line. Fix it, then restart the lakehouse agent. |
+| Pods stay not ready | A policy blocks health checks from `169.254.7.127`. |
+| Connections time out | A policy blocks TCP `15008`. |
+| Doris computes are refused | The `network-policy-canary` lines are missing. Add them and restart the lakehouse agent. |
 
 To turn encryption off, remove the label:
 
@@ -339,6 +346,7 @@ kubectl label namespace <namespace> istio.io/dataplane-mode-
 
 ## Good to Know
 
-- Connections from pods outside the mesh are still accepted without encryption. Don't switch Istio to strict mTLS without first adding an exception for the webhooks on port `9443`. IOMETE hasn't tried strict mode.
-- Upgrading Istio can reset long-running connections. Upgrade when no Spark jobs are running.
-- The mesh adds a little delay. At very high request rates it can limit throughput, so test under your own load.
+- Pods outside the mesh can still connect without encryption.
+- Don't turn on strict mTLS without an exception for the webhooks on port `9443`. IOMETE hasn't tested strict mode.
+- Upgrading Istio can drop long connections. Upgrade when no Spark jobs are running.
+- The mesh adds a little delay. Very high request rates can lower throughput, so test with your own load.
