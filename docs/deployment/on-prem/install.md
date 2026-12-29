@@ -3,7 +3,7 @@ title: On-Premises Deployment Guide
 sidebar_label: Install
 description:  Detailed instructions for deploying IOMETE on-premises within a Kubernetes environment.
 last_update:
-  date: 12/24/2026
+  date: 12/29/2026
   author: Shashank Chaudhary
 ---
 
@@ -376,6 +376,56 @@ kubectl apply -f spark-pod-policy.yaml
 ```
 
 Repeat it after you add a namespace or change `namespaces`.
+
+#### Storage Keys in Query Results
+
+This applies only if you use S3-compatible storage with access keys, such as MinIO or Dell ECS. Amazon S3 with an IAM role, Azure Blob Storage and Google Cloud Storage need no action.
+
+From Spark `4.2.1-v3` and `3.5.9-v3`, query result tickets no longer contain the storage key. IOMETE reads results with its own key instead, and fetching results works as before. Tickets from older images contain the key, so clients that fetched results with Arrow Fetch received it. Prepare IOMETE before you move your computes to the new images, and replace the storage key afterwards.
+
+##### Before You Move Computes to the New Images
+
+1. Upgrade IOMETE to 4.2.0 or later on every data plane, remote ones included. On older versions, query results from computes on these images don't load, and their stored result files aren't cleaned up.
+2. If you keep the storage key in your own Secret (`storage.s3CompatibleSettings.secretKeySecret`), create the same Secret, with the same name and key, in every namespace you list under `namespaces`, on each data plane. If the key is in your values file instead, skip this step and the next, because the chart copies it for you.
+
+   ```shell title="Create the storage key Secret"
+   read -rs STORAGE_SECRET_KEY
+   kubectl create secret generic <secret-name> -n <spark-namespace> \
+     --from-literal=<secret-key-name>="$STORAGE_SECRET_KEY"
+   ```
+
+   Paste the key and press Enter.
+3. Restart the compute proxy in each of those namespaces, because it reads the key only when it starts:
+
+   ```shell
+   kubectl rollout restart deployment/spark-proxy-server-<spark-namespace> -n <spark-namespace>
+   ```
+
+4. Move your computes to the new images.
+
+If you moved computes without the Secret, query results in those namespaces fail to load. They aren't lost: do steps 2 and 3, then open them again.
+
+##### Replacing the Storage Key
+
+A client that received the old key can use it until you delete it. Follow these steps in order, at a quiet time, because step 4 restarts IOMETE's services.
+
+1. Make sure every compute runs `4.2.1-v3`, `3.5.9-v3` or later, and rebuild custom images on one of these versions. A compute on an older image would hand out the new key too.
+2. Create a new key in your storage system, with the same permissions as the old one. Keep the old key active for now.
+3. Replace the old key on every data plane that uses it:
+   - In your values file, change `storage.s3CompatibleSettings.accessKey` if the new key has a different access key.
+   - Change `storage.s3CompatibleSettings.secretKey` in your values file. If you use `secretKeySecret`, update that Secret instead, in `iomete-system` and in every namespace you list under `namespaces`.
+   - If you set `accessKey` and `secretKey` under `services.jobOrchestrator.s3Logging`, change them too.
+4. In the same values file, set `customRestartAnnotations` to a value you haven't used before. Then [run the Helm upgrade](#launching-iomete-data-plane) with the chart version you already run:
+
+   ```yaml title="example-data-plane-values.yaml"
+   customRestartAnnotations:
+     storage-key-changed: "2027-01-15"
+   ```
+
+   The upgrade writes the new key to the `hadoop-config` Secret, where Spark reads it, and the annotation restarts the services that use the key. Without the annotation, some of them keep the old key, such as the metastore and the Spark History Server. If you use Argo CD, make this change in the Application's values. It also starts the sync, because Argo CD doesn't notice a change inside your own Secret.
+5. When the restarts finish, replace the old key everywhere you entered it yourself, such as in Spark catalogs, Storage Configs and Spark settings. [Settings Entered Manually](../storage-migration.md#settings-entered-manually) lists the places to check.
+6. Restart computes, Spark Connect clusters, streaming jobs, event streams and Jupyter containers, and refresh scheduled jobs on the `LEGACY` deployment flow, as described in [Restarting Services and Workloads](../storage-migration.md#restarting-services-and-workloads). They keep the old key until then. If you changed the key of a separately installed data plane, wait two minutes first, so the control plane picks up the new key.
+7. Check that query results load, and that jobs and event streams still read and write data. Then delete the old key in your storage system. **Until you delete it, a copied key still works.**
 
 #### Upgrading the CRDs
 
