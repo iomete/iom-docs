@@ -3,7 +3,7 @@ title: Creating a Cluster
 description: Step-by-step guide to creating a compute cluster, covering the General, Configurations, Dependencies, Docker settings, Resource tags, and Review & Create tabs.
 sidebar_label: Creating a Cluster
 last_update:
-  date: 02/26/2026
+  date: 12/30/2026
   author: Abhishek Pathania
 ---
 

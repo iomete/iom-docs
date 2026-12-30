@@ -3,7 +3,7 @@ title: Platform Tour
 sidebar_label: Platform Tour
 description: A high-level tour of the IOMETE platform covering compute, SQL Editor, Spark jobs, Data Catalog, and more.
 last_update:
-  date: 03/23/2026
+  date: 12/30/2026
   author: Abhishek Pathania
 ---
 
@@ -147,7 +147,7 @@ Platform-wide configuration lives in Settings, organized into three groups:
 
 - **General Info**: domain details, cloud provider, runtime and Spark versions.
 - **Profile**: Access Tokens.
-- **Domain**: Members, Roles, Spark Settings, Spark Catalogs, Data Security (for users who manage it), Docker Settings, Secrets, Node Types, Volumes, Namespaces, Storage Configs, Git Integration, and [Webhooks](/user-guide/webhook-notifications).
+- **Domain**: Members, Roles, Spark Settings, Spark Catalogs, Data Security (for users who manage it), Docker Settings, Secret Settings (**Secrets** and **Vault Integrations**), Node Types, Volumes, Namespaces, Storage Configs, Git Integration, and [Webhooks](/user-guide/webhook-notifications).
 
 Open Settings from the left sidebar or the user menu.
 

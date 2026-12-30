@@ -3,7 +3,7 @@ title: Creating Spark Job
 sidebar_label: Creating Spark Job
 description: Learn how to run your first Spark Job on the IOMETE platform using PySpark. Follow our step-by-step guide and get started with Spark Jobs today!
 last_update:
-  date: 04/20/2026
+  date: 12/30/2026
   author: Ujjawal Khare
 ---
 
@@ -119,10 +119,10 @@ You can monitor the run status directly in the applications list. Click on a run
 
 Click **Configure** in the top-right corner of the job page to edit the job's settings (application, resources, schedule, and more). Open the **⋮** menu next to it for the other actions:
 
-- **Duplicate**: Create a new job pre-filled with this job's configuration.
 - **Suspend / Resume**: Pause or resume a scheduled job's automatic runs. Appears only for scheduled jobs.
-- **JSON view**: View the job template as JSON.
-- **API operations**: View cURL commands for getting job details, executing the job, listing runs, and deleting the job.
+- **Duplicate**: Create a new job pre-filled with this job's configuration.
+- **Copy**: Copy the job's ID, name, or URL.
+- **API operations**: View cURL commands for getting job details, executing the job, listing runs, and deleting the job. **Preview JSON**, in the same submenu, shows the job template as JSON.
 - **Delete**: Permanently remove the job.
 
 <Img src="/img/guides/spark-job/job-options.png" alt="Actions menu of a job template" maxWidth="700px"/>
