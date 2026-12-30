@@ -6229,7 +6229,7 @@ jsonfile@^6.0.1:
   optionalDependencies:
     graceful-fs "^4.1.6"
 
-katex@^0.19.3:
+katex@^0.19.4:
   version "0.19.5"
   resolved "https://registry.yarnpkg.com/katex/-/katex-0.19.5.tgz#e0c61fbc6ab722791f5d6aa223e939b2cc38e6d7"
   integrity sha512-S25t9vxEtuKec76SkvZRZCef14ft4/fhIqG9ony76PqBg3abLCl48uI0IhljR3kR0MgJ17WiulJ4mOlLha+yBw==
