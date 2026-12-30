@@ -12,7 +12,7 @@ import Img from '@site/src/components/Img';
 The IOMETE interface has three areas:
 
 1. **User Menu** (top-left): manage your account, access platform administration, and get help.
-2. **Navigation Menu** (left sidebar): move between sections like Engine, Workspace, and Governance, covered below.
+2. **Navigation Menu** (left sidebar): move between sections like Engine, Workspace, and Monitoring, covered below.
 3. **Content** (center): where the selected section's page loads and where you do your work.
 
 <Img src="/img/getting-started/platform-tour/dashboard-page.png" alt="IOMETE Platform layout"/>
@@ -43,21 +43,13 @@ Jupyter Containers provide containerized JupyterLab environments inside the plat
 
 More in the [Jupyter Containers](/user-guide/notebook/jupyter-containers) guide.
 
-### Event Streams
-
-Event Streams ingest events over HTTP and write them to Apache Iceberg tables in near real time. Deploy an ingestion endpoint, point your applications at it, and query the data with SQL. No message queues or extra infrastructure required.
-
-<Img src="/img/getting-started/platform-tour/event-streams.png" alt="Event Streams page" maxWidth="900px"/>
-
-Details in the [Event Stream](/user-guide/event-stream) guide.
-
 ## Workspace
 
-Most of your day-to-day SQL work happens in the [Workspace](/user-guide/sql-editor/workspaces). The sidebar groups two tools: SQL Editor and Query Monitoring.
+Most of your day-to-day SQL work happens in the [Workspace](/user-guide/sql-editor/workspaces) section.
 
 ### SQL Editor
 
-The SQL Editor is where you write and run queries. The left icon bar switches between four panels:
+The SQL Editor is where you write and run queries. The left icon bar switches between three panels:
 
 - **[Worksheets](/user-guide/sql-editor/worksheets)**: file tree that organizes worksheets and dashboards into personal or shared workspaces.
 - **[Database Explorer](/user-guide/sql-editor/database-explorer)**: browse catalogs, schemas, tables, views, and columns.
@@ -69,11 +61,11 @@ Before running a query, select a compute cluster and namespace from the top bar.
 
 Learn more in the [SQL Editor](/user-guide/sql-editor/worksheets) guide.
 
-### Query Monitoring
+### Schedules
 
-Keeping tabs on what's running across your clusters prevents bottlenecks. This view lists active queries across all compute clusters, so you can spot long-running or stuck queries early.
+Schedules run saved SQL queries on a recurring basis. Create one from any worksheet, then track its runs here. This feature is in beta.
 
-<Img src="/img/getting-started/platform-tour/query-monitoring.png" alt="Query Monitoring page" maxWidth="900px"/>
+<Img src="/img/getting-started/platform-tour/schedules.png" alt="Schedules page" maxWidth="900px"/>
 
 ## Applications
 
@@ -101,9 +93,19 @@ Job Templates define reusable Spark job configurations. Browse the built-in mark
 
 The [Getting Started with Spark Jobs](/user-guide/spark-jobs/creating-spark-job) guide has a full walkthrough.
 
+## Ingestion
+
+### Event Streams
+
+Event Streams ingest events over HTTP and write them to Apache Iceberg tables in near real time. Deploy an ingestion endpoint, point your applications at it, and query the data with SQL. No message queues or extra infrastructure required.
+
+<Img src="/img/getting-started/platform-tour/event-streams.png" alt="Event Streams page" maxWidth="900px"/>
+
+Details in the [Event Stream](/user-guide/event-stream) guide.
+
 ## Governance
 
-As your data grows, finding and understanding tables gets harder. The Governance section currently has one page, **Data Catalog**, which organizes table metadata across five tabs:
+As your data grows, finding and understanding tables gets harder. The **Data Catalog** page organizes table metadata across five tabs:
 
 - **Data Catalog**: full-text search across all tables, with filters for catalogs, schemas, and tags.
 - **Data Explorer**: hierarchical browsing through catalogs, namespaces, and tables, plus views of columns, partitions, and snapshots.
@@ -115,6 +117,21 @@ As your data grows, finding and understanding tables gets harder. The Governance
 
 The [Data Catalog](/user-guide/data-catalog/overview) guide covers everything in detail.
 
+## Monitoring
+
+### Query Monitoring
+
+Keeping tabs on what's running across your clusters prevents bottlenecks. This view lists active queries across all compute clusters, so you can spot long-running or stuck queries early.
+
+<Img src="/img/getting-started/platform-tour/query-monitoring.png" alt="Query Monitoring page" maxWidth="900px"/>
+
+### Table Maintenance
+
+This page lists the maintenance runs of your Iceberg tables, such as compaction and snapshot expiry, across all catalogs. This feature is in beta.
+
+<Img src="/img/getting-started/platform-tour/table-maintenance.png" alt="Table Maintenance page" maxWidth="900px"/>
+
+More in the [Table Maintenance](/user-guide/table-maintenance/overview) guide.
 
 ## Resource Bundles
 
@@ -129,8 +146,8 @@ More in the [Resource Bundles](/user-guide/ras/resource-bundles) guide.
 Platform-wide configuration lives in Settings, organized into three groups:
 
 - **General Info**: domain details, cloud provider, runtime and Spark versions.
-- **Profile**: Access Tokens and Notifications.
-- **Domain**: Members, Spark Settings, Spark Catalogs, Docker Settings, Secret Settings, Node Types, Volumes, Namespaces, Storage Configs, and Git Integration.
+- **Profile**: Access Tokens.
+- **Domain**: Members, Roles, Spark Settings, Spark Catalogs, Data Security (for users who manage it), Docker Settings, Secrets, Node Types, Volumes, Namespaces, Storage Configs, Git Integration, and [Webhooks](/user-guide/webhook-notifications).
 
 Open Settings from the left sidebar or the user menu.
 
@@ -140,13 +157,14 @@ Open Settings from the left sidebar or the user menu.
 
 Platform administrators manage users, security, and infrastructure from the Admin Portal. Access it through the user menu.
 
+- **Domains**, **Data Planes**, and **Monitoring**: manage domains and data planes, and check the health and usage of the platform.
 - **IAM**: [Users](/user-guide/users), [Groups](/user-guide/groups), Admin Roles, [LDAP](/user-guide/ldap-configuration), and [Single Sign-On (SSO)](/user-guide/single-sign-on).
 - **Data Governance**: [Spark Catalogs](/user-guide/spark-catalogs/overview), [Data Security](/user-guide/data-security/overview) policies, and Audit logs.
 - **Compute**: [Node Types](/user-guide/node-types/overview), [Volumes](/user-guide/volumes), [Namespaces](/user-guide/namespace-quotas), and [Docker Settings](/user-guide/private-docker-registry).
-- **Administration**: System Config, Event Logs, [Email Config](/user-guide/email-settings), and Orphaned Resources.
+- **Administration**: System Config, Event Logs, [Email Config](/user-guide/email-settings), Webhooks, [Feature Flags](/user-guide/feature-flags/overview), and Orphaned Resources.
 
 <Img src="/img/getting-started/platform-tour/admin-portal.png" alt="Admin Portal page" maxWidth="900px"/>
 
 :::info Feature Availability
-Some features (Jupyter Containers, Event Streams, and Query Monitoring) may not be visible depending on your deployment configuration.
+Some features (Jupyter Containers, Schedules, Event Streams, Query Monitoring, Webhooks, and Orphaned Resources) may not be visible depending on your deployment configuration.
 :::

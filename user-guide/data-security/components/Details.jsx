@@ -13,8 +13,8 @@ export default function Details() {
         </thead>
         <tbody>
           <tr>
-            <td style={{ whiteSpace: "nowrap" }}>Policy name</td>
-            <td>Enter an appropriate policy name. This name cannot be duplicated in another policy.</td>
+            <td style={{ whiteSpace: "nowrap" }}>Name</td>
+            <td>Enter an appropriate policy name, up to 64 characters. This name cannot be duplicated in another policy, and you cannot change it later.</td>
           </tr>
           <tr>
             <td style={{ whiteSpace: "nowrap" }}>Enabled & Disabled</td>
@@ -28,7 +28,7 @@ export default function Details() {
             </td>
           </tr>
           <tr>
-            <td style={{ whiteSpace: "nowrap" }}>Add Validity Period</td>
+            <td style={{ whiteSpace: "nowrap" }}>Validity period</td>
             <td>
               Specify a start and end time for the policy. <i>(Optional)</i>
             </td>
