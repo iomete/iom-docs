@@ -12,7 +12,7 @@ import Img from '@site/src/components/Img';
 Creating a dedicated cluster for each workload ensures isolation, eliminates resource contention, and delivers consistent performance. The setup process is simple and takes about a minute. Here's how to create a compute cluster:
 
 1. Go to the **Compute** page.
-2. Click **New Compute Cluster** in the top-right corner.
+2. Click **New compute cluster** in the top-right corner.
 3. Walk through the six tabs: **General**, **Configurations**, **Dependencies**, **Docker settings**, **Resource tags**, and **Review & Create**.
 4. On **Review & Create**, verify the summary and click **Create**.
 
@@ -94,7 +94,7 @@ To add a JDBC driver for an external catalog, see [JDBC Drivers](../spark-catalo
 
 ## Docker Settings Tab
 
-Override the default Spark runtime image here. The **Docker image** field (optional) lists images from your registered Docker registries. See [Private Docker Registry](../private-docker-registry.md) for setup details.
+Override the default Spark runtime image here. The **Docker image** field (optional) lists the Spark image versions available in your deployment. If you leave it empty, the cluster runs the platform default.
 
 <Img src="/img/user-guide/compute-clusters/create-docker.png" alt="Create compute cluster -- Docker Settings tab" maxWidth="700px" />
 

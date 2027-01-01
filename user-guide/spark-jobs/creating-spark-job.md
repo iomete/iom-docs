@@ -14,7 +14,7 @@ import { Plus, Code } from "@phosphor-icons/react";
 Each Spark Job runs as an isolated Spark application with its own driver and (optionally) executors. Here's how to create one:
 
 1. In the left sidebar, under **Applications**, click **Job Templates**.
-2. Click <button className="button button--primary button-iom"><Plus size={16} /><b>New Job Template</b></button> in the top-right corner.
+2. Click <button className="button button--primary button-iom"><Plus size={16} /><b>New job template</b></button> in the top-right corner.
 3. Fill in the tabs described below: **General**, **Application**, **Configurations**, **Dependencies**, **Resources**, and **Execution**.
 4. On **Review & Create**, check the summary and click <button className="button button--primary button-iom">Create</button>.
 
@@ -26,10 +26,9 @@ On **Review & Create**, you can also click the <button className="button button-
 
 - **Name** (required): A name for the job, e.g. `sample-job`. Allowed characters: alphanumeric, dashes, underscores, dots, and spaces.
 - **Description** (optional): A brief explanation of what the job does.
-
 - **Resource bundle** (required): The [resource bundle](/user-guide/ras/resource-bundles) that defines who can access this job.
 - **Deploy to Kubernetes namespace** (required): The Kubernetes namespace the job runs in. Auto-selects if only one namespace exists.
-- **Run as user**: The user identity the job runs under. Defaults to the currently logged-in user.
+- **Run as user** (required): The user identity the job runs under. Defaults to the currently logged-in user.
 
 <Img src="/img/guides/spark-job/job-create-general.png" alt="Create job template -- General tab" maxWidth="700px"/>
 
@@ -38,8 +37,8 @@ On **Review & Create**, you can also click the <button className="button button-
 Define the code the job runs. See [Application Config — Application](./spark-application-config.md#application) for details.
 
 - **Application type**: Select **Python** (default) or **JVM** (Java, Scala).
-- **Docker registry** + **Docker image**: Select the registry from the dropdown (use `default` for IOMETE's built-in registry or choose a [private Docker registry](/user-guide/private-docker-registry)), then enter the image and tag (e.g. `iomete/sample-job:1.0.0`).
-- **Main class** (JVM only): The fully qualified class name, e.g. `org.example.MyApp`. Hidden for Python jobs.
+- **Docker registry** and **Docker image** (required): Select the registry from the dropdown (use `default` for IOMETE's built-in registry or choose a [private Docker registry](/user-guide/private-docker-registry)), then enter the image and tag (e.g. `iomete/sample-job:1.0.0`).
+- **Main class** (required, JVM only): The fully qualified class name, e.g. `org.example.MyApp`. Hidden for Python jobs.
 - **Main application file** (required): The entry point of the job. For PySpark: `local:///app/job.py`. For JVM jobs, use `spark-internal` if the class is already in the classpath.
 
 <Img src="/img/guides/spark-job/job-create-application.png" alt="Create job template -- Application tab" maxWidth="700px"/>
@@ -75,7 +74,7 @@ Configure compute resources for the job. See [Application Config — Instance](.
 - **Node driver** (required): The [node type](/user-guide/node-types/overview) for the Spark driver.
 - **Node executor** and **Executor count** (Standard only): The [node type](/user-guide/node-types/overview) for executors and how many to run.
 - **Driver volume**: Scratch storage for the driver. The default is **Node disk**.
-- **Executors volume**: The [volume](/user-guide/volumes) executors use for shuffle and temporary data.
+- **Executors volume** (required): The [volume](/user-guide/volumes) executors use for shuffle and temporary data.
 - **Resource tags** (optional): Key-value labels applied to the job's Kubernetes resources. Must follow [Kubernetes label syntax](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set).
 
 <Img src="/img/guides/spark-job/job-create-resources.png" alt="Create job template -- Resources tab" maxWidth="700px"/>

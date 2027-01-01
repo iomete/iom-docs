@@ -19,7 +19,7 @@ The IOMETE interface has three areas:
 
 ## Home
 
-The Home page is your starting point after login. It displays [recently viewed resources](/user-guide/recently-viewed), a [namespace quota](/user-guide/namespace-quotas) overview, and quick access cards for user guides, integrations, the API reference, and support.
+The Home page is your starting point after login. It displays [recently viewed resources](/user-guide/recently-viewed), a [namespace quota](/user-guide/namespace-quotas) overview, and links to the user guides, integrations, the API reference, and customer support.
 
 <Img src="/img/getting-started/platform-tour/home-page.png" alt="Home page" maxWidth="900px"/>
 
@@ -147,7 +147,7 @@ Platform-wide configuration lives in Settings, organized into three groups:
 
 - **General Info**: domain details, cloud provider, runtime and Spark versions.
 - **Profile**: Access Tokens.
-- **Domain**: Members, Roles, Spark Settings, Spark Catalogs, Data Security (for users who manage it), Docker Settings, Secret Settings (**Secrets** and **Vault Integrations**), Node Types, Volumes, Namespaces, Storage Configs, Git Integration, and [Webhooks](/user-guide/webhook-notifications).
+- **Domain**: Members, Roles, Spark Settings, Spark Catalogs, Data Security (only for owners of a private domain), Docker Settings, Secret Settings (**Secrets** and **Vault Integrations**), Node Types, Volumes, Namespaces, Storage Configs, Git Integration, and [Webhooks](/user-guide/webhook-notifications).
 
 Open Settings from the left sidebar or the user menu.
 
