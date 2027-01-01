@@ -19,3 +19,4 @@ Admins control them from the admin panel under **Administration → Feature Flag
 - [Resource Group Roles](./resource-group-roles.md)
 - [V1 Schema API Forwarding](./schema-v1-forward-to-v2.md)
 - [Data Cache](./data-cache.md)
+- [Data Products](./data-products.md)
