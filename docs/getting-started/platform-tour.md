@@ -133,13 +133,13 @@ This page lists the maintenance runs of your Iceberg tables, such as compaction 
 
 More in the [Table Maintenance](/user-guide/table-maintenance/overview) guide.
 
-## Resource Bundles
+## Resource Groups
 
-When different teams share the same platform, you need fine-grained access control. Resource Bundles group resources (compute clusters, Spark jobs, Jupyter Containers, etc.) and assign permissions per bundle. That way, you control who can create, manage, or use each resource.
+When different teams share the same platform, you need fine-grained access control. Resource groups collect related resources (compute clusters, Spark jobs, Jupyter Containers, etc.) and assign permissions per group. That way, you control who can create, manage, or use each resource.
 
-<Img src="/img/getting-started/platform-tour/resource-bundles.png" alt="Resource Bundles page" maxWidth="900px"/>
+<Img src="/img/getting-started/platform-tour/resource-bundles.png" alt="Resource groups page" maxWidth="900px"/>
 
-More in the [Resource Bundles](/user-guide/ras/resource-bundles) guide.
+More in the [Resource Groups](/user-guide/ras/resource-bundles) guide.
 
 ## Settings
 

@@ -30,7 +30,7 @@ This is where you set identity, sizing, and scaling for the cluster.
 
 - **Description** (optional): A short explanation of the cluster's purpose.
 
-- **Resource bundle** (required): Links the cluster to a [resource bundle](../iam/ras/ras.md) that defines who can access it. Can't be changed after creation.
+- **Resource group** (required): Links the cluster to a [resource group](../iam/ras/ras.md) that defines who can access it. Can't be changed after creation.
 
 - **Deploy to Kubernetes namespace** (required): Kubernetes namespace where the cluster runs, grouped by data plane. Only namespaces available to your account appear.
 

@@ -26,7 +26,7 @@ On **Review & Create**, you can also click the <button className="button button-
 
 - **Name** (required): A name for the job, e.g. `sample-job`. Allowed characters: alphanumeric, dashes, underscores, dots, and spaces.
 - **Description** (optional): A brief explanation of what the job does.
-- **Resource bundle** (required): The [resource bundle](/user-guide/ras/resource-bundles) that defines who can access this job.
+- **Resource group** (required): The [resource group](/user-guide/ras/resource-bundles) that defines who can access this job.
 - **Deploy to Kubernetes namespace** (required): The Kubernetes namespace the job runs in. Auto-selects if only one namespace exists.
 - **Run as user** (required): The user identity the job runs under. Defaults to the currently logged-in user.
 
