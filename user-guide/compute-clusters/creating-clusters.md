@@ -34,6 +34,8 @@ This is where you set identity, sizing, and scaling for the cluster.
 
 - **Deploy to Kubernetes namespace** (required): Kubernetes namespace where the cluster runs, grouped by data plane. Only namespaces available to your account appear.
 
+<Img src="/img/user-guide/compute-clusters/create-general.png" alt="Create compute cluster -- General tab" maxWidth="700px" />
+
 ### Instance
 
 - **Deployment type**: Choose between:
@@ -66,7 +68,7 @@ This is where you set identity, sizing, and scaling for the cluster.
 
 **Query acceleration** (optional): Runs Spark SQL through Comet, a native vectorized engine, with no changes to your SQL. Needs a Spark 4 or later image and a Standard cluster.
 
-<Img src="/img/user-guide/compute-clusters/create-general.png" alt="Create compute cluster -- General tab" maxWidth="700px" />
+<Img src="/img/user-guide/compute-clusters/create-instance.png" alt="Instance section of the General tab, with the Driver, Executors, and Query acceleration cards" maxWidth="700px" />
 
 ## Configurations Tab
 
