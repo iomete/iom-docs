@@ -3,7 +3,7 @@ title: Creating Spark Job
 sidebar_label: Creating Spark Job
 description: Learn how to run your first Spark Job on the IOMETE platform using PySpark. Follow our step-by-step guide and get started with Spark Jobs today!
 last_update:
-  date: 12/30/2026
+  date: 01/02/2027
   author: Ujjawal Khare
 ---
 
@@ -24,9 +24,9 @@ On **Review & Create**, you can also click the <button className="button button-
 
 ## General Tab
 
-- **Name** (required): A name for the job, e.g. `sample-job`. Allowed characters: alphanumeric, dashes, underscores, dots, and spaces.
+- **Name** (required): A name for the job, e.g. `sample-job`. Allowed characters: alphanumeric, dashes, underscores, dots, and spaces. Must start and end with a letter or number, 255 characters at most. Can't be changed after creation.
 - **Description** (optional): A brief explanation of what the job does.
-- **Resource group** (required): The [resource group](/user-guide/ras/resource-bundles) that defines who can access this job.
+- **Resource group** (required): The [resource group](/user-guide/ras/resource-bundles) that defines who can access this job. Can't be changed after creation.
 - **Deploy to Kubernetes namespace** (required): The Kubernetes namespace the job runs in. Auto-selects if only one namespace exists.
 - **Run as user** (required): The user identity the job runs under. Defaults to the currently logged-in user.
 
@@ -47,11 +47,11 @@ Define the code the job runs. See [Application Config — Application](./spark-a
 
 Tune Spark behavior and inject runtime settings without rebuilding a Docker image. See [Application Config — Configuration](./spark-application-config.md#configuration) for details.
 
-- **Environment variables**: Key-value pairs injected at runtime.
-- **Spark config**: Standard Spark properties (e.g. `spark.executor.memoryOverhead = 512m`).
+- **Environment variables**: Key-value pairs injected at runtime. Supports both plain text and secret-backed values.
+- **Spark config**: Standard Spark properties (e.g. `spark.executor.memoryOverhead = 512m`). Also supports secrets.
 - **Arguments**: Command-line arguments passed to the Spark application.
 - **Java options**: JVM flags for driver and executor processes.
-- **Config maps**: Kubernetes ConfigMaps mounted into the job's pods.
+- **Config maps**: Configuration files mounted into the job's pods. Enter a file path and the content for each one.
 
 <Img src="/img/guides/spark-job/job-create-configurations.png" alt="Create job template -- Configurations tab" maxWidth="700px"/>
 
@@ -62,7 +62,7 @@ Pull in external code and packages at Spark startup. See [Application Config —
 - **Jar file locations**: URLs or paths to additional JAR files.
 - **Files**: URLs or paths to additional data files.
 - **PY file locations**: Python files (`.py`, `.egg`, or `.zip`) for PySpark.
-- **Maven packages**: Maven coordinates resolved at startup (e.g. `org.apache.spark:spark-avro_2.13:3.5.0`).
+- **Maven packages**: Maven coordinates resolved at startup (e.g. `org.apache.spark:spark-avro_2.13:4.2.1`).
 
 <Img src="/img/guides/spark-job/job-create-dependencies.png" alt="Create job template -- Dependencies tab" maxWidth="700px"/>
 
@@ -74,7 +74,7 @@ Configure compute resources for the job. See [Application Config — Instance](.
 - **Node driver** (required): The [node type](/user-guide/node-types/overview) for the Spark driver.
 - **Node executor** and **Executor count** (Standard only): The [node type](/user-guide/node-types/overview) for executors and how many to run.
 - **Driver volume**: Scratch storage for the driver. The default is **Node disk**.
-- **Executors volume** (required): The [volume](/user-guide/volumes) executors use for shuffle and temporary data.
+- **Executors volume** (required): The [volume](/user-guide/volumes) executors use for shuffle and temporary data. Also required for **Single node**.
 - **Resource tags** (optional): Key-value labels applied to the job's Kubernetes resources. Must follow [Kubernetes label syntax](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set).
 
 <Img src="/img/guides/spark-job/job-create-resources.png" alt="Create job template -- Resources tab" maxWidth="700px"/>
@@ -86,7 +86,7 @@ This tab controls when the job runs and what happens when it fails.
 - **Schedule**: **None** (default, run on demand), **Interval** (e.g. every 5 minutes), or **Cron** expression for recurring execution. See [Application Config — Schedule](./spark-application-config.md#schedule) for details.
 - **Concurrency**: What happens when a run starts while another run of this job is active: **Allow**, **Replace**, or **Forbid** (default). Applies to scheduled, manual, and API runs. With the **Legacy** deployment flow, it applies to scheduled runs only.
 - **Restart policy**: **Never** (default), **Always**, or **OnFailure**. With **OnFailure**, you also set retry counts and intervals for submission and runtime failures. See [Application Config — Restart Policy](./spark-application-config.md#restart-policy) for details.
-- **Max execution duration in seconds** (required): The maximum time a job run is allowed to execute before it is terminated. Minimum 60 seconds.
+- **Max execution duration in seconds** (required): The maximum time a job run is allowed to execute before it is terminated. Minimum 60 seconds. Defaults to the global limit set by your administrator and can't exceed it.
 - **Deployment flow**: **Priority-Based** (default) or **Legacy**.
 - **Priority** (Priority-Based only): **Normal** or **High**. Only domain owners can select **High**. See [Job Orchestrator](./job-orchestrator.md) for details.
 
@@ -110,7 +110,7 @@ To run the job, go to the **Applications** tab and click the **Run** button. A n
 
 <Img src="/img/guides/spark-job/job-list.png" alt="Applications tab of a job template, showing a completed run"/>
 
-You can monitor the run status directly in the applications list. Click on a run to view its logs, metrics, and events. The **Log range** selector on the **Logs** tab goes back 14 days at most. For older logs, use **Download**, which goes back 30 days. From 4.2.0, for a run that ended more than 30 days ago, the **Logs** tab shows "Logs are no longer available for this run."
+You can monitor the run status directly in the applications list. Click on a run to view its logs, metrics, and events. The time range selector on the **Logs** tab goes back 14 days at most. For older logs, open **Log settings** and click **Download all logs**, which goes back 30 days. From 4.2.0, for a run that ended more than 30 days ago, the **Logs** tab shows "Logs are no longer available for this run."
 
 <Img src="/img/guides/spark-job/job-run-view.png" alt="Spark Job Run Details"/>
 
@@ -127,5 +127,5 @@ Click **Configure** in the top-right corner of the job page to edit the job's se
 <Img src="/img/guides/spark-job/job-options.png" alt="Actions menu of a job template" maxWidth="700px"/>
 
 :::info ACCESS TOKEN
-To use the API, you need an [access token](/user-guide/access-tokens/personal). Go to the **Settings** menu and switch to the **Access Tokens** tab.
+To use the API, you need an [access token](/user-guide/access-tokens/personal). Open **Settings** and click **Access Tokens** under **Profile**.
 :::

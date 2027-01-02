@@ -1,7 +1,10 @@
 ---
 title: Data Access Policy
 sidebar_label: Access Policy
-description: IOMETE uses data policy access, enabling the allocation of access policies, or permissions, to users or groups.
+description: Use data access policies to allow or deny access to catalogs, databases, tables, and columns for users and groups.
+last_update:
+  date: 01/02/2027
+  author: Vugar Dadalov
 ---
 
 import Img from "@site/src/components/Img";
@@ -9,7 +12,7 @@ import styles from "./styles.module.css";
 
 import Details from "./components/Details";
 
-IOMETE uses data policy access, enabling the allocation of access policies, or permissions, to users or groups.
+Use data access policies to allow or deny access to catalogs, databases, tables, and columns for users and groups.
 
 <hr />
 
@@ -19,12 +22,16 @@ IOMETE uses data policy access, enabling the allocation of access policies, or p
 
 ## Policy resources
 
-| Field     | Description                                                                                                                                                                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog   | Choose the catalog the policy applies to. This field is required. |
-| Databases | Choose databases. All available options are displayed in the selection. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access.                                        |
-| Tables    | Choose tables. All available options are displayed in the selection based on the chosen databases. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access.             |
-| Columns   | Choose columns. All available options are displayed in the selection based on the chosen databases and tables. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access. |
+All four fields are required. **Databases**, **Tables**, and **Columns** start with `*`, which means all of them. To cover more resources in the same policy, click **Add Resource**.
+
+| Field     | Description |
+| --------- | ----------- |
+| Catalog   | Choose the catalog the policy applies to. |
+| Databases | Choose databases. All available options are displayed in the selection. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected databases. <span className={styles.switch}>Exclude</span> applies it to all databases except the selected ones. |
+| Tables    | Choose tables. All available options are displayed in the selection based on the chosen databases. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected tables. <span className={styles.switch}>Exclude</span> applies it to all tables except the selected ones. |
+| Columns   | Choose columns. All available options are displayed in the selection based on the chosen databases and tables. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected columns. <span className={styles.switch}>Exclude</span> applies it to all columns except the selected ones. |
+
+Include and Exclude only choose the resources. Whether access is allowed or denied depends on the [policy conditions](#policy-conditions).
 
 :::success Wildcard
 
@@ -47,10 +54,10 @@ Wildcard characters can be included in the database name, the table name, or the
 
 IOMETE provides the following access conditions for managing fine-grained access control. Each one has its own tab under **Conditions**:
 
-- **Allow conditions:** "Allow" is a positive permission that grants users or groups the explicit right to access a specific resource or perform particular actions. When a user or group is granted "Allow" permissions, they are explicitly permitted to perform the specified operations on the defined resource.
-- **Exclude from Allow Conditions:** "Exclude from Allow" is a negative permission that can be used to exclude certain users or groups from an "Allow" policy. This means that even if a broader "Allow" rule exists, any user or group listed in the "Exclude from Allow" will be denied access, effectively overriding the broader permission.
-- **Deny Conditions:** "Deny" is a negative permission that explicitly prohibits users or groups from accessing a resource or performing specific actions. When a user or group is listed in a "Deny" policy, they will be denied access, regardless of any "Allow" permissions that might exist.
-- **Exclude from Deny Conditions:** "Exclude from Deny" is a positive permission that can be used to override a broader "Deny" rule. If a user or group is included in the "Exclude from Deny" list, they will be allowed access, even if there is a general "Deny" policy affecting other users or groups.
+- **Allow:** Gives users or groups the selected permissions on the policy's resources.
+- **Deny:** Blocks users or groups from the selected permissions on the policy's resources, even if an **Allow** condition in this or another policy gives them access.
+- **Exclude from allow:** Exempts users or groups from the **Allow** conditions of this policy. This policy then gives them no access, but another policy still can.
+- **Exclude from deny:** Exempts users or groups from the **Deny** conditions of this policy. It doesn't give access by itself: the user still needs an **Allow** condition, in this or another policy.
 
 Each condition includes the following properties.
 
@@ -66,7 +73,7 @@ Each condition includes the following properties.
       <td style={{ whiteSpace: "nowrap" }}>Groups</td>
       <td>
         Specify one or more <code>groups</code> for whom this policy should be applied. If no group is specified, you
-        must provide a user.
+        must provide a user. The <code>public</code> group covers all users.
       </td>
     </tr>
     <tr>
@@ -93,7 +100,7 @@ To add another condition, click **Add Condition**. The conditions are evaluated 
 
 ## Access Policy evaluation flow
 
-![accces-policy-evaliation-flow](/img/security/access-control-use-case/access-control-logic.png)
+<Img src="/img/security/access-control-use-case/access-control-logic.png" alt="Access policy evaluation flow: Deny conditions are checked first, then Allow conditions" maxWidth="700px" />
 
 ## Access policy use cases
 
@@ -108,7 +115,7 @@ Resources:
     tables: [*]
     columns: [*]
 Allow: groups:[finance] permissions:[*]
-Deny:  groups:[public] permission:[*]
+Deny:  groups:[public] permissions:[*]
 Exclude from deny:
     - groups:[data_engs] permissions:[select]
     - groups:[finance] permissions:[*]
@@ -135,7 +142,7 @@ Exclude from deny:
   <Img src="/img/security/access-control-use-case/exclude-from-deny-conditions.png" alt="Exclude from deny tab with the data_engs and finance groups" />
 
 :::info Important
-Being excluded from denial doesn’t automatically grant resource access. It simply means that if there’s another rule permitting access, that rule will apply. In this case, the data_engs group is exempt from the denial rule, but they don’t have access to the resources since there isn’t an additional rule granting them access.
+Being excluded from denial doesn’t automatically grant resource access. It simply means that if there’s another rule permitting access, that rule will apply. In this case, the data_engs group is exempt from the denial rule for Select only, but they don’t have access to the resources since there isn’t an additional rule granting them access.
 :::
 
 :::info Note

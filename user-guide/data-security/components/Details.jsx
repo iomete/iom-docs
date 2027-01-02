@@ -3,7 +3,7 @@ import React from "react";
 export default function Details() {
   return (
     <>
-      Policy details includes the following properties.
+      Policy details include the following properties.
       <table>
         <thead>
           <tr>

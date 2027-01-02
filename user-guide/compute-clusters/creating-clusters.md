@@ -3,7 +3,7 @@ title: Creating a Cluster
 description: Step-by-step guide to creating a compute cluster, covering the General, Configurations, Dependencies, Docker settings, Resource tags, and Review & Create tabs.
 sidebar_label: Creating a Cluster
 last_update:
-  date: 12/30/2026
+  date: 01/02/2027
   author: Abhishek Pathania
 ---
 
@@ -16,7 +16,7 @@ Creating a dedicated cluster for each workload ensures isolation, eliminates res
 3. Walk through the six tabs: **General**, **Configurations**, **Dependencies**, **Docker settings**, **Resource tags**, and **Review & Create**.
 4. On **Review & Create**, verify the summary and click **Create**.
 
-Move between tabs with **Previous** and **Next**, or click any tab directly. To skip ahead, click **Review & Create** at the bottom of any tab. IOMETE validates the form when you click **Create**. If a field is missing or invalid, the form opens the first tab with a problem and marks each affected tab with a warning icon.
+Move between tabs with **Previous** and **Next**, or click any tab directly. To skip ahead, click **Review & Create** at the bottom of any tab. IOMETE validates the form when you click **Create**. If a field is missing or invalid, the form opens the first tab with a problem and marks each affected tab with a warning icon. **Create** stays disabled while **Query acceleration** or **Data cache** is on and the selected Docker image doesn't support it.
 
 ## General Tab
 
@@ -88,7 +88,7 @@ Pull in external JARs, Python packages, and Maven artifacts at Spark startup.
 - **Jar file locations**: URLs or paths to JAR files on the classpath (for example, `https://repo.example.com/my-udf.jar`).
 - **Files**: URLs or paths to additional files available at runtime.
 - **PY file locations**: Python files (`.py`, `.egg`, or `.zip`) for PySpark (for example, `local:///app/package.egg`).
-- **Maven packages**: Maven coordinates resolved at startup (for example, `org.apache.spark:spark-avro_2.13:3.5.0`).
+- **Maven packages**: Maven coordinates resolved at startup (for example, `org.apache.spark:spark-avro_2.13:4.2.1`).
 
 To add a JDBC driver for an external catalog, see [JDBC Drivers](../spark-catalogs/external-jdbc-drivers.md).
 
