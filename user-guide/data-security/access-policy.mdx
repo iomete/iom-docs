@@ -1,15 +1,18 @@
 ---
 title: Data Access Policy
 sidebar_label: Access Policy
-description: IOMETE uses data policy access, enabling the allocation of access policies, or permissions, to users or groups.
+description: Use data access policies to allow or deny access to catalogs, databases, tables, and columns for users and groups.
+last_update:
+  date: 01/02/2027
+  author: Vugar Dadalov
 ---
 
-import { DotsSixVertical } from "@phosphor-icons/react";
+import Img from "@site/src/components/Img";
 import styles from "./styles.module.css";
 
 import Details from "./components/Details";
 
-IOMETE uses data policy access, enabling the allocation of access policies, or permissions, to users or groups.
+Use data access policies to allow or deny access to catalogs, databases, tables, and columns for users and groups.
 
 <hr />
 
@@ -19,11 +22,16 @@ IOMETE uses data policy access, enabling the allocation of access policies, or p
 
 ## Policy resources
 
-| Field     | Description                                                                                                                                                                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Databases | Choose databases. All available options are displayed in the selection. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access.                                        |
-| Tables    | Choose tables. All available options are displayed in the selection based on the chosen databases. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access.             |
-| Columns   | Choose columns. All available options are displayed in the selection based on the chosen databases and tables. The search function helps you find an exact match. <br/>Include is selected by default to allow access. Select <span className={styles.switch}>Exclude</span> to deny access. |
+All four fields are required. **Databases**, **Tables**, and **Columns** start with `*`, which means all of them. To cover more resources in the same policy, click **Add Resource**.
+
+| Field     | Description |
+| --------- | ----------- |
+| Catalog   | Choose the catalog the policy applies to. |
+| Databases | Choose databases. All available options are displayed in the selection. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected databases. <span className={styles.switch}>Exclude</span> applies it to all databases except the selected ones. |
+| Tables    | Choose tables. All available options are displayed in the selection based on the chosen databases. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected tables. <span className={styles.switch}>Exclude</span> applies it to all tables except the selected ones. |
+| Columns   | Choose columns. All available options are displayed in the selection based on the chosen databases and tables. The search function helps you find an exact match. <br/>**Include** (default) applies the policy to the selected columns. <span className={styles.switch}>Exclude</span> applies it to all columns except the selected ones. |
+
+Include and Exclude only choose the resources. Whether access is allowed or denied depends on the [policy conditions](#policy-conditions).
 
 :::success Wildcard
 
@@ -44,12 +52,12 @@ Wildcard characters can be included in the database name, the table name, or the
 
 ## Policy Conditions
 
-IOMETE provides the following access conditions for managing fine-grained access control:
+IOMETE provides the following access conditions for managing fine-grained access control. Each one has its own tab under **Conditions**:
 
-- **Allow conditions:** "Allow" is a positive permission that grants users or groups the explicit right to access a specific resource or perform particular actions. When a user or group is granted "Allow" permissions, they are explicitly permitted to perform the specified operations on the defined resource.
-- **Exclude from Allow Conditions:** "Exclude from Allow" is a negative permission that can be used to exclude certain users or groups from an "Allow" policy. This means that even if a broader "Allow" rule exists, any user or group listed in the "Exclude from Allow" will be denied access, effectively overriding the broader permission.
-- **Deny Conditions:** "Deny" is a negative permission that explicitly prohibits users or groups from accessing a resource or performing specific actions. When a user or group is listed in a "Deny" policy, they will be denied access, regardless of any "Allow" permissions that might exist.
-- **Exclude from Deny Conditions:** "Exclude from Deny" is a positive permission that can be used to override a broader "Deny" rule. If a user or group is included in the "Exclude from Deny" list, they will be allowed access, even if there is a general "Deny" policy affecting other users or groups.
+- **Allow:** Gives users or groups the selected permissions on the policy's resources.
+- **Deny:** Blocks users or groups from the selected permissions on the policy's resources, even if an **Allow** condition in this or another policy gives them access.
+- **Exclude from allow:** Exempts users or groups from the **Allow** conditions of this policy. This policy then gives them no access, but another policy still can.
+- **Exclude from deny:** Exempts users or groups from the **Deny** conditions of this policy. It doesn't give access by itself: the user still needs an **Allow** condition, in this or another policy.
 
 Each condition includes the following properties.
 
@@ -62,14 +70,14 @@ Each condition includes the following properties.
   </thead>
   <tbody>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>Select Group</td>
+      <td style={{ whiteSpace: "nowrap" }}>Groups</td>
       <td>
         Specify one or more <code>groups</code> for whom this policy should be applied. If no group is specified, you
-        must provide a user.
+        must provide a user. The <code>public</code> group covers all users.
       </td>
     </tr>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>Select User</td>
+      <td style={{ whiteSpace: "nowrap" }}>Users</td>
       <td>
         Specify one or more <code>users</code> for whom this policy should be applied. If no user is specified, you must
         provide a group.
@@ -78,23 +86,21 @@ Each condition includes the following properties.
     <tr>
       <td style={{ whiteSpace: "nowrap" }}>Permissions</td>
       <td>
-        Add or edit permissions: <code>Select</code> <code>Update</code> <code>Create</code> <code>Drop</code>{" "}
-        <code>Alter</code> <code>Index</code> <code>Lock</code> <code>All</code> <code>ReplAdmin</code>{" "}
-        <code>Service Admin</code> <code>Select/Deselect All</code>.
+        Select one or more permissions: <code>All</code> <code>Create Database</code> <code>Alter Database</code>{" "}
+        <code>Drop Database</code> <code>Create Table</code> <code>Alter Table</code> <code>Drop Table</code>{" "}
+        <code>Select</code> <code>Insert</code> <code>Update</code> <code>Delete</code>.
       </td>
     </tr>
   </tbody>
 </table>
 
 :::info
-To add additional conditions, click on the `Add new condition` button. The conditions are evaluated in the order they appear in the policy. The top condition is applied first, followed by the second, third, and so on.
-
-Drag items from the left-side icon <DotsSixVertical size={20} className={styles.button} /> to reorder.
+To add another condition, click **Add Condition**. The conditions are evaluated in the order they appear in the policy. The top condition is applied first, followed by the second, third, and so on.
 :::
 
 ## Access Policy evaluation flow
 
-![accces-policy-evaliation-flow](/img/security/access-control-use-case/access-control-logic.png)
+<Img src="/img/security/access-control-use-case/access-control-logic.png" alt="Access policy evaluation flow: Deny conditions are checked first, then Allow conditions" maxWidth="700px" />
 
 ## Access policy use cases
 
@@ -104,36 +110,39 @@ This use case establishes the access rules for the `payment_db` database. It giv
 
 ```
 Resources:
-  - databases: payment_db:[*]
+  - catalog: analytics
+    databases: [payment_db]
+    tables: [*]
+    columns: [*]
 Allow: groups:[finance] permissions:[*]
-Deny:  groups:[public] permission:[*]
+Deny:  groups:[public] permissions:[*]
 Exclude from deny:
     - groups:[data_engs] permissions:[select]
     - groups:[finance] permissions:[*]
 
 ```
 
-![access policy-use-case](/img/security/access-control-use-case/access-policy-use-case.png)
+<Img src="/img/security/access-control-use-case/access-policy-use-case.png" alt="Access policy form for the payment_db database" />
 
 **Explanation**:
 
 - The `Resources` section outlines the specific area this policy relates to. In this instance, it’s all tables/views found within the `payment_db` database.
 
-  ![access policy resources](/img/security/access-control-use-case/access-policy-resources.png)
+  <Img src="/img/security/access-control-use-case/access-policy-resources.png" alt="Resources section with the payment_db database" />
 
 - The `Allow` section specifies which groups are granted access to the aforementioned resources. For this policy, the `finance` group has full access to all tables/views in the `payment_db` database.
 
-  ![access policy conditions](/img/security/access-control-use-case/access-policy-conditions.png)
+  <Img src="/img/security/access-control-use-case/access-policy-conditions.png" alt="Allow tab with the finance group" />
 
 - The `Deny` section identifies the groups that are not permitted to access these resources. Here, the `public` group is explicitly denied access to all tables/views within the `payment_db` database.
 
-  ![deny condition](/img/security/access-control-use-case/access-policy-deny-conditions.png)
+  <Img src="/img/security/access-control-use-case/access-policy-deny-conditions.png" alt="Deny tab with the public group" />
 
 - The `Exclude from deny` section lists the groups that are exempted from the access denial rule.
-  ![exclude from deny](/img/security/access-control-use-case/exclude-from-deny-conditions.png)
+  <Img src="/img/security/access-control-use-case/exclude-from-deny-conditions.png" alt="Exclude from deny tab with the data_engs and finance groups" />
 
 :::info Important
-Being excluded from denial doesn’t automatically grant resource access. It simply means that if there’s another rule permitting access, that rule will apply. In this case, the data_engs group is exempt from the denial rule, but they don’t have access to the resources since there isn’t an additional rule granting them access.
+Being excluded from denial doesn’t automatically grant resource access. It simply means that if there’s another rule permitting access, that rule will apply. In this case, the data_engs group is exempt from the denial rule for Select only, but they don’t have access to the resources since there isn’t an additional rule granting them access.
 :::
 
 :::info Note
@@ -142,17 +151,18 @@ If the Exclude from deny rule is not applied, all groups mentioned in the Deny s
 
 ### Use case 2: Validity Period
 
-Validity Period can be applied to the policies. When validity period is defined, the policy will be active only during the specified time period.
+A policy can have a validity period. When you set one, the policy is active only during that time. Each policy has one validity period.
 
-![validity period](/img/security/access-control-use-case/access-policy-validity-period.png)
+Click **Select validity period**, then pick a preset such as **1 month** or choose the start and end dates in the calendar. You can also set the start and end time.
+
+<Img src="/img/security/access-control-use-case/access-policy-validity-period.png" alt="Validity period picker with presets and a calendar" />
+
+After you choose a period, select its time zone in the field next to it.
+
+<Img src="/img/security/access-control-use-case/add-policy-validity-period.png" alt="Policy with a validity period and a time zone" />
 
 :::info Note
-Multiple date ranges can be specified in the validity period.
+If you want the policy to override all other policies during its validity period, switch **Normal** to **Override**.
 :::
 
-![add validity period](/img/security/access-control-use-case/add-policy-validity-period.png)
-
-:::info Note
-If you would like the policy to override all other policies during its validity period, select override.
-
-![edit validity period](/img/security/access-control-use-case/edit-validity-period.png)
+<Img src="/img/security/access-control-use-case/edit-validity-period.png" alt="Policy with the Override switch on" />
