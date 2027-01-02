@@ -79,8 +79,8 @@ If the **control plane** lives in your vendor’s cloud account, it’s the vend
 
 Here’s why that matters:
 
-- **Snowflake** credits are fixed-rate. Even if AWS is offering you a deep reserved instance discount, you can’t attach it.
-- **Databricks** supports running workers on spot instances, but the driver runs on on-demand instances managed by their control plane. That means you can’t fully integrate spot usage — or other cost governance policies — across the entire cluster.
+- **Snowflake** bills compute in credits at a price set by your Snowflake contract, so reserved instance discounts you hold with your cloud provider don't apply to it directly.
+- **Databricks** classic compute can run workers on spot instances, and its documentation keeps the driver on an on-demand instance when you do. Serverless compute is billed by Databricks rather than by your cloud provider.
 - **IOMETE** runs entirely in your tenancy, so you decide: reserved, spot, mixed — and the savings go directly to your budget.
 
 This matters because cost control is already a universal pain point. **Flexera’s 2025 State of the Cloud report found that 84% of organizations rank managing cloud spend as their top challenge**, and cloud waste still averages 32%. If you don’t own the levers that control how your compute runs, you’re starting that fight with one hand tied behind your back.
@@ -109,24 +109,23 @@ One security model. One set of performance optimizations. One operational playbo
 
 Owning the control plane decides your real cost leverage, governance agility, and data sovereignty. The format war may be over with Iceberg ensuring table portability, but only control plane ownership frees compute and governance. And while multiple engines sound flexible, one engine means fewer moving parts, simpler tuning, and stronger security.
 
-When you put these principles into a real-world comparison, the picture is clear: most vendors force trade-offs, SaaS platforms give up control, hybrid stacks add complexity, while IOMETE delivers full control, cost flexibility, and architectural simplicity in one package.
+When you put these principles side by side, each platform makes different trade-offs between operational simplicity, control, and flexibility. The table summarizes the deployment model of each, based on its public documentation.
 
 ### Feature Comparison Table
 
 | **Feature**                | **Databricks (SaaS)** | **Snowflake (SaaS)**               | **Dremio Cloud / Software** | **Cloudera CDP (Hybrid)**        | **IOMETE (Self-Hosted)**                       |
 | -------------------------- | --------------------- | ---------------------------------- | --------------------------- | -------------------------------- | ---------------------------------------------- |
 | **Control Plane Location** | Vendor-hosted         | Vendor-hosted                      | Vendor or self-hosted       | Customer or vendor-hosted        | **Fully self-hosted**                          |
-| **Cost Leverage**          | Spot for workers only | None                               | Yes (self-hosted)           | Yes                              | **Full - spot, reserved, hybrid**              |
-| **Governance Control**     | Vendor-managed        | Vendor-managed                     | Moderate (self-hosted)      | Enterprise-grade                 | **Full in-infra integration**                  |
-| **[Data Sovereignty](/blog/data-residency-vs-data-sovereignty)**       | Vendor environment    | Vendor environment                 | Better in self-hosted       | Full control                     | **Full control**                               |
-| **Engine**                 | Spark + Photon        | Single proprietary engine          | Arrow-based engine          | Multi-engine (Hive/Impala/Spark) | **Single-engine Apache Spark (all workloads)** |
-| **Table Format**           | Delta + Iceberg (GA)  | Native Table Format + Iceberg (GA) | Iceberg                     | Iceberg                          | Iceberg                                        |
+| **Compute Billing**        | DBUs, plus your cloud VMs on classic compute | Credits                  | Varies by edition | Subscription               | **Per-vCPU license, plus your own infrastructure** |
+| **Where Data Is Processed** | Your cloud account (classic) or Databricks' (serverless) | Snowflake-managed environment | Your environment (self-hosted) or Dremio Cloud | Your environment or cloud account | **Your environment** |
+| **Engine**                 | Spark + Photon        | Snowflake engine                   | Arrow-based engine          | Multi-engine (Hive/Impala/Spark) | **Apache Spark**                               |
+| **Table Formats**          | Delta Lake + Iceberg  | Snowflake tables + Iceberg         | Iceberg                     | Hive, Iceberg, and Kudu          | Iceberg                                        |
 
 ---
 
 ## The Lakehouse Without the Trade-Offs
 
-In regulated sectors like finance, healthcare, government, and telecom, control isn’t optional. The same is true if you’re running [hybrid deployments](/blog/cloud-prem-lakehouse) or chasing every ounce of cost efficiency. **IOMETE** delivers both control and agility — something SaaS lakehouses and heavyweight hybrid stacks can’t do at the same time.
+In regulated sectors like finance, healthcare, government, and telecom, control isn’t optional. The same is true if you’re running [hybrid deployments](/blog/cloud-prem-lakehouse) or chasing every ounce of cost efficiency. **IOMETE** is built to give you control and agility at the same time.
 
 - **You keep the control plane**: governance, catalogs, metadata, audit logs, and cluster definitions stay in your environment. No vendor lock-in.
 - **You keep cost leverage**: run [on-prem](/blog/how-to-build-on-prem-data-lakehouse) where it’s cheaper, or in cloud with your own reserved/spot mix.
@@ -161,3 +160,7 @@ That’s what true architectural control means.
     answer: "In regulated sectors like finance, healthcare, government, and telecom, access rules, masking logic, and audit trails must stay inside the security perimeter, and a vendor-hosted control plane places them outside it, slowing compliance and incident response. Owning the control plane keeps that data and those decisions in-house. IOMETE keeps governance, catalogs, and audit logs in your environment, which suits organizations with strict data sovereignty needs."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Cloudera is a trademark of Cloudera, Inc. Dremio is a trademark of Dremio Corporation. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

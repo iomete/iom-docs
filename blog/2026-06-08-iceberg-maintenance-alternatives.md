@@ -1,6 +1,6 @@
 ---
 title: "The Iceberg Table Maintenance Landscape: From Open-Source to Fully Managed"
-description: Honest comparison of every Iceberg table maintenance option — Apache Amoro, Snowflake, Databricks, AWS, and more. What each offers and what's still missing.
+description: A comparison of the main Iceberg table maintenance options, from Apache Amoro to Snowflake, Databricks, and AWS. What each offers and where its scope ends.
 slug: iceberg-maintenance-alternatives
 authors: abhishek
 hide_table_of_contents: false
@@ -100,7 +100,7 @@ This experience only works as long as your tables live inside that platform’s 
 
 ### Snowflake
 
-Snowflake's [managed Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-manage) get full automatic maintenance. Compaction, manifest optimization, and snapshot expiry all run by default, with almost no user control.
+Snowflake's [managed Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-manage) get full automatic maintenance. Compaction, manifest optimization, and snapshot expiry all run by default, with only a few settings to adjust.
 
 This is the ideal experience. Maintenance just happens, and you don't have to think about it.
 
@@ -252,3 +252,7 @@ We will go deeper into the engineering behind that system in our next post.
 #### Engine-Agnostic Platforms
 - [Ryft](https://www.cyera.com/press-releases/cyera-acquires-ryft-to-extend-its-agentic-ai-security-platform): workload-aware Iceberg table management platform (acquired by Cyera, April 2026)
 - [LakeOps](https://lakeops.dev/): data lake control plane with Rust-based compaction engine
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Cloudera is a trademark of Cloudera, Inc. Dremio is a trademark of Dremio Corporation. Starburst is a trademark of Starburst Data, Inc. AWS, AWS Glue, and Amazon Athena are trademarks of Amazon.com, Inc. or its affiliates. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

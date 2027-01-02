@@ -188,3 +188,7 @@ If you want help with an evaluation, [talk to our team](https://iomete.com/conta
     answer: "IOMETE is a self-hosted lakehouse built on Apache Spark and Apache Iceberg that runs on Kubernetes inside your own infrastructure, including fully air-gapped environments."
   }
 ]} />
+
+---
+
+*Dremio is a trademark of Dremio Corporation. SAP is a trademark of SAP SE. Snowflake is a trademark of Snowflake Inc. Oracle is a trademark of Oracle and/or its affiliates. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

@@ -51,7 +51,7 @@ Managed cloud lakehouse platforms have real advantages: they're operationally si
 
 The reasons teams evaluate alternatives are also real:
 
-**DORA third-party ICT risk.** Under DORA Article 28, EU financial entities must maintain formal arrangements with critical ICT third-party providers, including documented audit rights and exit strategies. A managed lakehouse vendor whose infrastructure your data flows through is a DORA-relevant third party. The compliance overhead — and the residual risk of vendor-side incidents — is a documented cost.
+**DORA third-party ICT risk.** Under DORA Articles 28 to 30, EU financial entities must manage risk from their ICT third-party service providers, including documented audit rights and exit strategies. A managed lakehouse vendor whose infrastructure your data flows through is a DORA-relevant third party. The compliance overhead — and the residual risk of vendor-side incidents — is a documented cost.
 
 **CLOUD Act exposure.** US cloud providers and US-incorporated SaaS vendors are subject to the US CLOUD Act, which allows US law enforcement to compel disclosure of data regardless of where servers are located. Encryption at rest doesn't fully solve this because decryption happens on vendor infrastructure during query processing. Self-hosted architecture removes data from that exposure entirely.
 
@@ -165,7 +165,7 @@ The IOMETE platform's Iceberg-native architecture means the target state for mig
     answerContent: (
       <>
         <p>IOMETE is purpose-built for regulated enterprises that need a data lakehouse running entirely within their own infrastructure — on-premises, sovereign cloud, or private cloud.</p>
-        <p>The core architectural difference from Databricks is deployment model: Databricks runs your data plane in its own cloud infrastructure, which creates DORA third-party ICT risk obligations and CLOUD Act exposure for EU financial institutions. IOMETE's data plane runs inside your infrastructure boundary, which removes both. For teams where data sovereignty is a hard requirement rather than a preference, that difference is decisive.</p>
+        <p>The core architectural difference from Databricks is the deployment model. Databricks runs its control plane in its own cloud accounts, and compute runs either in your cloud account (classic compute) or in Databricks' account (serverless compute). IOMETE runs both its control plane and data plane inside your infrastructure boundary, which changes how you document third-party ICT risk under DORA. For teams where data sovereignty is a hard requirement rather than a preference, that difference matters.</p>
       </>
     )
   },
@@ -190,12 +190,12 @@ The IOMETE platform's Iceberg-native architecture means the target state for mig
     )
   },
   {
-    question: "Is Databricks compliant with DORA for EU financial institutions?",
-    answer: "Databricks can be deployed in EU regions, but as a US-incorporated managed SaaS platform it falls within the scope of the US CLOUD Act, and as a critical ICT third-party provider it triggers DORA Article 28 formal arrangement requirements.",
+    question: "Can a managed lakehouse platform be used under DORA?",
+    answer: "Yes. DORA allows EU financial entities to use managed ICT services, including lakehouse platforms, as long as they manage the third-party risk, assess concentration, and include required contract terms such as audit rights and exit support. A self-hosted platform such as IOMETE keeps the platform vendor out of the infrastructure your data runs on.",
     answerContent: (
       <>
-        <p>Databricks can be deployed in EU regions, but as a US-incorporated managed SaaS platform it falls within the scope of the US CLOUD Act, and as a critical ICT third-party provider it triggers DORA Article 28 formal arrangement requirements.</p>
-        <p>DORA Article 28 requires EU financial entities to maintain documented arrangements with critical ICT third-party providers including audit rights, incident notification obligations, and exit strategies. Databricks as a managed platform creates that third-party dependency. IOMETE deployed on your own infrastructure removes it — IOMETE is software you license and operate, not a service your data flows through.</p>
+        <p>Yes. DORA allows EU financial entities to use managed ICT services, including lakehouse platforms, as long as they manage the third-party risk, assess concentration, and include required contract terms such as audit rights and exit support.</p>
+        <p>DORA Articles 28 to 30 set out those duties for every ICT third-party service provider. A self-hosted platform such as IOMETE still appears in your register as a software provider, but IOMETE doesn't operate the infrastructure your data runs on.</p>
       </>
     )
   },
@@ -225,7 +225,7 @@ The IOMETE platform's Iceberg-native architecture means the target state for mig
     answerContent: (
       <>
         <p>IOMETE provides row-level security, column-level masking, tag-based access policies, and audit logging enforced at query time — the core governance capabilities enterprises need for compliance.</p>
-        <p>The key architectural difference is where governance runs: IOMETE's access controls operate inside your infrastructure, integrated with your existing identity provider. Unity Catalog is a Databricks-managed service. For regulated industries where audit log integrity must be provably under your governance, self-hosted enforcement is a compliance requirement, not just a preference.</p>
+        <p>The key architectural difference is where governance runs: IOMETE's access controls operate inside your infrastructure, integrated with your existing identity provider. On Databricks, Unity Catalog runs as part of the Databricks-managed platform (an open-source version is also available). For regulated industries where audit evidence must stay under your own governance, enforcing policies inside your infrastructure can simplify that work.</p>
       </>
     )
   },
@@ -240,3 +240,7 @@ The IOMETE platform's Iceberg-native architecture means the target state for mig
     )
   }
 ]} />
+
+---
+
+*Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

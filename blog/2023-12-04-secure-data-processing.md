@@ -42,7 +42,7 @@ The architecture has three significant impacts:
 
 ## Ingress/Egress charges on data analysis
 
-The above challenges don’t look immediately in the face when the client is onboarding. But he sees his Snowflake or similar SaaS solution costs are skyrocketing. It’s because of how the network is set up and delivered to create value. This can be a similar situation with Confluent Kafka or any other SaaS storing the data. Confluent Kafka adds one more challenge the data ingress and egress are charged not just egress. Snowflake while it communicates to be open with Iceberg format, is only probably really ready in 2024 - 2025 as its native format.
+The above challenges don’t look immediately in the face when the client is onboarding. But over time, network and data transfer charges can become a noticeable part of a SaaS bill, depending on how data moves between sites, regions, and services. Managed streaming services can also bill for data written as well as data read, so check each provider's pricing for both directions before you design the pipeline.
 
 ## Secure data processing without migration
 
@@ -68,3 +68,7 @@ IOMETE provides a clean solution to using Open Table [Iceberg](/blog/cheat-sheet
     answer: "Yes, you can process data in place by running an open table format and query engine against storage you already control, avoiding a move to an external platform. This keeps data inside your own network and trust perimeter while still supporting analytics. Open formats like Apache Iceberg make in-place processing portable across engines. IOMETE applies this approach, storing data in your own data lake and processing it on VMs inside your network."
   }
 ]} />
+
+---
+
+*Snowflake is a trademark of Snowflake Inc. Databricks is a trademark of Databricks, Inc. Delta Lake is a trademark of LF Projects, LLC. Confluent is a trademark of Confluent, Inc. All other marks are the property of their respective owners. References here are for identification only and do not imply endorsement or affiliation.*

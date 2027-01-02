@@ -15,7 +15,8 @@ cover:
   big: "DORA & EU AI Act"
   caption: "Data sovereignty in 2026"
 last_update:
-  date: 2026-10-01
+  date: 2026-12-14
+  author: Aytan Jalilova
 ---
 
 import FAQSection from '@site/src/components/FAQSection';
@@ -23,13 +24,9 @@ import DemoCta from '@site/src/components/DemoCta';
 
 # Data Sovereignty in 2026: DORA and the EU AI Act
 
-January 17, 2025 wasn't just another regulatory deadline. It was the day the Digital Operational Resilience Act went into full force across the EU, fundamentally changing what it means to operate a data platform in the financial sector.
+DORA has applied to EU financial entities since 17 January 2025. It asks a direct question of every data platform: can you keep critical functions running, and prove it, when a provider you depend on has a problem? The EU AI Act adds a second question from 2 December 2027: can you show where the data behind a high-risk AI system came from and who touched it?
 
-Banks, insurance companies, payment processors, investment firms—every financial institution in the EU now operates under a framework that doesn't just ask "where is your data stored?" It demands proof that you can maintain operational continuity even when third-party ICT providers fail. That you control failover procedures, backup strategies, and incident response without depending on vendor support tickets. That your critical functions aren't concentrated with a single provider who can be compelled by foreign governments to hand over data.
-
-SaaS platforms—Snowflake, Databricks, any vendor where you don't control the infrastructure—can't provide that level of operational independence. And when the EU AI Act's high-risk obligations apply — 2 December 2027 for Annex III systems, after the Digital Omnibus on AI (Regulation (EU) 2026/1744, in force 27 July 2026) postponed them from August 2026 — the compliance gap widens further.
-
-This isn't a future problem. Financial institutions are being audited right now. Fines are being levied. And the organizations that waited to act are discovering that migrating off SaaS platforms takes months, not weeks.
+This guide maps both regulations to concrete data platform decisions. It covers what each one requires, where the deployment model makes a difference, and how to plan the work.
 
 <!-- truncate -->
 
@@ -37,329 +34,162 @@ This isn't a future problem. Financial institutions are being audited right now.
 
 ---
 
-## DORA: Operational Resilience Isn't Optional Anymore
+## DORA in Five Pillars
 
-Before DORA, financial institutions managed operational risk primarily through capital allocation. Set aside enough money to cover potential losses, and regulators were satisfied. That model ignored a critical reality: when your data platform goes down, having capital reserves doesn't help you process transactions, serve customers, or maintain regulatory reporting.
-
-DORA flipped the framework. It's no longer about absorbing losses after an incident. It's about proving you can prevent incidents, detect them immediately when they occur, contain the damage, recover operations, and repair systems—all without relying on third-party vendors to save you.
-
-The five pillars of DORA map directly to infrastructure control:
+DORA (Regulation (EU) 2022/2554) turns operational resilience into a set of documented duties. Each of its five pillars touches your data platform.
 
 ### 1. ICT Risk Management
 
-Financial entities must establish internal governance and control frameworks for ICT risk management. This includes identifying risks, protecting systems, detecting threats, responding to incidents, and recovering operations.
+Financial entities need a framework to identify, protect, detect, respond to, and recover from ICT risks. For a data platform, that means knowing which components you run, which ones a provider runs, and how each is monitored.
 
-Here's the problem: if your [data lakehouse](/glossary/data-lakehouse) runs on Snowflake or Databricks, you don't control the infrastructure. You can't implement your own threat detection systems. You can't configure custom failover procedures. You're dependent on the vendor's risk management framework, which is designed for their operational needs, not yours.
-
-DORA requires ongoing monitoring of ICT risks, including risks from third-party providers. But SaaS platforms don't expose the level of infrastructure visibility needed for real-time risk assessment. You can't see resource utilization across their clusters. You can't monitor network traffic for anomalies. You can't audit patch cycles or configuration changes.
-
-In self-hosted environments running platforms like IOMETE, you deploy your own monitoring stack—Prometheus, Grafana, custom dashboards tracking every metric that matters. See the [IOMETE platform security](/blog/data-platform-security) approach for more details. You integrate with your existing SIEM systems. You control alerting thresholds and incident escalation procedures. That's what operational independence looks like.
+With a managed service, part of that monitoring sits with the provider, and you rely on its reports and contract terms. With a self-hosted platform such as IOMETE, the platform runs in your own Kubernetes cluster, so it plugs into the monitoring stack you already use, such as Prometheus, Grafana, and your SIEM. See the [IOMETE platform security](/blog/data-platform-security) approach for details.
 
 ### 2. Incident Reporting
 
-DORA mandates structured processes for reporting significant ICT-related incidents. Financial entities must classify incidents by severity, provide details on impact and response actions, and notify competent authorities without undue delay.
+DORA requires you to classify major ICT-related incidents and report them to your competent authority on fixed timelines. When an incident starts at a provider, your report depends partly on what the provider tells you and how fast.
 
-When a SaaS platform experiences an outage, you're a passenger. You get status page updates hours after the incident started. You have no visibility into root cause analysis. You can't independently verify the scope of impact or validate the vendor's timeline. And when regulators ask for incident reports, you're relying on whatever the vendor chooses to disclose.
-
-This isn't theoretical. Snowflake experienced credential-stuffing incidents in mid-2024 that exposed customer data. Organizations using Snowflake had to report incidents they didn't detect, couldn't investigate, and couldn't remediate independently. That's a DORA violation waiting to happen.
-
-In self-hosted deployments, you detect incidents through your own monitoring. You investigate using your own logs. You control the timeline for reporting because you control the infrastructure. When an auditor asks for proof of incident detection capabilities, you show them your alerting rules, your runbooks, your post-incident reviews—all internal, all under your control.
+That's why incident notification terms belong in every ICT contract. In a self-hosted deployment, your own logs and alerts cover the platform layer, which shortens the path from detection to report.
 
 ### 3. Digital Operational Resilience Testing
 
-DORA requires regular testing of resilience capabilities. This includes vulnerability assessments, penetration tests, and scenario-based testing that simulates real-world cyber threats. Critical financial entities must conduct Threat-Led Penetration Testing (TLPT), where external teams simulate advanced persistent threats against production systems.
+DORA requires regular resilience testing, and some entities must run threat-led penetration testing (TLPT). For services a provider runs, testing usually happens through the provider's own program, pooled testing, or the rights in your contract.
 
-You cannot conduct meaningful resilience testing on a SaaS platform. You don't control the attack surface. You can't simulate infrastructure failures. You can't test failover procedures because you don't control the failover mechanisms. The vendor might run their own tests, but those results aren't yours to present to regulators.
+On a self-hosted platform you can test the platform layer directly. You can fail nodes, interrupt jobs, and run [disaster recovery drills](/blog/iceberg-disaster-recovery), then record recovery times from real results.
 
-Self-hosted platforms let you test everything. Simulate node failures in your [Kubernetes](/blog/kubernetes-native-data-engineering-architecture) cluster. Kill pods mid-query and verify that jobs recover gracefully. Introduce network latency and measure query degradation. Run chaos engineering experiments that would be impossible on shared SaaS infrastructure.
+### 4. ICT Third-Party Risk
 
-Organizations running IOMETE conduct regular [DR drills](/blog/iceberg-disaster-recovery) where entire data centers fail over to backup regions. They document recovery time objectives (RTO) and recovery point objectives (RPO) based on actual test results, not vendor SLAs. That's what resilience testing means under DORA.
+This pillar has the most direct effect on platform choice. Under Articles 28 to 30, you must:
 
-### 4. Third-Party ICT Risk Management
+- Keep a register of information on all ICT third-party arrangements
+- Assess concentration risk before you sign a new contract (Article 29)
+- Include key contract terms, such as service locations, audit and access rights, incident support, and exit support (Article 30)
+- Have tested exit strategies for services that support critical or important functions
 
-This is where SaaS platforms become fundamentally incompatible with DORA.
+None of this prohibits managed services. It does mean every provider in your data path adds documentation, assessment, and exit planning. A self-hosted platform still appears in your register as a software provider, but the vendor doesn't operate the infrastructure your data runs on.
 
-The regulation requires financial entities to assess and continuously monitor risks associated with third-party ICT service providers. Contractual agreements must include provisions for security, incident reporting, and operational resilience. Regular vendor risk assessments and continuous monitoring are mandatory.
-
-But here's the clause that breaks SaaS models: financial entities must ensure that their critical and important functions are not too heavily concentrated with a single provider or small group of providers.
-
-If your entire data lakehouse runs on Snowflake, you've violated this requirement. If all your analytics queries, all your ML pipelines, all your regulatory reporting depends on one vendor's infrastructure, you have unacceptable concentration risk.
-
-DORA explicitly states that financial entities cannot contract with ICT providers who cannot meet resilience requirements. Competent authorities are empowered to suspend or terminate contracts that don't comply.
-
-Self-hosted platforms eliminate concentration risk by design. You own the infrastructure. You can deploy across multiple cloud providers. You can run on-premise for critical workloads and use cloud for burst capacity. You're not locked into a single vendor's operational decisions or geographic footprint.
+Separately, the European Supervisory Authorities oversee a short list of designated critical ICT third-party providers. The first list, published on 18 November 2025, named 19 providers, including major cloud and technology companies.
 
 ### 5. Information Sharing
 
-DORA encourages (but doesn't require) sharing of cyber threat intelligence among financial entities. This fosters sector-wide collaboration to strengthen defenses.
+DORA encourages financial entities to share cyber threat intelligence through trusted arrangements. Whatever your platform, make sure your security team can apply shared indicators to the systems that hold your data.
 
-SaaS vendors don't share threat intelligence with customers. They might publish generic security advisories, but detailed indicators of compromise, attack vectors, and mitigation strategies are proprietary. You're blind to threats that might be targeting your specific deployment because you don't control the infrastructure layer.
+## The EU AI Act and Your Data Layer
 
-In self-hosted environments, you participate in threat intelligence sharing directly. Your security team receives IOCs from industry groups, applies them to your infrastructure, and contributes findings back. That collaborative defense model only works when you control the systems being defended.
+The AI Act's obligations for high-risk systems listed in Annex III apply from 2 December 2027, after the Digital Omnibus on AI ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml)) moved the date from August 2026. Its prohibitions, AI literacy duty, rules for general-purpose AI models, and transparency obligations follow their own timelines.
 
----
+For high-risk systems, such as credit scoring, the Act asks for:
 
-## The EU AI Act: Why AI Models Make Sovereignty Urgent
+- **Data governance** for training, validation, and test data (Article 10)
+- **Automatic logging** of events while the system runs (Article 12)
+- **Human oversight** measures (Article 14)
+- **Technical documentation** that explains how the system was built
 
-The EU AI Act's high-risk obligations apply from 2 December 2027, moved back from August 2026 by the Digital Omnibus on AI ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml)). Its prohibitions, AI literacy duty, GPAI rules and transparency obligations already apply today. While DORA targets operational resilience, the AI Act targets AI system governance—and the two regulations overlap in ways that make SaaS platforms even more problematic.
+Fines depend on the breach. They reach up to €35 million or 7% of worldwide annual turnover for prohibited practices, and up to €15 million or 3% for most other obligations.
 
-High-risk AI systems—those used in recruitment, law enforcement, credit scoring, critical infrastructure management—must demonstrate:
+Your data platform carries much of this evidence. Lineage, access logs, and versioned tables let you show where data came from and how it changed. Apache Iceberg's snapshots and time travel let you reproduce the exact data a model was trained on. On a self-hosted platform, those records stay inside your own infrastructure.
 
-- **Adequate risk assessments** documented before deployment
-- **Activity logs** showing exactly what data was used for training and inference
-- **Human oversight** with the ability to intervene in automated decisions
-- **Transparency** about how models make predictions
+## Data Residency Laws Beyond the EU
 
-The penalties for non-compliance go up to 7% of global annual turnover—higher than GDPR violations.
+Data rules outside the EU add their own requirements:
 
-Now consider how AI workloads run on SaaS platforms:
+- **India's Digital Personal Data Protection Act** lets the government restrict transfers of personal data to certain countries.
+- **Saudi Arabia's Personal Data Protection Law** sets conditions for transferring personal data abroad.
+- **China's Personal Information Protection Law** requires security assessments or other mechanisms before certain transfers.
+- **The US [CLOUD Act](/blog/cloud-act-reality-check)** lets US authorities request data from providers under US jurisdiction, wherever the data is stored.
 
-You train a fraud detection model using customer transaction data in Snowflake. The training happens on vendor infrastructure. The feature engineering uses vendor compute. The model artifacts are stored in vendor-managed object storage.
+Organizations that operate in several countries often need the same platform deployed in several places, each under local control. A self-hosted platform can be deployed in each jurisdiction, with data kept in that jurisdiction's infrastructure.
 
-When a regulator asks to see your AI risk assessment, can you prove that the vendor's infrastructure meets AI Act requirements? Can you demonstrate that training data was handled according to GDPR data minimization principles? Can you show activity logs proving that no unauthorized personnel accessed training datasets?
+## Where the Deployment Model Makes a Difference
 
-You can't. Because you don't control the infrastructure where the AI workload ran.
+Both managed and self-hosted platforms can be part of a compliant setup. The difference is how much of the evidence you produce yourself and how much you get from a provider.
 
-The AI Act requires that organizations using high-risk AI systems maintain complete audit trails. For AI systems trained on sensitive data, that means proving:
+| Requirement | Managed service | Self-hosted platform |
+|---|---|---|
+| Monitoring and logs | Provider reports plus your own logs | Your own monitoring stack |
+| Incident detection | Shared with the provider | Your own alerts on the platform layer |
+| Resilience testing | Through provider programs and contract rights | Directly on your own deployment |
+| Third-party register | Provider operates infrastructure | Software license, infrastructure is yours |
+| Exit planning | Depends on export options and contract terms | Data stays in your storage in open formats |
 
-- Where the training data originated
-- Who accessed it during the training process
-- What transformations were applied
-- How the model was validated
-- Where inference happens and under what controls
+Self-hosted also brings work: you operate Kubernetes, apply upgrades, and staff the platform. Weigh that against the documentation and assessment you'd otherwise do for a provider.
 
-SaaS platforms don't provide that level of audit transparency. They give you query logs and usage metrics, but not infrastructure-level provenance showing exactly where compute happened, which storage buckets were accessed, and what network paths data traversed.
+## Planning the Work
 
-Self-hosted platforms running on infrastructure you control give you direct access to every layer of the stack. You can trace data lineage from source systems through transformations to model training. You can prove that training data never left your VPC. You can show that only authorized data scientists had access to sensitive features. That's what AI Act compliance requires.
+A move between platforms is a project of its own, so plan it against your audit calendar. A typical sequence looks like this:
 
----
+1. **Assess.** List the data platforms in your register, the functions they support, and their exit options.
+2. **Pilot.** Copy a few representative tables to the target platform and test one batch job, one dashboard, and one table with strict access policies.
+3. **Run in parallel.** Keep both platforms live while you move workloads one at a time.
+4. **Cut over and document.** Update your register, exit plans, and resilience test results.
 
-## Data Sovereignty Laws: The Global Patchwork
-
-DORA and the AI Act are EU regulations, but data sovereignty is a global concern. Organizations operating internationally face a patchwork of conflicting requirements:
-
-**India's Digital Personal Data Protection Act** empowers the government to mandate that certain data categories remain in India. Cross-border transfers require government approval.
-
-**Saudi Arabia's data protection law** requires prior approval for cross-border transfers, with strong expectations for local data storage.
-
-**China's PIPL** (Personal Information Protection Law) requires local storage for personal data, with cross-border transfers only allowed to government-approved jurisdictions.
-
-**The US [CLOUD Act](/blog/cloud-act-reality-check)** allows American authorities to compel disclosure of data held by US-based providers, regardless of where that data is physically stored.
-
-These laws create irreconcilable conflicts for SaaS platforms. Snowflake and Databricks are US-based companies. If EU regulators demand proof that US authorities cannot access EU citizen data, SaaS vendors cannot provide it. The CLOUD Act explicitly gives US law enforcement the power to demand data from US companies, even data stored in EU data centers.
-
-This isn't hypothetical. GDPR's Schrems II ruling invalidated data transfers to the US precisely because of inadequate protection against government surveillance. Organizations using US-based SaaS platforms to process EU data are in violation the moment that data crosses a border or becomes accessible to a US-based vendor.
-
-Self-hosted platforms solve this by keeping data under local jurisdiction. Deploy in the EU, and data stays in the EU. Deploy in India, and data stays in India. No vendor can be compelled to hand over data because there's no vendor with access to it. You control encryption keys, access policies, and audit logs. That's what data sovereignty actually means.
-
----
-
-## The SaaS Liability: Operational Independence vs. Vendor Dependency
-
-The fundamental incompatibility between DORA/AI Act requirements and SaaS platforms boils down to one principle: operational independence.
-
-DORA requires that financial entities can maintain critical functions even when third-party ICT providers fail. The AI Act requires complete audit trails and governance controls over AI systems. Data sovereignty laws require that data remains under local jurisdiction and control.
-
-SaaS platforms cannot provide operational independence. Their business model depends on centralized control, shared infrastructure, and the ability to push updates across all customers simultaneously. When a SaaS platform experiences an outage, you're offline until the vendor fixes it. When a foreign government demands access to data, the vendor must comply with local laws. When regulators audit your AI systems, you can only show what the vendor chooses to expose.
-
-Self-hosted platforms provide operational independence by design:
-
-- **Failover is under your control** – You define RTO/RPO targets, implement backup strategies, and test recovery procedures on your schedule. IOMETE deployments support multi-region failover with automated snapshot replication across availability zones.
-- **Incident response is yours to manage** – You detect threats, investigate incidents, and remediate vulnerabilities without waiting for vendor support. IOMETE integrates with your existing SIEM systems and alerting infrastructure.
-- **Audit trails are complete and accessible** – You log every query, every data access, every system change at infrastructure level. IOMETE provides built-in audit logging for compliance reporting without third-party dependencies.
-- **Data sovereignty is guaranteed** – Data stays where you deploy it, under the jurisdiction you choose. IOMETE runs entirely within your infrastructure boundaries—on-premise, in your VPC, or air-gapped.
-- **AI governance is enforceable** – You control where models train, what data they access, and how they're validated. IOMETE's Apache Iceberg tables maintain complete lineage from raw data through transformations to model artifacts.
-
-Organizations running IOMETE demonstrate DORA compliance by showing their own monitoring dashboards, their own incident runbooks, their own DR test results. They demonstrate AI Act compliance by providing complete data lineage from source systems through model training to production inference. They demonstrate data sovereignty by deploying in their own VPCs, data centers, or air-gapped networks.
-
-Self-hosted infrastructure is one path regulated industries use to meet these requirements.
-
----
-
-## Who's Already Migrated (And Why)
-
-The migration from SaaS to self-hosted isn't future planning. It's happening right now:
-
-**European banks** are [repatriating data](/blog/cloud-repatriation) from US-based SaaS platforms to meet DORA operational resilience requirements. They can't afford vendor concentration risk, and they can't accept that a single outage at Snowflake or Databricks takes down their entire analytics infrastructure.
-
-**Insurance companies** subject to DORA are moving ML pipelines to self-hosted platforms because they need complete audit trails for AI risk assessments. They can't demonstrate AI Act compliance when model training happens on vendor infrastructure they don't control.
-
-**Payment processors** are adopting self-hosted lakehouses to eliminate third-party dependency risk. DORA's requirement for operational continuity during vendor failures means they need infrastructure they can operate independently.
-
-**Healthcare organizations** handling patient data under GDPR and HIPAA are choosing self-hosted platforms to avoid third-party processor agreements and ensure data never leaves their controlled environments.
-
-**Government agencies** requiring air-gapped deployments for classified workloads cannot use SaaS platforms by definition. They're adopting self-hosted lakehouses for data sovereignty and zero-trust architecture compliance.
-
-The pattern is consistent: organizations with serious regulatory obligations are choosing infrastructure control over vendor convenience. They're willing to invest in operational capability because the alternative—regulatory fines, data breaches, operational disruptions—is far more expensive.
-
----
-
-## What Compliance Actually Costs (And What It Saves)
-
-The question isn't whether to comply. DORA is enforceable now. The AI Act's high-risk rules become enforceable on 2 December 2027 (Annex III), with the prohibitions, AI literacy duty, GPAI and transparency rules already in force. The question is: what's the cost of compliance, and what's the cost of non-compliance?
-
-### Cost of Non-Compliance
-
-**DORA fines** are determined by individual EU member states but can be substantial. Financial entities that cannot demonstrate operational resilience face not just fines, but potential suspension of operations until compliance is achieved.
-
-**AI Act penalties** go up to 7% of global annual turnover. For a financial institution processing billions in transactions, that's hundreds of millions in potential fines.
-
-**Data breach costs** in the financial sector average $5.9 million per incident, with 223 days to identify and contain breaches. DORA's focus on operational resilience is explicitly designed to reduce this exposure.
-
-**Operational disruptions** from vendor outages cost more than money—they erode customer trust, damage reputation, and trigger regulatory scrutiny that persists long after the incident is resolved.
-
-### Cost of Compliance (Self-Hosted Path)
-
-**Infrastructure costs** for self-hosted platforms are predictable and transparent. IOMETE charges $500/vCPU/year for licensing with no hidden fees or compute markups. Underlying compute and storage are billed directly by your cloud provider or run on your own hardware. For a typical financial institution running 500 vCPUs, that's $250K/year in licensing plus direct infrastructure costs—no vendor lock-in, no usage-based pricing surprises.
-
-**Operational overhead** is minimal if you're already running Kubernetes. IOMETE deploys as a containerized application—define resource requirements, deploy via Helm charts, monitor through standard observability tools like Prometheus and Grafana. Organizations already operating Kubernetes infrastructure find incremental management overhead negligible.
-
-**Migration effort** takes 3-6 months depending on table count and complexity. Export data from SaaS platforms to object storage (S3, Azure Blob, GCS), convert to [Apache Iceberg](/blog/why-apache-iceberg-is-winning-table-format) tables using IOMETE's migration tools, validate queries against production workloads, run dual environments during transition, then cut over when confidence is established.
-
-**Ongoing compliance** is automated through IOMETE's built-in table maintenance. Automated compaction handles small files, snapshot expiration manages metadata growth, orphan file cleanup prevents storage bloat. Monitoring dashboards surface table health metrics for regulatory audits. Audit logs capture every data access event for compliance reporting.
-
-The [total cost of ownership](/blog/fortune-500-cost-reduction-self-hosted-vs-saas-tco) for a self-hosted lakehouse is 40-60% lower than equivalent SaaS workloads, while providing the operational independence required for DORA and AI Act compliance.
-
----
-
-## The Timeline: How Fast Can You Actually Migrate?
-
-DORA is enforceable now. The AI Act's high-risk obligations land on 2 December 2027. If you're still running critical workloads on SaaS platforms, that is one migration window, not two.
-
-**Month 1-2: Assessment and Planning**
-- Inventory current SaaS dependencies and data volumes
-- Map critical functions and identify DORA/AI Act compliance gaps
-- Define target architecture (on-premise, cloud, hybrid)
-- Estimate migration effort and resource requirements
-
-**Month 3-4: Infrastructure Deployment**
-- Deploy self-hosted lakehouse platform (IOMETE on Kubernetes)
-- Configure monitoring, alerting, and incident response integrations
-- Set up development and staging environments with IOMETE's built-in SQL editor and job orchestration
-- Validate connectivity to source systems and existing data catalogs
-
-**Month 5-6: Data Migration and Validation**
-- Export tables from SaaS platform to object storage
-- Convert to Apache Iceberg format
-- Migrate queries and validate results
-- Run dual environments (SaaS + self-hosted) for critical workloads
-
-**Month 7: Cutover and Decommission**
-- Switch production traffic to self-hosted platform
-- Monitor performance and stability
-- Decommission SaaS contracts once validation is complete
-
-Organizations running IOMETE typically complete migration in 4-6 months with minimal disruption to ongoing operations. The key is running dual environments during transition—SaaS for production stability, self-hosted for validation—then cutting over once confidence is established.
-
----
-
-## What Happens If You Don't Act
-
-Regulatory enforcement isn't theoretical anymore. DORA audits are happening. Financial institutions that cannot demonstrate operational resilience are being flagged for remediation. And when the AI Act's high-risk regime applies on 2 December 2027, regulators will have even more grounds to challenge SaaS dependencies.
-
-The organizations that waited are discovering that migration takes longer than they expected. SaaS platforms don't make it easy to export data. Query optimization that worked on vendor infrastructure doesn't translate directly. Governance frameworks need to be rebuilt for self-hosted environments.
-
-The longer you wait, the more expensive and disruptive the migration becomes. And the compliance deadline doesn't move.
-
-If you're operating in financial services, healthcare, or any regulated industry, the question isn't whether to move to self-hosted infrastructure. The question is how fast you can execute the migration before the next audit cycle catches you in violation.
-
----
+The time it takes depends on the number of tables, how much SQL needs translating, and how many access policies you rebuild. A pilot gives you a realistic estimate.
 
 <FAQSection faqs={[
   {
-    question: "What exactly does DORA require for third-party ICT providers?",
-    answer: "DORA requires financial entities to assess and continuously monitor risks from third-party ICT providers, ensure contracts include security provisions, and avoid excessive concentration risk with any single provider.",
+    question: "What does DORA require for ICT third-party providers?",
+    answer: "DORA requires financial entities to manage ICT third-party risk, keep a register of information on all ICT arrangements, assess concentration risk before contracting, and include key terms such as audit rights, incident support, and exit support. Running a platform such as IOMETE on your own infrastructure keeps the platform vendor out of the infrastructure your data runs on.",
     answerContent: (
       <>
-        <p>DORA requires financial entities to assess and continuously monitor risks from third-party ICT providers, ensure contracts include security provisions, and avoid excessive concentration risk with any single provider.</p>
-        <p>Financial institutions must conduct due diligence before contracting with ICT providers, implement ongoing monitoring, and ensure that critical functions are not too heavily concentrated with one vendor.</p>
-        <p>Organizations running self-hosted platforms like IOMETE eliminate third-party dependency by owning the infrastructure, making them directly responsible for operational resilience without relying on vendor SLAs.</p>
+        <p>DORA requires financial entities to manage ICT third-party risk, keep a register of information on all ICT arrangements, assess concentration risk before contracting, and include key terms such as audit rights, incident support, and exit support.</p>
+        <p>Running a platform such as IOMETE on your own infrastructure keeps the platform vendor out of the infrastructure your data runs on.</p>
       </>
     )
   },
   {
-    question: "Can SaaS platforms ever be DORA-compliant?",
-    answer: "SaaS platforms can meet some DORA requirements through contractual commitments and security controls, but they cannot provide the operational independence required for true resilience.",
+    question: "Can a managed SaaS data platform be used under DORA?",
+    answer: "Yes. DORA doesn't ban managed services. It requires you to manage the risk, assess concentration, include the required contract terms, and plan a tested exit for services that support critical or important functions. A self-hosted platform such as IOMETE is one way to reduce the number of providers in your data path.",
     answerContent: (
       <>
-        <p>SaaS platforms can meet some DORA requirements through contractual commitments and security controls, but they cannot provide the <strong>operational independence</strong> required for true resilience.</p>
-        <p>DORA requires that financial entities can maintain critical functions even when third-party providers fail. By definition, SaaS platforms create vendor dependency that prevents independent operation during outages.</p>
-        <p>Organizations using IOMETE demonstrate operational independence by controlling failover procedures, incident response, and infrastructure recovery without vendor dependencies.</p>
+        <p>Yes. DORA doesn't ban managed services. It requires you to manage the risk, assess concentration, include the required contract terms, and plan a tested exit for services that support critical or important functions.</p>
+        <p>A self-hosted platform such as IOMETE is one way to reduce the number of providers in your data path.</p>
       </>
     )
   },
   {
-    question: "How does the AI Act change data platform requirements?",
-    answer: "The AI Act requires complete audit trails for high-risk AI systems, including proof of where training data originated, who accessed it, and how models were validated. This level of infrastructure-level provenance is impossible on SaaS platforms.",
+    question: "How does the EU AI Act affect data platforms?",
+    answer: "For high-risk AI systems, the AI Act requires data governance, automatic logging, human oversight, and technical documentation. Your data platform supplies much of that evidence through lineage, access logs, and versioned data. IOMETE stores data in Apache Iceberg tables, whose snapshots let you reproduce the exact data a model was trained on.",
     answerContent: (
       <>
-        <p>The AI Act requires complete audit trails for high-risk AI systems, including proof of where training data originated, who accessed it, and how models were validated. This level of infrastructure-level provenance is impossible on SaaS platforms.</p>
-        <p>High-risk AI systems face penalties up to <strong>7% of global annual turnover</strong> for non-compliance, making audit transparency critical.</p>
-        <p>In IOMETE deployments, organizations maintain complete data lineage from source systems through model training, with infrastructure-level logs proving that training data never left controlled environments.</p>
+        <p>For high-risk AI systems, the AI Act requires data governance, automatic logging, human oversight, and technical documentation. Your data platform supplies much of that evidence through lineage, access logs, and versioned data.</p>
+        <p>IOMETE stores data in Apache Iceberg tables, whose snapshots let you reproduce the exact data a model was trained on.</p>
       </>
     )
   },
   {
-    question: "What's the timeline for DORA and AI Act enforcement?",
-    answer: "DORA entered full enforcement on 17 January 2025 and applies today. The EU AI Act's high-risk obligations apply from 2 December 2027 for Annex III systems and 2 August 2028 for high-risk AI inside Annex I regulated products, after the Digital Omnibus on AI (Regulation (EU) 2026/1744) postponed them from August 2026. The prohibitions, AI literacy duty, GPAI model rules and Article 50 transparency obligations are already in force.",
+    question: "When do DORA and the AI Act apply?",
+    answer: "DORA has applied since 17 January 2025. The AI Act's high-risk obligations for Annex III systems apply from 2 December 2027, and for Annex I systems from 2 August 2028, after the Digital Omnibus on AI moved both dates. Its prohibitions, AI literacy duty, general-purpose AI rules, and transparency obligations follow their own timelines.",
     answerContent: (
       <>
-        <p>DORA entered full enforcement on <strong>January 17, 2025</strong> and applies today. The EU AI Act's high-risk obligations apply from <strong>2 December 2027</strong> for Annex III systems and 2 August 2028 for high-risk AI inside Annex I regulated products, after the Digital Omnibus on AI (Regulation (EU) 2026/1744) postponed them from August 2026. The prohibitions, AI literacy duty, GPAI model rules and Article 50 transparency obligations are already in force.</p>
-        <p>Financial institutions are being audited now for DORA compliance. Waiting until AI Act enforcement starts means migrating under regulatory pressure, which is far more expensive and disruptive.</p>
-        <p>Organizations running IOMETE typically complete migration in 4-6 months. The later AI Act date does not change the DORA position, which is enforceable now, so the practical planning anchor remains DORA rather than the 2027 AI Act milestone.</p>
+        <p>DORA has applied since <strong>17 January 2025</strong>. The AI Act's high-risk obligations for Annex III systems apply from <strong>2 December 2027</strong>, and for Annex I systems from 2 August 2028, after the Digital Omnibus on AI moved both dates.</p>
+        <p>Its prohibitions, AI literacy duty, general-purpose AI rules, and transparency obligations follow their own timelines.</p>
       </>
     )
   },
   {
-    question: "How do you demonstrate operational resilience testing under DORA?",
-    answer: "DORA requires regular vulnerability assessments, penetration tests, and scenario-based testing simulating real-world threats. Critical entities must conduct Threat-Led Penetration Testing where external teams simulate advanced attacks.",
+    question: "How do you run resilience tests on a data platform under DORA?",
+    answer: "Test failure scenarios on a schedule and record the results: node failures, interrupted jobs, network faults, and full disaster recovery drills. For services a provider runs, use the provider's testing program and your contract rights. On a self-hosted platform such as IOMETE, you can run these tests directly on your own deployment.",
     answerContent: (
       <>
-        <p>DORA requires regular vulnerability assessments, penetration tests, and scenario-based testing simulating real-world threats. Critical entities must conduct <strong>Threat-Led Penetration Testing (TLPT)</strong> where external teams simulate advanced attacks.</p>
-        <p>You cannot conduct meaningful resilience testing on SaaS infrastructure you don't control. Testing requires simulating infrastructure failures, which is impossible when the vendor manages the infrastructure.</p>
-        <p>Organizations running IOMETE conduct DR drills simulating node failures, network partitions, and data center outages, documenting actual RTO/RPO based on test results rather than vendor SLAs.</p>
+        <p>Test failure scenarios on a schedule and record the results: node failures, interrupted jobs, network faults, and full disaster recovery drills. For services a provider runs, use the provider's testing program and your contract rights.</p>
+        <p>On a self-hosted platform such as IOMETE, you can run these tests directly on your own deployment.</p>
       </>
     )
   },
   {
-    question: "What happens if your SaaS provider has an outage during a DORA audit?",
-    answer: "If you cannot maintain critical functions during a vendor outage, you fail DORA operational resilience requirements. Regulators can require remediation, impose fines, or suspend operations until compliance is achieved.",
+    question: "Can one data platform meet data residency laws in several countries?",
+    answer: "Yes, if you can deploy it in each country and keep each deployment's data local. IOMETE runs on Kubernetes in your own infrastructure, so you can deploy it in each jurisdiction, and since IOMETE 4.0 one control plane can manage several data planes.",
     answerContent: (
       <>
-        <p>If you cannot maintain critical functions during a vendor outage, you fail DORA operational resilience requirements. Regulators can require remediation, impose fines, or suspend operations until compliance is achieved.</p>
-        <p>DORA explicitly requires that financial entities demonstrate continuity even when third-party providers fail. Vendor SLAs are not sufficient—you must prove independent operational capability.</p>
-        <p>Organizations running IOMETE demonstrate failover to backup clusters, restore from snapshots, and maintain query processing during infrastructure failures—all without vendor dependency.</p>
-      </>
-    )
-  },
-  {
-    question: "Can you run IOMETE in multiple jurisdictions to meet data sovereignty laws?",
-    answer: "Yes. IOMETE deploys wherever you need it—EU data centers for GDPR compliance, India for DPDP Act requirements, on-premise for air-gapped government workloads. Data stays under the jurisdiction you choose.",
-    answerContent: (
-      <>
-        <p>Yes. IOMETE deploys wherever you need it—EU data centers for GDPR compliance, India for DPDP Act requirements, on-premise for air-gapped government workloads. Data stays under the jurisdiction you choose.</p>
-        <p>Multi-jurisdictional organizations run separate IOMETE instances per region, ensuring data sovereignty without vendor intermediaries who might be subject to conflicting legal requirements.</p>
-        <p>This eliminates the CLOUD Act conflict where US-based SaaS vendors can be compelled to hand over EU data despite physical storage location.</p>
-      </>
-    )
-  },
-  {
-    question: "What's the cost difference between SaaS and self-hosted for DORA compliance?",
-    answer: "Self-hosted platforms like IOMETE cost 40-60% less than SaaS alternatives while providing the operational independence DORA requires. A typical deployment costs $250K/year in licensing plus direct infrastructure costs, compared to $2M+ for equivalent SaaS consumption.",
-    answerContent: (
-      <>
-        <p>Self-hosted platforms like IOMETE cost <strong>40-60% less</strong> than SaaS alternatives while providing the operational independence DORA requires.</p>
-        <p>A typical deployment costs $250K/year in IOMETE licensing (500 vCPUs at $500/year) plus direct infrastructure costs, compared to $2M+ for equivalent SaaS consumption.</p>
-        <p>Organizations already operating Kubernetes find incremental operational overhead minimal, while gaining complete control over failover, incident response, and audit capabilities required for DORA compliance.</p>
+        <p>Yes, if you can deploy it in each country and keep each deployment's data local.</p>
+        <p>IOMETE runs on Kubernetes in your own infrastructure, so you can deploy it in each jurisdiction, and since IOMETE 4.0 one control plane can manage several data planes.</p>
       </>
     )
   }
 ]} />
 
----
+## Sources
 
-## About IOMETE
-
-IOMETE is a self-hosted data lakehouse platform built on Apache Iceberg, [Apache Spark](/glossary/apache-spark), and Kubernetes. It runs entirely within your infrastructure—[on-premise](/blog/how-to-build-on-prem-data-lakehouse), in your VPC, or in air-gapped environments—giving you complete control over data sovereignty, operational resilience, and compliance. With DORA-ready monitoring, AI Act-compliant audit trails, and complete operational independence from vendor dependencies, IOMETE is designed for financial services, healthcare, and government organizations that cannot compromise on regulatory compliance.
-
-Learn more at [iomete.com](https://iomete.com) or [schedule a demo](https://iomete.com/contact-us) to see how self-hosted lakehouse architecture meets DORA and AI Act requirements.
+- [Regulation (EU) 2022/2554 (DORA)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng)
+- [Regulation (EU) 2024/1689 (AI Act)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng)
+- [Regulation (EU) 2026/1744 (Digital Omnibus on AI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/xhtml)
+- [ESAs designate critical ICT third-party providers (18 November 2025)](https://www.esma.europa.eu/press-news/esma-news/european-supervisory-authorities-designate-critical-ict-third-party-providers)
